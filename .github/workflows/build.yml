@@ -23,6 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@main
+    - name: Install required dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install build-essential autoconf libtool gperf
     - name: Install CMake
       run: |
         declare -r CMAKE_TAG='nightly'
