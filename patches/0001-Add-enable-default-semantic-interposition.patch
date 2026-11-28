@@ -12,8 +12,8 @@ https://gcc.gnu.org/pipermail/gcc-patches/2021-June/572018.html
  gcc/configure.ac     | 12 ++++++++++++
  gcc/defaults.h       |  6 ++++++
  gcc/doc/install.texi |  3 +++
- gcc/opts.cc          |  3 +++
- 7 files changed, 52 insertions(+), 3 deletions(-)
+ gcc/opts.cc          |  5 ++++-
+ 7 files changed, 53 insertions(+), 4 deletions(-)
 
 diff --git a/gcc/common.opt b/gcc/common.opt
 index 204c8ae72..ba9c3b2d6 100644
@@ -169,15 +169,17 @@ index 001d16fe6..f755af576 100644
  This option enables @option{-msecure-plt} by default for powerpc-linux.
  @ifnothtml
 diff --git a/gcc/opts.cc b/gcc/opts.cc
-index 6658b6acd..b340c20bc 100644
 --- a/gcc/opts.cc
 +++ b/gcc/opts.cc
-@@ -1222,6 +1222,9 @@ finish_options (struct gcc_options *opts, struct gcc_options *opts_set,
+@@ -727 +726,0 @@
+-    { OPT_LEVELS_FAST, OPT_fsemantic_interposition, NULL, 0 },
+@@ -1222,6 +1221,10 @@
  		"%<-fhardened%> because it was specified on the command "
  		"line");
  
 +  if (opts->x_flag_semantic_interposition == -1)
-+    opts->x_flag_semantic_interposition = DEFAULT_FLAG_SEMANTIC_INTERPOSITION;
++    opts->x_flag_semantic_interposition
++      = (opts->x_optimize_fast ? 0 : DEFAULT_FLAG_SEMANTIC_INTERPOSITION);
 +
    if (opts->x_optimize == 0)
      {

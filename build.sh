@@ -1011,16 +1011,13 @@ if (( build_nz )); then
 	cmake \
 		-S "${nz_directory}" \
 		-B "${PWD}" \
+		-DNOUZEN_LTO='ON' \
 		-DCMAKE_C_FLAGS="${ccflags}" \
 		-DCMAKE_CXX_FLAGS="${ccflags}" \
 		-DCMAKE_INSTALL_PREFIX="${nz_prefix}"
 	
 	cmake --build "${PWD}" -- --jobs='1'
 	cmake --install "${PWD}" --strip
-	
-	mkdir --parent "${toolchain_directory}/lib/nouzen"
-	mv "${nz_prefix}/lib/"* "${toolchain_directory}/lib/nouzen"
-	rmdir "${nz_prefix}/lib"
 fi
 
 sed \
@@ -1586,12 +1583,6 @@ for triplet in "${targets[@]}"; do
 						"${PWD}/nouzen/lib" \
 						"${PWD}/nouzen/etc/nouzen/sources.list"
 					
-					ln \
-						--symbolic \
-						--relative \
-						"${toolchain_directory}/lib/nouzen/lib"* \
-						"${PWD}/nouzen/lib"
-					
 					declare repository='https://packages.termux.dev/apt/termux-main/'
 					declare release='stable'
 					declare resource='main'
@@ -1826,14 +1817,6 @@ if ! (( native )) && [[ "${host}" != *'-darwin'* ]]; then
 		cp "${name}" "${toolchain_directory}/bin/${soname}"
 	fi
 	
-	if (( build_nz )); then
-		ln \
-			--symbolic \
-			--relative \
-			"${toolchain_directory}/lib/${soname}" \
-			"${toolchain_directory}/lib/nouzen"
-	fi
-	
 	# libegcc
 	declare name=$(realpath $("${cc}" --print-file-name="libegcc${dll}"))
 	
@@ -1864,14 +1847,6 @@ if ! (( native )) && [[ "${host}" != *'-darwin'* ]]; then
 		cp "${name}" "${toolchain_directory}/bin/${soname}"
 	fi
 	
-	if (( build_nz )); then
-		ln \
-			--symbolic \
-			--relative \
-			"${toolchain_directory}/lib/${soname}" \
-			"${toolchain_directory}/lib/nouzen"
-	fi
-	
 	# libatomic
 	declare name=$(realpath $("${cc}" --print-file-name="libatomic${dll}"))
 	
@@ -1883,14 +1858,6 @@ if ! (( native )) && [[ "${host}" != *'-darwin'* ]]; then
 	
 	if [[ "${host}" = *'-mingw32' ]]; then
 		cp "${name}" "${toolchain_directory}/bin/${soname}"
-	fi
-	
-	if (( build_nz )); then
-		ln \
-			--symbolic \
-			--relative \
-			"${toolchain_directory}/lib/${soname}" \
-			"${toolchain_directory}/lib/nouzen"
 	fi
 	
 	# libiconv
@@ -1906,14 +1873,6 @@ if ! (( native )) && [[ "${host}" != *'-darwin'* ]]; then
 		if [[ "${host}" = *'-mingw32' ]]; then
 			cp "${name}" "${toolchain_directory}/bin/${soname}"
 		fi
-		
-		if (( build_nz )); then
-			ln \
-				--symbolic \
-				--relative \
-				"${toolchain_directory}/lib/${soname}" \
-				"${toolchain_directory}/lib/nouzen"
-		fi
 	fi
 	
 	# libcharset
@@ -1928,14 +1887,6 @@ if ! (( native )) && [[ "${host}" != *'-darwin'* ]]; then
 		
 		if [[ "${host}" = *'-mingw32' ]]; then
 			cp "${name}" "${toolchain_directory}/bin/${soname}"
-		fi
-		
-		if (( build_nz )); then
-			ln \
-				--symbolic \
-				--relative \
-				"${toolchain_directory}/lib/${soname}" \
-				"${toolchain_directory}/lib/nouzen"
 		fi
 	fi
 	

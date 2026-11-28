@@ -11,11 +11,6 @@ Subject: [PATCH] Disable SONAME versioning for all target libraries
  libgcc/config/t-slibgcc              | 2 +-
  libgcobol/Makefile.in                | 2 +-
  libgfortran/Makefile.in              | 3 +--
- libgm2/libm2cor/Makefile.in          | 2 +-
- libgm2/libm2iso/Makefile.in          | 2 +-
- libgm2/libm2log/Makefile.in          | 2 +-
- libgm2/libm2min/Makefile.in          | 2 +-
- libgm2/libm2pim/Makefile.in          | 2 +-
  libgo/Makefile.in                    | 2 +-
  libgomp/Makefile.in                  | 6 +++---
  libitm/Makefile.in                   | 2 +-
@@ -130,71 +125,6 @@ index 63c880cdd..f626145d2 100644
  	$(HWCAP_LDFLAGS) \
  	$(LIBM) $(extra_darwin_ldflags_libgfortran) \
  	$(version_arg) -Wc,-shared-libgcc
-diff --git a/libgm2/libm2cor/Makefile.in b/libgm2/libm2cor/Makefile.in
-index 19efef15b..58453efc5 100644
---- a/libgm2/libm2cor/Makefile.in
-+++ b/libgm2/libm2cor/Makefile.in
-@@ -489,7 +489,7 @@ FLAGS_TO_PASS = $(AM_MAKEFLAGS)
- @BUILD_CORLIB_TRUE@@TARGET_DARWIN_FALSE@	$(am__append_1)
- @BUILD_CORLIB_TRUE@@TARGET_DARWIN_TRUE@libm2cor_la_link_flags = -Wl,-undefined,dynamic_lookup \
- @BUILD_CORLIB_TRUE@@TARGET_DARWIN_TRUE@	$(am__append_1)
--@BUILD_CORLIB_TRUE@libm2cor_la_LINK = $(LINK) -version-info $(libtool_VERSION) $(libm2cor_la_link_flags)
-+@BUILD_CORLIB_TRUE@libm2cor_la_LINK = $(LINK) -avoid-version $(libm2cor_la_link_flags)
- @BUILD_CORLIB_TRUE@BUILT_SOURCES = SYSTEM.def
- @BUILD_CORLIB_TRUE@CLEANFILES = SYSTEM.def
- @BUILD_CORLIB_TRUE@M2LIBDIR = /m2/m2cor/
-diff --git a/libgm2/libm2iso/Makefile.in b/libgm2/libm2iso/Makefile.in
-index d6b143eaf..d676da717 100644
---- a/libgm2/libm2iso/Makefile.in
-+++ b/libgm2/libm2iso/Makefile.in
-@@ -604,7 +604,7 @@ FLAGS_TO_PASS = $(AM_MAKEFLAGS)
- @BUILD_ISOLIB_TRUE@@TARGET_DARWIN_FALSE@	$(am__append_1)
- @BUILD_ISOLIB_TRUE@@TARGET_DARWIN_TRUE@libm2iso_la_link_flags = -Wl,-undefined,dynamic_lookup \
- @BUILD_ISOLIB_TRUE@@TARGET_DARWIN_TRUE@	$(am__append_1)
--@BUILD_ISOLIB_TRUE@libm2iso_la_LINK = $(LINK) -version-info $(libtool_VERSION) $(libm2iso_la_link_flags) -lm
-+@BUILD_ISOLIB_TRUE@libm2iso_la_LINK = $(LINK) -avoid-version $(libm2iso_la_link_flags) -lm
- @BUILD_ISOLIB_TRUE@CLEANFILES = SYSTEM.def
- @BUILD_ISOLIB_TRUE@BUILT_SOURCES = SYSTEM.def
- @BUILD_ISOLIB_TRUE@M2LIBDIR = /m2/m2iso/
-diff --git a/libgm2/libm2log/Makefile.in b/libgm2/libm2log/Makefile.in
-index 93dcc6639..d3b7f3119 100644
---- a/libgm2/libm2log/Makefile.in
-+++ b/libgm2/libm2log/Makefile.in
-@@ -496,7 +496,7 @@ FLAGS_TO_PASS = $(AM_MAKEFLAGS)
- @BUILD_LOGLIB_TRUE@@TARGET_DARWIN_FALSE@	$(am__append_1)
- @BUILD_LOGLIB_TRUE@@TARGET_DARWIN_TRUE@libm2log_la_link_flags = -Wl,-undefined,dynamic_lookup \
- @BUILD_LOGLIB_TRUE@@TARGET_DARWIN_TRUE@	$(am__append_1)
--@BUILD_LOGLIB_TRUE@libm2log_la_LINK = $(LINK) -version-info $(libtool_VERSION) $(libm2log_la_link_flags) -lm
-+@BUILD_LOGLIB_TRUE@libm2log_la_LINK = $(LINK) -avoid-version $(libm2log_la_link_flags) -lm
- @BUILD_LOGLIB_TRUE@BUILT_SOURCES = ../libm2pim/SYSTEM.def
- @BUILD_LOGLIB_TRUE@M2LIBDIR = /m2/m2log/
- all: $(BUILT_SOURCES)
-diff --git a/libgm2/libm2min/Makefile.in b/libgm2/libm2min/Makefile.in
-index 2c6bb9a77..7f9b7cc59 100644
---- a/libgm2/libm2min/Makefile.in
-+++ b/libgm2/libm2min/Makefile.in
-@@ -459,7 +459,7 @@ libm2min_la_M2FLAGS = \
- @TARGET_DARWIN_TRUE@libm2min_la_link_flags =  \
- @TARGET_DARWIN_TRUE@	-Wl,-undefined,dynamic_lookup \
- @TARGET_DARWIN_TRUE@	$(am__append_1)
--libm2min_la_LINK = $(LINK) -version-info $(libtool_VERSION) $(libm2min_la_link_flags)
-+libm2min_la_LINK = $(LINK) -avoid-version $(libm2min_la_link_flags)
- BUILT_SOURCES = SYSTEM.def
- CLEANFILES = SYSTEM.def
- M2LIBDIR = /m2/m2min/
-diff --git a/libgm2/libm2pim/Makefile.in b/libgm2/libm2pim/Makefile.in
-index 33b97bf65..be906bbf3 100644
---- a/libgm2/libm2pim/Makefile.in
-+++ b/libgm2/libm2pim/Makefile.in
-@@ -581,7 +581,7 @@ FLAGS_TO_PASS = $(AM_MAKEFLAGS)
- @BUILD_PIMLIB_TRUE@@TARGET_DARWIN_FALSE@	$(am__append_1)
- @BUILD_PIMLIB_TRUE@@TARGET_DARWIN_TRUE@libm2pim_la_link_flags = -Wl,-undefined,dynamic_lookup \
- @BUILD_PIMLIB_TRUE@@TARGET_DARWIN_TRUE@	$(am__append_1)
--@BUILD_PIMLIB_TRUE@libm2pim_la_LINK = $(LINK) -version-info $(libtool_VERSION) $(libm2pim_la_link_flags) -lm
-+@BUILD_PIMLIB_TRUE@libm2pim_la_LINK = $(LINK) -avoid-version $(libm2pim_la_link_flags) -lm
- @BUILD_PIMLIB_TRUE@BUILT_SOURCES = SYSTEM.def
- @BUILD_PIMLIB_TRUE@CLEANFILES = SYSTEM.def
- @BUILD_PIMLIB_TRUE@M2LIBDIR = /m2/m2pim/
 diff --git a/libgo/Makefile.in b/libgo/Makefile.in
 index 6e194d084..5bf866838 100644
 --- a/libgo/Makefile.in
