@@ -1,6 +1,6 @@
-From 0263056cc81b662e6bd8a0e20e423145e5d85db2 Mon Sep 17 00:00:00 2001
+From 9f90ca768db8cac0c65d486154b31e31286e94e1 Mon Sep 17 00:00:00 2001
 From: Kartatz <105828205+Kartatz@users.noreply.github.com>
-Date: Wed, 8 Jul 2026 23:12:57 -0300
+Date: Thu, 3 Dec 2026 10:21:41 +0000
 Subject: [PATCH] Android NDK headers
 
 ---
@@ -13,35 +13,39 @@ Subject: [PATCH] Android NDK headers
  .../legacy_sys_wait_inlines.h                 |  29 +-
  android/legacy_termios_inlines.h              |   9 -
  android/native_window.h                       |   2 +-
+ android/sensor.h                              |  14 +-
  android/set_abort_message.h                   |   2 +-
  android/versioning.h                          |  35 +-
  arpa/inet.h                                   |  12 +-
+ arpa/nameser.h                                |  48 +--
  bits/bionic_multibyte_result.h                |  17 +
  bits/fenv_mips.h                              |  98 ++++++
- bits/fortify/fcntl.h                          |   4 +-
+ bits/fortify/fcntl.h                          |  20 +-
+ bits/fortify/poll.h                           |  11 +-
  bits/fortify/socket.h                         |  18 +-
  bits/fortify/stat.h                           |   4 +-
- bits/fortify/stdio.h                          |  10 +-
- bits/fortify/string.h                         |  39 ++-
- bits/fortify/strings.h                        |  36 +-
- bits/fortify/unistd.h                         |   4 +-
+ bits/fortify/stdio.h                          |  23 +-
+ bits/fortify/string.h                         |  54 +--
+ bits/fortify/strings.h                        |  40 ++-
+ bits/fortify/unistd.h                         |  27 +-
  bits/get_device_api_level_inlines.h           |  50 ---
  bits/getentropy.h                             |   4 +-
  bits/glibc-syscalls.h                         |   3 +
- bits/ioctl.h                                  |  19 --
+ bits/ioctl.h                                  |  19 -
  bits/memset_explicit_impl.h                   |  34 --
  bits/posix_limits.h                           |   8 +-
  bits/sigcontext_riscv64.h                     |  27 ++
- bits/signal_types.h                           |  33 +-
- bits/stdatomic.h                              | 245 --------------
+ bits/stdatomic.h                              | 245 -------------
+ bits/strcasecmp.h                             |   8 +-
  bits/struct_file.h                            |  72 +++-
  bits/swab.h                                   |   6 +-
  bits/termios_inlines.h                        |  32 +-
  bits/threads_inlines.h                        | 202 -----------
  bits/wctype.h                                 |   6 +-
- complex.h                                     | 317 ++++--------------
- ctype.h                                       |  75 ++---
- dirent.h                                      |  17 +-
+ complex.h                                     | 129 ++-----
+ ctype.h                                       |  75 ++--
+ dirent.h                                      |  23 +-
+ error.h                                       |  12 +-
  fcntl.h                                       |  31 +-
  fenv.h                                        |   2 +
  fts.h                                         |  12 +-
@@ -51,41 +55,52 @@ Subject: [PATCH] Android NDK headers
  libintl.h                                     |  47 +++
  link.h                                        |   4 +-
  locale.h                                      |  16 +-
- malloc.h                                      |  13 +-
- math.h                                        |  11 +-
+ malloc.h                                      |  17 +-
+ math.h                                        |   7 +-
+ media/NdkMediaCodec.h                         |  48 +--
+ media/NdkMediaCrypto.h                        |   8 +-
+ media/NdkMediaDrm.h                           |  46 +--
+ media/NdkMediaExtractor.h                     |  32 +-
+ media/NdkMediaFormat.h                        |  76 ++--
+ media/NdkMediaMuxer.h                         |  16 +-
  mntent.h                                      |   8 +-
+ netdb.h                                       |   8 +-
  poll.h                                        |   4 +-
- pthread.h                                     |  21 +-
- sched.h                                       |  16 +-
+ pthread.h                                     |  27 +-
+ pty.h                                         |   6 +-
+ sched.h                                       |   8 +-
  search.h                                      |  26 +-
  setjmp.h                                      |   8 +
- signal.h                                      |  52 ++-
- stdatomic.h                                   | 135 --------
+ signal.h                                      |  63 +++-
+ stdatomic.h                                   | 135 -------
  stdint.h                                      |   3 +
- stdio.h                                       |  17 +-
- stdlib.h                                      |  52 ++-
- string.h                                      |  48 ++-
- strings.h                                     |  14 +-
+ stdio.h                                       |  44 ++-
+ stdio_ext.h                                   |  28 +-
+ stdlib.h                                      |  72 +++-
+ string.h                                      |  56 +--
+ strings.h                                     |  16 +-
  sys/auxv.h                                    |   8 +-
  sys/cachectl.h                                |   3 +
- sys/cdefs.h                                   | 308 ++++++++++++++++-
+ sys/cdefs.h                                   | 331 +++++++++++++++++-
  sys/endian.h                                  |  22 +-
  sys/epoll.h                                   |   8 +-
  sys/fsuid.h                                   |   6 +-
  sys/inotify.h                                 |   6 +-
- sys/mman.h                                    |   6 +-
+ sys/mman.h                                    |  14 +-
  sys/personality.h                             |   4 +-
  sys/resource.h                                |  17 +-
  sys/select.h                                  |  14 +-
  sys/sendfile.h                                |   8 +-
  sys/signalfd.h                                |   4 +-
  sys/socket.h                                  |  39 ++-
- sys/stat.h                                    |  51 ++-
+ sys/stat.h                                    |  55 ++-
  sys/statvfs.h                                 |  12 +-
  sys/swap.h                                    |   6 +-
+ sys/sysinfo.h                                 |  10 +-
  sys/system_properties.h                       |   4 +-
  sys/timerfd.h                                 |   8 +-
  sys/ucontext.h                                |  69 ++++
+ sys/uio.h                                     |   8 +-
  sys/user.h                                    |  16 +
  sys/vfs.h                                     |  46 ++-
  sys/wait.h                                    |   7 +-
@@ -93,12 +108,12 @@ Subject: [PATCH] Android NDK headers
  termios.h                                     |   5 -
  tgmath.h                                      | 293 ++++++++++++++++
  threads.h                                     |  60 ++--
- time.h                                        |   2 +-
+ time.h                                        |   6 +-
  uchar.h                                       |  10 +-
- unistd.h                                      |  56 +++-
- wchar.h                                       |  67 +++-
- wctype.h                                      |  36 +-
- 94 files changed, 2041 insertions(+), 1403 deletions(-)
+ unistd.h                                      |  58 ++-
+ utmp.h                                        |   4 +-
+ wchar.h                                       |  83 ++++-
+ 109 files changed, 2288 insertions(+), 1482 deletions(-)
  create mode 100644 android/legacy_signal_inlines.h
  rename android/{legacy_threads_inlines.h => legacy_sys_stat_inlines.h} (75%)
  rename bits/termios_winsize_inlines.h => android/legacy_sys_wait_inlines.h (71%)
@@ -463,6 +478,61 @@ index d6620f3..19a533e 100644
      return ANativeWindow_setFrameRateWithChangeStrategy(window, 0,
              ANATIVEWINDOW_FRAME_RATE_COMPATIBILITY_DEFAULT,
              ANATIVEWINDOW_CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS);
+diff --git a/android/sensor.h b/android/sensor.h
+index b64ed5f..765385c 100644
+--- a/android/sensor.h
++++ b/android/sensor.h
+@@ -67,7 +67,7 @@
+ extern "C" {
+ #endif
+ 
+-typedef struct AHardwareBuffer AHardwareBuffer;
++typedef struct AHardwareBuffer AHardwareBuffer __INTRODUCED_IN(__api_level);
+ 
+ #define ASENSOR_RESOLUTION_INVALID     (nanf(""))
+ #define ASENSOR_FIFO_COUNT_INVALID     (-1)
+@@ -814,7 +814,7 @@ ASensor const* ASensorManager_getDefaultSensor(ASensorManager* manager, int type
+  * Returns the default sensor with the given type and wakeUp properties or NULL if no sensor
+  * of this type and wakeUp properties exists.
+  */
+-ASensor const* ASensorManager_getDefaultSensorEx(ASensorManager* manager, int type, bool wakeUp);
++ASensor const* ASensorManager_getDefaultSensorEx(ASensorManager* manager, int type, bool wakeUp) __INTRODUCED_IN(21);
+ 
+ /**
+  * Creates a new sensor event queue and associate it with a looper.
+@@ -1073,27 +1073,27 @@ int ASensor_getMinDelay(ASensor const* sensor);
+  * Returns the maximum size of batches for this sensor. Batches will often be
+  * smaller, as the hardware fifo might be used for other sensors.
+  */
+-int ASensor_getFifoMaxEventCount(ASensor const* sensor);
++int ASensor_getFifoMaxEventCount(ASensor const* sensor) __INTRODUCED_IN(21);
+ 
+ /**
+  * Returns the hardware batch fifo size reserved to this sensor.
+  */
+-int ASensor_getFifoReservedEventCount(ASensor const* sensor);
++int ASensor_getFifoReservedEventCount(ASensor const* sensor) __INTRODUCED_IN(21);
+ 
+ /**
+  * Returns this sensor's string type.
+  */
+-const char* ASensor_getStringType(ASensor const* sensor);
++const char* ASensor_getStringType(ASensor const* sensor) __INTRODUCED_IN(21);
+ 
+ /**
+  * Returns the reporting mode for this sensor. One of AREPORTING_MODE_* constants.
+  */
+-int ASensor_getReportingMode(ASensor const* sensor);
++int ASensor_getReportingMode(ASensor const* sensor) __INTRODUCED_IN(21);
+ 
+ /**
+  * Returns true if this is a wake up sensor, false otherwise.
+  */
+-bool ASensor_isWakeUpSensor(ASensor const* sensor);
++bool ASensor_isWakeUpSensor(ASensor const* sensor) __INTRODUCED_IN(21);
+ 
+ /**
+  * Test if sensor supports a certain type of direct channel.
 diff --git a/android/set_abort_message.h b/android/set_abort_message.h
 index 6ad5678..dacea9c 100644
 --- a/android/set_abort_message.h
@@ -564,6 +634,65 @@ index 246b438..4002fac 100644
  char* _Nonnull inet_ntoa(struct in_addr __addr);
  const char* _Nullable inet_ntop(int __af, const void* _Nonnull __src, char* _Nonnull __dst, socklen_t __size);
  unsigned int inet_nsap_addr(const char* _Nonnull __ascii, unsigned char* _Nonnull __binary, int __n);
+diff --git a/arpa/nameser.h b/arpa/nameser.h
+index e3b522c..69062cf 100644
+--- a/arpa/nameser.h
++++ b/arpa/nameser.h
+@@ -584,29 +584,31 @@ typedef enum __ns_cert_types {
+ #define ns_sprintrrf __ns_sprintrrf
+ #endif
+ 
+-int ns_msg_getflag(ns_msg __handle, int __flag);
+-uint16_t ns_get16(const u_char* _Nonnull __src);
+-uint32_t ns_get32(const u_char* _Nonnull __src);
+-void ns_put16(uint16_t __src, u_char* _Nonnull __dst);
+-void ns_put32(uint32_t __src, u_char* _Nonnull __dst);
+-int ns_initparse(const u_char* _Nonnull __msg, int __msg_size, ns_msg* _Nonnull __handle);
+-int ns_skiprr(const u_char* _Nonnull __ptr, const u_char* _Nonnull __eom, ns_sect __section, int __count);
+-int ns_parserr(ns_msg* _Nonnull __handle, ns_sect __section, int __rr_number, ns_rr* _Nonnull __rr);
+-int ns_sprintrr(const ns_msg* _Nonnull  __handle, const ns_rr* _Nonnull __rr, const char* _Nullable __name_ctx, const char* _Nullable __origin, char* _Nonnull __buf, size_t __buf_size);
+-int ns_sprintrrf(const u_char* _Nonnull __msg, size_t __msg_size, const char* _Nonnull __name, ns_class __class, ns_type __type, u_long __ttl, const u_char* _Nonnull __rdata, size_t __rdata_size, const char* _Nullable __name_ctx, const char* _Nullable __origin, char* _Nonnull __buf, size_t __buf_size);
+-int ns_format_ttl(u_long __ttl, char* _Nonnull __dst, size_t __dst_size);
+-int ns_name_ntol(const u_char* _Nonnull __src, u_char* _Nonnull __dst, size_t __dst_size);
+-int ns_name_ntop(const u_char* _Nonnull __src, char* _Nonnull __dst, size_t __dst_size);
+-int ns_name_pton(const char* _Nonnull __src, u_char* _Nonnull __dst, size_t __dst_size);
+-int ns_name_unpack(const u_char* _Nonnull __msg, const u_char* _Nonnull __eom, const u_char* _Nonnull __src, u_char* _Nonnull __dst, size_t __dst_size);
+-int ns_name_pack(const u_char* _Nonnull __src, u_char* _Nonnull __dst, int __dst_size, const u_char* _Nullable * _Nullable __dn_ptrs, const u_char* _Nullable * _Nullable __last_dn_ptr);
+-int ns_name_uncompress(const u_char* _Nonnull __msg, const u_char* _Nonnull __eom, const u_char* _Nonnull __src, char* _Nonnull __dst, size_t __dst_size);
+-int ns_name_compress(const char* _Nonnull __src, u_char* _Nonnull __dst, size_t __dst_size, const u_char* _Nullable * _Nullable __dn_ptrs, const u_char* _Nullable * _Nullable __last_dn_ptr);
+-int ns_name_skip(const u_char* _Nullable * _Nonnull __ptr_ptr, const u_char* _Nonnull __eom);
+-void ns_name_rollback(const u_char* _Nonnull __src, const u_char* _Nullable * _Nonnull __dn_ptrs, const u_char* _Nullable * _Nonnull __last_dn_ptr);
+-
+-int ns_makecanon(const char* _Nonnull __src, char* _Nonnull __dst, size_t __dst_size);
+-int ns_samename(const char* _Nonnull __lhs, const char* _Nonnull __rhs);
++#if __BIONIC_AVAILABILITY_GUARD(22)
++int ns_msg_getflag(ns_msg __handle, int __flag) __INTRODUCED_IN(22);
++uint16_t ns_get16(const u_char* _Nonnull __src) __INTRODUCED_IN(22);
++uint32_t ns_get32(const u_char* _Nonnull __src) __INTRODUCED_IN(22);
++void ns_put16(uint16_t __src, u_char* _Nonnull __dst) __INTRODUCED_IN(22);
++void ns_put32(uint32_t __src, u_char* _Nonnull __dst) __INTRODUCED_IN(22);
++int ns_initparse(const u_char* _Nonnull __msg, int __msg_size, ns_msg* _Nonnull __handle) __INTRODUCED_IN(22);
++int ns_skiprr(const u_char* _Nonnull __ptr, const u_char* _Nonnull __eom, ns_sect __section, int __count) __INTRODUCED_IN(22);
++int ns_parserr(ns_msg* _Nonnull __handle, ns_sect __section, int __rr_number, ns_rr* _Nonnull __rr) __INTRODUCED_IN(22);
++int ns_sprintrr(const ns_msg* _Nonnull  __handle, const ns_rr* _Nonnull __rr, const char* _Nullable __name_ctx, const char* _Nullable __origin, char* _Nonnull __buf, size_t __buf_size) __INTRODUCED_IN(22);
++int ns_sprintrrf(const u_char* _Nonnull __msg, size_t __msg_size, const char* _Nonnull __name, ns_class __class, ns_type __type, u_long __ttl, const u_char* _Nonnull __rdata, size_t __rdata_size, const char* _Nullable __name_ctx, const char* _Nullable __origin, char* _Nonnull __buf, size_t __buf_size) __INTRODUCED_IN(22);
++int ns_format_ttl(u_long __ttl, char* _Nonnull __dst, size_t __dst_size) __INTRODUCED_IN(22);
++int ns_name_ntol(const u_char* _Nonnull __src, u_char* _Nonnull __dst, size_t __dst_size) __INTRODUCED_IN(22);
++int ns_name_ntop(const u_char* _Nonnull __src, char* _Nonnull __dst, size_t __dst_size) __INTRODUCED_IN(22);
++int ns_name_pton(const char* _Nonnull __src, u_char* _Nonnull __dst, size_t __dst_size) __INTRODUCED_IN(22);
++int ns_name_unpack(const u_char* _Nonnull __msg, const u_char* _Nonnull __eom, const u_char* _Nonnull __src, u_char* _Nonnull __dst, size_t __dst_size) __INTRODUCED_IN(22);
++int ns_name_pack(const u_char* _Nonnull __src, u_char* _Nonnull __dst, int __dst_size, const u_char* _Nullable * _Nullable __dn_ptrs, const u_char* _Nullable * _Nullable __last_dn_ptr) __INTRODUCED_IN(22);
++int ns_name_uncompress(const u_char* _Nonnull __msg, const u_char* _Nonnull __eom, const u_char* _Nonnull __src, char* _Nonnull __dst, size_t __dst_size) __INTRODUCED_IN(22);
++int ns_name_compress(const char* _Nonnull __src, u_char* _Nonnull __dst, size_t __dst_size, const u_char* _Nullable * _Nullable __dn_ptrs, const u_char* _Nullable * _Nullable __last_dn_ptr) __INTRODUCED_IN(22);
++int ns_name_skip(const u_char* _Nullable * _Nonnull __ptr_ptr, const u_char* _Nonnull __eom) __INTRODUCED_IN(22);
++void ns_name_rollback(const u_char* _Nonnull __src, const u_char* _Nullable * _Nonnull __dn_ptrs, const u_char* _Nullable * _Nonnull __last_dn_ptr) __INTRODUCED_IN(22);
++
++int ns_makecanon(const char* _Nonnull __src, char* _Nonnull __dst, size_t __dst_size) __INTRODUCED_IN(22);
++int ns_samename(const char* _Nonnull __lhs, const char* _Nonnull __rhs) __INTRODUCED_IN(22);
++#endif /* __BIONIC_AVAILABILITY_GUARD(22) */
+ 
+ __END_DECLS
+ 
 diff --git a/bits/bionic_multibyte_result.h b/bits/bionic_multibyte_result.h
 index 930e67c..c49254a 100644
 --- a/bits/bionic_multibyte_result.h
@@ -703,7 +832,7 @@ index 0000000..9298e86
 +
 +#endif
 diff --git a/bits/fortify/fcntl.h b/bits/fortify/fcntl.h
-index 61386a8..385bf7b 100644
+index 6bea4e1..385bf7b 100644
 --- a/bits/fortify/fcntl.h
 +++ b/bits/fortify/fcntl.h
 @@ -30,15 +30,17 @@
@@ -725,12 +854,118 @@ index 61386a8..385bf7b 100644
  #define __open_too_many_args_error "too many arguments"
  #define __open_too_few_args_error "called with O_CREAT or O_TMPFILE, but missing mode"
  #define __open_useless_modes_warning "has superfluous mode bits; missing O_CREAT or O_TMPFILE?"
+@@ -57,7 +59,7 @@ int open(const char* _Nonnull pathname, int flags, mode_t modes, ...) __overload
+  */
+ __BIONIC_FORTIFY_INLINE
+ int open(const char* _Nonnull const __pass_object_size pathname, int flags)
+-        __fortify_overload
++        __overloadable
+         __clang_error_if(__open_modes_useful(flags), "'open' " __open_too_few_args_error) {
+ #if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
+     return __open_2(pathname, flags);
+@@ -68,7 +70,7 @@ int open(const char* _Nonnull const __pass_object_size pathname, int flags)
+ 
+ __BIONIC_FORTIFY_INLINE
+ int open(const char* _Nonnull const __pass_object_size pathname, int flags, mode_t modes)
+-        __fortify_overload
++        __overloadable
+         __clang_warning_if(!__open_modes_useful(flags) && modes,
+                            "'open' " __open_useless_modes_warning) {
+     return __open_real(pathname, flags, modes);
+@@ -81,7 +83,7 @@ int openat(int dirfd, const char* _Nonnull pathname, int flags, mode_t modes, ..
+ 
+ __BIONIC_FORTIFY_INLINE
+ int openat(int dirfd, const char* _Nonnull const __pass_object_size pathname, int flags)
+-        __fortify_overload
++        __overloadable
+         __clang_error_if(__open_modes_useful(flags), "'openat' " __open_too_few_args_error) {
+ #if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
+     return __openat_2(dirfd, pathname, flags);
+@@ -92,7 +94,7 @@ int openat(int dirfd, const char* _Nonnull const __pass_object_size pathname, in
+ 
+ __BIONIC_FORTIFY_INLINE
+ int openat(int dirfd, const char* _Nonnull const __pass_object_size pathname, int flags, mode_t modes)
+-        __fortify_overload
++        __overloadable
+         __clang_warning_if(!__open_modes_useful(flags) && modes,
+                            "'openat' " __open_useless_modes_warning) {
+     return __openat_real(dirfd, pathname, flags, modes);
+@@ -106,14 +108,14 @@ int open64(const char* _Nonnull pathname, int flags, mode_t modes, ...) __overlo
+ 
+ __BIONIC_FORTIFY_INLINE
+ int open64(const char* _Nonnull const __pass_object_size pathname, int flags)
+-        __fortify_overload
++        __overloadable
+         __clang_error_if(__open_modes_useful(flags), "'open64' " __open_too_few_args_error) {
+     return open(pathname, flags);
+ }
+ 
+ __BIONIC_FORTIFY_INLINE
+ int open64(const char* _Nonnull const __pass_object_size pathname, int flags, mode_t modes)
+-        __fortify_overload
++        __overloadable
+         __clang_warning_if(!__open_modes_useful(flags) && modes,
+                            "'open64' " __open_useless_modes_warning) {
+     return open(pathname, flags, modes);
+@@ -126,14 +128,14 @@ int openat64(int dirfd, const char* _Nonnull pathname, int flags, mode_t modes,
+ 
+ __BIONIC_FORTIFY_INLINE
+ int openat64(int dirfd, const char* _Nonnull const __pass_object_size pathname, int flags)
+-        __fortify_overload
++        __overloadable
+         __clang_error_if(__open_modes_useful(flags), "'openat64' " __open_too_few_args_error) {
+     return openat(dirfd, pathname, flags);
+ }
+ 
+ __BIONIC_FORTIFY_INLINE
+ int openat64(int dirfd, const char* _Nonnull const __pass_object_size pathname, int flags, mode_t modes)
+-        __fortify_overload
++        __overloadable
+         __clang_warning_if(!__open_modes_useful(flags) && modes,
+                            "'openat64' " __open_useless_modes_warning) {
+     return openat(dirfd, pathname, flags, modes);
+diff --git a/bits/fortify/poll.h b/bits/fortify/poll.h
+index 52cd51b..a2ddc47 100644
+--- a/bits/fortify/poll.h
++++ b/bits/fortify/poll.h
+@@ -30,9 +30,10 @@
+ #error "Never include this file directly; instead, include <poll.h>"
+ #endif
+ 
+-int __poll_chk(struct pollfd* _Nullable, nfds_t, int, size_t);
+-
+-int __ppoll_chk(struct pollfd* _Nullable, nfds_t, const struct timespec* _Nullable, const sigset_t* _Nullable, size_t);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++int __poll_chk(struct pollfd* _Nullable, nfds_t, int, size_t) __INTRODUCED_IN(23);
++int __ppoll_chk(struct pollfd* _Nullable, nfds_t, const struct timespec* _Nullable, const sigset_t* _Nullable, size_t) __INTRODUCED_IN(23);
++#endif
+ 
+ #if __BIONIC_AVAILABILITY_GUARD(28)
+ int __ppoll64_chk(struct pollfd* _Nullable, nfds_t, const struct timespec* _Nullable, const sigset64_t* _Nullable, size_t) __INTRODUCED_IN(28);
+@@ -48,7 +49,7 @@ int poll(struct pollfd* _Nullable const fds __pass_object_size, nfds_t fd_count,
+     __fortify_overload
+     __clang_error_if(__bos_unevaluated_lt(__bos(fds), sizeof(*fds) * fd_count),
+                      "in call to 'poll', fd_count is larger than the given buffer") {
+-#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
++#if __ANDROID_API__ >= 23 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
+   size_t bos_fds = __bos(fds);
+ 
+   if (!__bos_fd_count_trivially_safe(bos_fds, fds, fd_count)) {
+@@ -63,7 +64,7 @@ int ppoll(struct pollfd* _Nullable const fds __pass_object_size, nfds_t fd_count
+     __fortify_overload
+     __clang_error_if(__bos_unevaluated_lt(__bos(fds), sizeof(*fds) * fd_count),
+                      "in call to 'ppoll', fd_count is larger than the given buffer") {
+-#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
++#if __ANDROID_API__ >= 23 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
+   size_t bos_fds = __bos(fds);
+ 
+   if (!__bos_fd_count_trivially_safe(bos_fds, fds, fd_count)) {
 diff --git a/bits/fortify/socket.h b/bits/fortify/socket.h
-index 094cca4..fe009f9 100644
+index a446c9f..cef4937 100644
 --- a/bits/fortify/socket.h
 +++ b/bits/fortify/socket.h
 @@ -73,7 +73,14 @@ ssize_t recv(int socket, void* _Nullable const buf __pass_object_size0, size_t l
-     __overloadable
+     __fortify_overload
      __clang_error_if(__bos_unevaluated_lt(__bos0(buf), len),
                       "'recv' called with size bigger than buffer") {
 -  return recvfrom(socket, buf, len, flags, NULL, 0);
@@ -746,7 +981,7 @@ index 094cca4..fe009f9 100644
  
  __BIONIC_FORTIFY_INLINE
 @@ -81,7 +88,14 @@ ssize_t send(int socket, const void* _Nonnull const buf __pass_object_size0, siz
-     __overloadable
+     __fortify_overload
      __clang_error_if(__bos_unevaluated_lt(__bos0(buf), len),
                       "'send' called with size bigger than buffer") {
 -  return sendto(socket, buf, len, flags, NULL, 0);
@@ -762,7 +997,7 @@ index 094cca4..fe009f9 100644
  
  #endif /* __BIONIC_FORTIFY */
 diff --git a/bits/fortify/stat.h b/bits/fortify/stat.h
-index 378072c..51a69de 100644
+index 0728127..8817d6d 100644
 --- a/bits/fortify/stat.h
 +++ b/bits/fortify/stat.h
 @@ -28,7 +28,9 @@
@@ -776,7 +1011,7 @@ index 378072c..51a69de 100644
  
  #if defined(__BIONIC_FORTIFY)
 @@ -39,7 +41,7 @@ mode_t umask(mode_t mode)
-     __overloadable
+     __fortify_overload
      __enable_if(1, "")
      __clang_error_if(mode & ~0777, "'umask' called with invalid mode") {
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
@@ -785,7 +1020,7 @@ index 378072c..51a69de 100644
  #else
    return __umask_real(mode);
 diff --git a/bits/fortify/stdio.h b/bits/fortify/stdio.h
-index 0187e06..8af922e 100644
+index 5ec74b1..8af922e 100644
 --- a/bits/fortify/stdio.h
 +++ b/bits/fortify/stdio.h
 @@ -30,7 +30,9 @@
@@ -798,7 +1033,7 @@ index 0187e06..8af922e 100644
  
  #if __BIONIC_AVAILABILITY_GUARD(24)
  size_t __fread_chk(void* _Nonnull, size_t, size_t, FILE* _Nonnull, size_t) __INTRODUCED_IN(24);
-@@ -42,7 +44,7 @@ size_t __fwrite_chk(const void* _Nonnull, size_t, size_t, FILE* _Nonnull, size_t
+@@ -42,30 +44,31 @@ size_t __fwrite_chk(const void* _Nonnull, size_t, size_t, FILE* _Nonnull, size_t
  
  #if defined(__BIONIC_FORTIFY) && !defined(__BIONIC_NO_STDIO_FORTIFY)
  
@@ -807,7 +1042,18 @@ index 0187e06..8af922e 100644
  /* No diag -- clang diagnoses misuses of this on its own.  */
  __BIONIC_FORTIFY_INLINE __printflike(3, 0)
  int vsnprintf(char* const __BIONIC_COMPLICATED_NULLNESS __pass_object_size dest, size_t size, const char* _Nonnull format, va_list ap)
-@@ -57,14 +59,16 @@ int vsprintf(char* const __BIONIC_COMPLICATED_NULLNESS __pass_object_size dest,
+-        __fortify_overload
+-        __diagnose_as_builtin(__builtin_vsnprintf, 1, 2, 3, 4) {
++        __diagnose_as_builtin(__builtin_vsnprintf, 1, 2, 3, 4)
++        __overloadable {
+     return __builtin___vsnprintf_chk(dest, size, 0, __bos(dest), format, ap);
+ }
+ 
+ __BIONIC_FORTIFY_INLINE __printflike(2, 0)
+-int vsprintf(char* const __BIONIC_COMPLICATED_NULLNESS __pass_object_size dest, const char* _Nonnull format, va_list ap)
+-        __fortify_overload {
++int vsprintf(char* const __BIONIC_COMPLICATED_NULLNESS __pass_object_size dest, const char* _Nonnull format, va_list ap) __overloadable {
+     return __builtin___vsprintf_chk(dest, 0, __bos(dest), format, ap);
  }
  #endif
  
@@ -825,7 +1071,30 @@ index 0187e06..8af922e 100644
  __BIONIC_FORTIFY_VARIADIC __printflike(2, 3)
  int sprintf(char* const __BIONIC_COMPLICATED_NULLNESS __pass_object_size dest, const char* _Nonnull format, ...) __overloadable {
      va_list va;
-@@ -137,7 +141,7 @@ char* _Nullable fgets(char* const _Nonnull __pass_object_size dest, int size, FI
+@@ -97,7 +100,7 @@ int snprintf(char* const __BIONIC_COMPLICATED_NULLNESS __pass_object_size dest,
+ 
+ __BIONIC_FORTIFY_INLINE
+ size_t fread(void* const _Nonnull __pass_object_size0 buf, size_t size, size_t count, FILE* _Nonnull stream)
+-        __fortify_overload
++        __overloadable
+         __clang_error_if(__would_mul_overflow(size, count),
+                          "in call to 'fread', size * count overflows")
+         __clang_error_if(__bos_unevaluated_lt(__bos0(buf), size * count),
+@@ -114,7 +117,7 @@ size_t fread(void* const _Nonnull __pass_object_size0 buf, size_t size, size_t c
+ 
+ __BIONIC_FORTIFY_INLINE
+ size_t fwrite(const void* const _Nonnull __pass_object_size0 buf, size_t size, size_t count, FILE* _Nonnull stream)
+-        __fortify_overload
++        __overloadable
+         __clang_error_if(__would_mul_overflow(size, count),
+                          "in call to 'fwrite', size * count overflows")
+         __clang_error_if(__bos_unevaluated_lt(__bos0(buf), size * count),
+@@ -134,11 +137,11 @@ size_t fwrite(const void* const _Nonnull __pass_object_size0 buf, size_t size, s
+ 
+ __BIONIC_FORTIFY_INLINE
+ char* _Nullable fgets(char* const _Nonnull __pass_object_size dest, int size, FILE* _Nonnull stream)
+-        __fortify_overload
++        __overloadable
          __clang_error_if(size < 0, "in call to 'fgets', size should not be negative")
          __clang_error_if(__bos_unevaluated_lt(__bos(dest), size),
                           "in call to 'fgets', size is larger than the destination buffer") {
@@ -835,12 +1104,20 @@ index 0187e06..8af922e 100644
  
      if (!__bos_dynamic_check_impl_and(bos, >=, (size_t)size, size >= 0)) {
 diff --git a/bits/fortify/string.h b/bits/fortify/string.h
-index dead9da..61b847e 100644
+index 5fc1f35..2182ded 100644
 --- a/bits/fortify/string.h
 +++ b/bits/fortify/string.h
-@@ -38,15 +38,19 @@ void* _Nullable __memchr_chk(const void* _Nonnull, int, size_t, size_t) __INTROD
- void* _Nullable __memrchr_chk(const void* _Nonnull, int, size_t, size_t) __INTRODUCED_IN(23);
+@@ -30,19 +30,24 @@
+ #error "Never include this file directly; instead, include <string.h>"
  #endif
+ 
+-void* _Nullable __memchr_chk(const void* _Nonnull, int, size_t, size_t) __attribute_pure__;
+-
+-void* _Nullable __memrchr_chk(const void* _Nonnull, int, size_t, size_t) __attribute_pure__;
++#if __BIONIC_AVAILABILITY_GUARD(23)
++void* _Nullable __memchr_chk(const void* _Nonnull, int, size_t, size_t) __attribute_pure__ __INTRODUCED_IN(23);
++void* _Nullable __memrchr_chk(const void* _Nonnull, int, size_t, size_t) __attribute_pure__ __INTRODUCED_IN(23);
++#endif
  
 +#if __BIONIC_AVAILABILITY_GUARD(21)
  char* _Nonnull __stpncpy_chk2(char* _Nonnull, const char* _Nonnull, size_t, size_t, size_t);
@@ -854,39 +1131,43 @@ index dead9da..61b847e 100644
  
  #if defined(__BIONIC_FORTIFY)
  
--/* hwasan intercepts memcpy() but not the _chk variant. */
+-/* hwasan uses symbol interposition on memcpy() but not the _chk variant. */
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED && !__has_feature(hwaddress_sanitizer)
 +#if __ANDROID_API__ >= 17 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED && !__has_feature(hwaddress_sanitizer)
  /* No diag -- clang diagnoses misuses of this on its own.  */
  __BIONIC_FORTIFY_INLINE
  void* _Nonnull memcpy(void* _Nonnull const dst __pass_object_size0, const void* _Nonnull src, size_t copy_amount)
-@@ -57,7 +61,7 @@ void* _Nonnull memcpy(void* _Nonnull const dst __pass_object_size0, const void*
+@@ -52,8 +57,8 @@ void* _Nonnull memcpy(void* _Nonnull const dst __pass_object_size0, const void*
+ }
  #endif
  
- /* hwasan intercepts memmove() but not the _chk variant. */
+-/* hwasan uses symbol interposition on memmove() but not the _chk variant. */
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED && !__has_feature(hwaddress_sanitizer)
++/* hwasan intercepts memmove() but not the _chk variant. */
 +#if __ANDROID_API__ >= 17 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED && !__has_feature(hwaddress_sanitizer)
  /* No diag -- clang diagnoses misuses of this on its own.  */
  __BIONIC_FORTIFY_INLINE
  void* _Nonnull memmove(void* _Nonnull const dst __pass_object_size0, const void* _Nonnull src, size_t len)
-@@ -75,7 +79,7 @@ void* _Nonnull memset(void* _Nonnull const s __pass_object_size0, int c, size_t
+@@ -70,8 +75,8 @@ void* _Nonnull memset(void* _Nonnull const s __pass_object_size0, int c, size_t
+         __diagnose_as_builtin(__builtin_memset, 1, 2, 3)
          /* If you're a user who wants this warning to go away: use `(&memset)(foo, bar, baz)`. */
          __clang_warning_if(!n, "'memset' will set 0 bytes; maybe the arguments got flipped?") {
- /* hwasan intercepts memset() but not the _chk variant. */
+-/* hwasan uses symbol interposition on memset() but not the _chk variant. */
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED && !__has_feature(hwaddress_sanitizer)
++/* hwasan intercepts memset() but not the _chk variant. */
 +#if __ANDROID_API__ >= 17 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED && !__has_feature(hwaddress_sanitizer)
      return __builtin___memset_chk(s, c, n, __bos0(s));
  #else
      return __builtin_memset(s, c, n);
-@@ -97,6 +101,7 @@ void* _Nonnull mempcpy(void* _Nonnull const dst __pass_object_size0, const void*
+@@ -93,6 +98,7 @@ void* _Nonnull mempcpy(void* _Nonnull const dst __pass_object_size0, const void*
  }
  #endif
  
 +#if __ANDROID_API__ >= 21
  __BIONIC_FORTIFY_INLINE
  char* _Nonnull stpcpy(char* _Nonnull const dst __pass_object_size, const char* _Nonnull src)
-         __overloadable
-@@ -108,12 +113,13 @@ char* _Nonnull stpcpy(char* _Nonnull const dst __pass_object_size, const char* _
+         __fortify_overload
+@@ -104,12 +110,13 @@ char* _Nonnull stpcpy(char* _Nonnull const dst __pass_object_size, const char* _
      return __builtin_stpcpy(dst, src);
  #endif
  }
@@ -894,15 +1175,15 @@ index dead9da..61b847e 100644
  
  __BIONIC_FORTIFY_INLINE
  char* _Nonnull strcpy(char* _Nonnull const dst __pass_object_size, const char* _Nonnull src)
-         __diagnose_as_builtin(__builtin_strcpy, 1, 2)
-         __overloadable {
+         __fortify_overload
+         __diagnose_as_builtin(__builtin_strcpy, 1, 2) {
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
 +#if __ANDROID_API__ >= 17 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
      return __builtin___strcpy_chk(dst, src, __bos(dst));
  #else
      return __builtin_strcpy(dst, src);
-@@ -125,14 +131,14 @@ char* _Nonnull strcat(char* _Nonnull const dst __pass_object_size, const char* _
-         __overloadable
+@@ -121,14 +128,14 @@ char* _Nonnull strcat(char* _Nonnull const dst __pass_object_size, const char* _
+         __fortify_overload
          __clang_error_if(__bos_unevaluated_le(__bos(dst), __builtin_strlen(src)),
                           "'strcat' called with string bigger than buffer") {
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
@@ -918,7 +1199,16 @@ index dead9da..61b847e 100644
  /* No diag -- clang diagnoses misuses of this on its own.  */
  __BIONIC_FORTIFY_INLINE
  char* _Nonnull strncat(char* _Nonnull const dst __pass_object_size, const char* _Nonnull src, size_t n)
-@@ -168,7 +174,7 @@ void* _Nullable __memrchr_fortify(const void* _Nonnull const __pass_object_size
+@@ -138,7 +145,7 @@ char* _Nonnull strncat(char* _Nonnull const dst __pass_object_size, const char*
+ }
+ #endif
+ 
+-#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
++#if __ANDROID_API__ >= 23 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
+ __BIONIC_FORTIFY_INLINE
+ void* _Nullable memchr(const void* _Nonnull const s __pass_object_size, int c, size_t n)
+         __fortify_overload {
+@@ -166,7 +173,7 @@ void* _Nullable __memrchr_fortify(const void* _Nonnull const __pass_object_size
  }
  #endif
  
@@ -927,8 +1217,8 @@ index dead9da..61b847e 100644
  /* No diag -- clang diagnoses misuses of this on its own.  */
  __BIONIC_FORTIFY_INLINE
  char* _Nonnull stpncpy(char* _Nonnull const dst __pass_object_size, const char* _Nonnull const src __pass_object_size, size_t n)
-@@ -207,7 +213,7 @@ size_t strlcpy(char* _Nonnull const dst __pass_object_size, const char* _Nonnull
-         __overloadable
+@@ -208,7 +215,7 @@ size_t strlcpy(char* _Nonnull const dst __pass_object_size, const char* _Nonnull
+         __fortify_overload
          __clang_error_if(__bos_unevaluated_lt(__bos(dst), size),
                           "'strlcpy' called with size bigger than buffer") {
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
@@ -936,8 +1226,8 @@ index dead9da..61b847e 100644
      return __strlcpy_chk(dst, src, size, __bos(dst));
  #else
      return __call_bypassing_fortify(strlcpy)(dst, src, size);
-@@ -219,28 +225,35 @@ size_t strlcat(char* _Nonnull const dst __pass_object_size, const char* _Nonnull
-         __overloadable
+@@ -220,26 +227,31 @@ size_t strlcat(char* _Nonnull const dst __pass_object_size, const char* _Nonnull
+         __fortify_overload
          __clang_error_if(__bos_unevaluated_lt(__bos(dst), size),
                           "'strlcat' called with size bigger than buffer") {
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
@@ -951,41 +1241,55 @@ index dead9da..61b847e 100644
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
 +#if __ANDROID_API__ >= 17 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
  /*
-  * Clang, when parsing C, can fold strlen to a constant without LLVM's help.
-  * This doesn't apply to overloads of strlen, so write this differently. We
-  * can't use `__pass_object_size0` here, but that's fine: it doesn't help much
-  * on __always_inline functions.
+  * Clang can fold strlen to a constant without LLVM's help.
+  * This doesn't apply to overloads of strlen, so write this differently.
+  * __strlen_chk() is not a constant expression so use __builtin_strlen()
+  * when this optimization is possible.
   */
-+#  if defined(__clang__)
- extern __always_inline __inline__ __attribute__((gnu_inline)) size_t strlen(const char* _Nonnull s) {
-     return __strlen_chk(s, __bos0(s));
+-#if defined(__cplusplus)
++#if defined(__clang__) && defined(__cplusplus)
+ __BIONIC_FORTIFY_CONSTEXPR __BIONIC_FORTIFY_INLINE
+ size_t strlen(const char* _Nonnull const s __pass_object_size0)
+         __fortify_overload {
+       return (__builtin_constant_p(s) ? __builtin_strlen(s) : __strlen_chk(s, __bos0(s)));
  }
-+#  else
++#elif defined(__cplusplus)
 +__BIONIC_FORTIFY_INLINE __attribute__((nonnull(1)))
-+size_t strlen(const char* s) {
++size_t strlen(const char* _Nonnull s) __NOEXCEPT {
 +    return __strlen_chk(s, __bos0(s));
 +}
-+#  endif
- #endif
- 
+ #else
+ /*
+  * In case of C we can't use constexpr so we need a slightly different approach here.
+@@ -255,7 +267,7 @@ size_t strlen(const char* _Nonnull const s __pass_object_size0)
  __BIONIC_FORTIFY_INLINE
- char* _Nullable strchr(const char* _Nonnull const s __pass_object_size, int c) __overloadable {
+ char* _Nullable strchr(const char* _Nonnull const s __pass_object_size, int c)
+         __fortify_overload {
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
 +#if __ANDROID_API__ >= 18 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
      size_t bos = __bos(s);
  
      if (bos != __BIONIC_FORTIFY_UNKNOWN_SIZE) {
-@@ -252,7 +265,7 @@ char* _Nullable strchr(const char* _Nonnull const s __pass_object_size, int c) _
- 
+@@ -268,7 +280,7 @@ char* _Nullable strchr(const char* _Nonnull const s __pass_object_size, int c)
  __BIONIC_FORTIFY_INLINE
- char* _Nullable strrchr(const char* _Nonnull const s __pass_object_size, int c) __overloadable {
+ char* _Nullable strrchr(const char* _Nonnull const s __pass_object_size, int c)
+         __fortify_overload {
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
 +#if __ANDROID_API__ >= 18 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
      size_t bos = __bos(s);
  
      if (bos != __BIONIC_FORTIFY_UNKNOWN_SIZE) {
+@@ -278,7 +290,7 @@ char* _Nullable strrchr(const char* _Nonnull const s __pass_object_size, int c)
+     return __builtin_strrchr(s, c);
+ }
+ 
+-#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
++#if __ANDROID_API__ >= 23 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
+ #if defined(__cplusplus)
+ extern "C++" {
+ __BIONIC_FORTIFY_INLINE
 diff --git a/bits/fortify/strings.h b/bits/fortify/strings.h
-index a36f02c..62b272f 100644
+index b66ee89..62b272f 100644
 --- a/bits/fortify/strings.h
 +++ b/bits/fortify/strings.h
 @@ -28,12 +28,13 @@
@@ -995,7 +1299,8 @@ index a36f02c..62b272f 100644
 +#if defined(__clang__)
  __BIONIC_FORTIFY_INLINE
  void __bionic_bcopy(const void * _Nonnull src, void* _Nonnull const dst __pass_object_size0, size_t len)
-         __overloadable
+-        __fortify_overload
++        __overloadable
          __clang_error_if(__bos_unevaluated_lt(__bos0(dst), len),
                           "'bcopy' called with size bigger than buffer") {
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
@@ -1003,8 +1308,12 @@ index a36f02c..62b272f 100644
      size_t bos = __bos0(dst);
      if (!__bos_trivially_ge(bos, len)) {
          __builtin___memmove_chk(dst, src, len, bos);
-@@ -48,7 +49,7 @@ void __bionic_bzero(void* _Nonnull const b __pass_object_size0, size_t len)
-         __overloadable
+@@ -45,10 +46,10 @@ void __bionic_bcopy(const void * _Nonnull src, void* _Nonnull const dst __pass_o
+ 
+ __BIONIC_FORTIFY_INLINE
+ void __bionic_bzero(void* _Nonnull const b __pass_object_size0, size_t len)
+-        __fortify_overload
++        __overloadable
          __clang_error_if(__bos_unevaluated_lt(__bos0(b), len),
                           "'bzero' called with size bigger than buffer") {
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
@@ -1050,10 +1359,28 @@ index a36f02c..62b272f 100644
  
  #endif /* defined(__BIONIC_FORTIFY) */
 diff --git a/bits/fortify/unistd.h b/bits/fortify/unistd.h
-index 3c8443a..da165a7 100644
+index 7f71989..7beb8a6 100644
 --- a/bits/fortify/unistd.h
 +++ b/bits/fortify/unistd.h
-@@ -57,7 +57,9 @@ ssize_t __pwrite64_chk(int, const void* _Nonnull, size_t, off64_t, size_t) __INT
+@@ -33,11 +33,15 @@
+ char* _Nullable __getcwd_chk(char* _Nullable, size_t, size_t) __INTRODUCED_IN(24);
+ #endif
+ 
+-ssize_t __pread_chk(int, void* _Nonnull, size_t, off_t, size_t);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++ssize_t __pread_chk(int, void* _Nonnull, size_t, off_t, size_t) __INTRODUCED_IN(23);
++#endif
+ 
+ ssize_t __pread_real(int, void* _Nonnull, size_t, off_t) __RENAME(pread);
+ 
+-ssize_t __pread64_chk(int, void* _Nonnull, size_t, off64_t, size_t);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++ssize_t __pread64_chk(int, void* _Nonnull, size_t, off64_t, size_t) __INTRODUCED_IN(23);
++#endif
+ 
+ ssize_t __pread64_real(int, void* _Nonnull, size_t, off64_t) __RENAME(pread64);
+ 
+@@ -53,15 +57,18 @@ ssize_t __pwrite64_chk(int, const void* _Nonnull, size_t, off64_t, size_t) __INT
  
  ssize_t __pwrite64_real(int, const void* _Nonnull, size_t, off64_t) __RENAME(pwrite64);
  
@@ -1063,8 +1390,38 @@ index 3c8443a..da165a7 100644
  
  #if __BIONIC_AVAILABILITY_GUARD(24)
  ssize_t __write_chk(int, const void* __BIONIC_COMPLICATED_NULLNESS, size_t, size_t) __INTRODUCED_IN(24);
-@@ -175,7 +177,7 @@ ssize_t read(int fd, void* const __BIONIC_COMPLICATED_NULLNESS __pass_object_siz
-         __overloadable
+ #endif
+ 
+-ssize_t __readlink_chk(const char* _Nonnull, char* _Nonnull, size_t, size_t);
+-
+-ssize_t __readlinkat_chk(int dirfd, const char* _Nonnull, char* _Nonnull, size_t, size_t);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++ssize_t __readlink_chk(const char* _Nonnull, char* _Nonnull, size_t, size_t) __INTRODUCED_IN(23);
++ssize_t __readlinkat_chk(int dirfd, const char* _Nonnull, char* _Nonnull, size_t, size_t) __INTRODUCED_IN(23);
++#endif
+ 
+ #if defined(__BIONIC_FORTIFY)
+ 
+@@ -104,7 +111,7 @@ ssize_t pread(int fd, void* const _Nonnull __pass_object_size0 buf, size_t count
+         __fortify_overload
+         __error_if_overflows_ssizet(count, pread)
+         __error_if_overflows_objectsize(count, __bos0(buf), pread) {
+-#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
++#if __ANDROID_API__ >= 23 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
+     size_t bos = __bos0(buf);
+ 
+     if (!__bos_trivially_ge_no_overflow(bos, count)) {
+@@ -120,7 +127,7 @@ ssize_t pread64(int fd, void* const _Nonnull __pass_object_size0 buf, size_t cou
+         __fortify_overload
+         __error_if_overflows_ssizet(count, pread64)
+         __error_if_overflows_objectsize(count, __bos0(buf), pread64) {
+-#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
++#if __ANDROID_API__ >= 23 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
+     size_t bos = __bos0(buf);
+ 
+     if (!__bos_trivially_ge_no_overflow(bos, count)) {
+@@ -167,7 +174,7 @@ ssize_t read(int fd, void* const __BIONIC_COMPLICATED_NULLNESS __pass_object_siz
+         __fortify_overload
          __error_if_overflows_ssizet(count, read)
          __error_if_overflows_objectsize(count, __bos0(buf), read) {
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
@@ -1072,6 +1429,24 @@ index 3c8443a..da165a7 100644
      size_t bos = __bos0(buf);
  
      if (!__bos_trivially_ge_no_overflow(bos, count)) {
+@@ -197,7 +204,7 @@ ssize_t readlink(const char* _Nonnull path, char* _Nonnull const __pass_object_s
+         __fortify_overload
+         __error_if_overflows_ssizet(size, readlink)
+         __error_if_overflows_objectsize(size, __bos(buf), readlink) {
+-#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
++#if __ANDROID_API__ >= 23 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
+     size_t bos = __bos(buf);
+ 
+     if (!__bos_trivially_ge_no_overflow(bos, size)) {
+@@ -212,7 +219,7 @@ ssize_t readlinkat(int dirfd, const char* _Nonnull path, char* const _Nonnull __
+         __fortify_overload
+         __error_if_overflows_ssizet(size, readlinkat)
+         __error_if_overflows_objectsize(size, __bos(buf), readlinkat) {
+-#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
++#if __ANDROID_API__ >= 23 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
+     size_t bos = __bos(buf);
+ 
+     if (!__bos_trivially_ge_no_overflow(bos, size)) {
 diff --git a/bits/get_device_api_level_inlines.h b/bits/get_device_api_level_inlines.h
 deleted file mode 100644
 index dc5871b..0000000
@@ -1150,10 +1525,10 @@ index e8d5d9d..5a520b0 100644
  
  __END_DECLS
 diff --git a/bits/glibc-syscalls.h b/bits/glibc-syscalls.h
-index 2c2fd31..d9dda7f 100644
+index 0edc9bf..5d77448 100644
 --- a/bits/glibc-syscalls.h
 +++ b/bits/glibc-syscalls.h
-@@ -1305,6 +1305,9 @@
+@@ -1308,6 +1308,9 @@
  #if defined(__NR_tee)
    #define SYS_tee __NR_tee
  #endif
@@ -1294,65 +1669,6 @@ index 0000000..0e68836
 +};
 +
 +#endif
-diff --git a/bits/signal_types.h b/bits/signal_types.h
-index 3ca829a..6b1638f 100644
---- a/bits/signal_types.h
-+++ b/bits/signal_types.h
-@@ -144,6 +144,25 @@ struct sigaction64 { __SIGACTION_BODY };
- #undef sa_handler
- #undef sa_sigaction
- 
-+#if defined(__mips__)
-+#define __SIGACTION_BODY \
-+  unsigned int sa_flags; \
-+  union { \
-+    sighandler_t sa_handler; \
-+    void (*sa_sigaction)(int, struct siginfo*, void*); \
-+  }; \
-+  sigset_t sa_mask;
-+#else
-+#define __SIGACTION_BODY \
-+  union { \
-+    sighandler_t sa_handler; \
-+    void (*sa_sigaction)(int, struct siginfo*, void*); \
-+  }; \
-+  sigset_t sa_mask; \
-+  int sa_flags; \
-+  void (*sa_restorer)(void);
-+#endif
-+
- /**
-  * Used with sigaction().
-  *
-@@ -154,16 +173,11 @@ struct sigaction64 { __SIGACTION_BODY };
-  * (32-bit ABI bugs)[https://android.googlesource.com/platform/bionic/+/main/docs/32-bit-abi.md#is-too-small-for-real_time-signals]
-  * documentation.
-  */
--struct sigaction {
--  union {
--    sighandler_t sa_handler;
--    void (*sa_sigaction)(int, struct siginfo*, void*);
--  };
--  sigset_t sa_mask;
--  int sa_flags;
--  void (*sa_restorer)(void);
--};
-+struct sigaction { __SIGACTION_BODY };
- 
-+#undef __SIGACTION_BODY
-+
-+#if !defined(__mips__)
- /**
-  * Used with sigaction64().
-  *
-@@ -184,6 +198,7 @@ struct sigaction64 {
-   void (*sa_restorer)(void);
-   sigset64_t sa_mask;
- };
-+#endif
- 
- #endif
- 
 diff --git a/bits/stdatomic.h b/bits/stdatomic.h
 deleted file mode 100644
 index 0d39a61..0000000
@@ -1604,6 +1920,37 @@ index 0d39a61..0000000
 -static __inline void atomic_flag_clear(volatile atomic_flag * _Nonnull __object) {
 -	atomic_flag_clear_explicit(__object, memory_order_seq_cst);
 -}
+diff --git a/bits/strcasecmp.h b/bits/strcasecmp.h
+index 737cd33..c5bdae1 100644
+--- a/bits/strcasecmp.h
++++ b/bits/strcasecmp.h
+@@ -48,10 +48,12 @@ __BEGIN_DECLS
+  */
+ int strcasecmp(const char* _Nonnull __s1, const char* _Nonnull __s2) __attribute_pure__;
+ 
++#if __BIONIC_AVAILABILITY_GUARD(23)
+ /**
+  * Like strcasecmp() but taking a `locale_t`.
+  */
+-int strcasecmp_l(const char* _Nonnull __s1, const char* _Nonnull __s2, locale_t _Nonnull __l) __attribute_pure__;
++int strcasecmp_l(const char* _Nonnull __s1, const char* _Nonnull __s2, locale_t _Nonnull __l) __attribute_pure__ __INTRODUCED_IN(23);
++#endif
+ 
+ /**
+  * [strncasecmp(3)](https://man7.org/linux/man-pages/man3/strncasecmp.3.html) compares the first
+@@ -63,9 +65,11 @@ int strcasecmp_l(const char* _Nonnull __s1, const char* _Nonnull __s2, locale_t
+  */
+ int strncasecmp(const char* _Nonnull __s1, const char* _Nonnull __s2, size_t __n) __attribute_pure__;
+ 
++#if __BIONIC_AVAILABILITY_GUARD(23)
+ /**
+  * Like strncasecmp() but taking a `locale_t`.
+  */
+-int strncasecmp_l(const char* _Nonnull __s1, const char* _Nonnull __s2, size_t __n, locale_t _Nonnull __l) __attribute_pure__;
++int strncasecmp_l(const char* _Nonnull __s1, const char* _Nonnull __s2, size_t __n, locale_t _Nonnull __l) __attribute_pure__ __INTRODUCED_IN(23);
++#endif
+ 
+ __END_DECLS
 diff --git a/bits/struct_file.h b/bits/struct_file.h
 index 8cb8d28..84ba049 100644
 --- a/bits/struct_file.h
@@ -2035,10 +2382,10 @@ index bc78b61..c977e78 100644
  int iswdigit(wint_t __wc);
  int iswgraph(wint_t __wc);
 diff --git a/complex.h b/complex.h
-index 1fae4b6..9ca62d7 100644
+index 86550cb..9ca62d7 100644
 --- a/complex.h
 +++ b/complex.h
-@@ -46,326 +46,147 @@ _Static_assert(__generic(_Complex_I, float _Complex, 1, 0),
+@@ -46,231 +46,146 @@ _Static_assert(__generic(_Complex_I, float _Complex, 1, 0),
  #define	I		_Complex_I
  
  #if __STDC_VERSION__ >= 201112L
@@ -2053,227 +2400,149 @@ index 1fae4b6..9ca62d7 100644
  /* 7.3.5 Trigonometric functions */
  /* 7.3.5.1 The cacos functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double complex cacos(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double complex cacos(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float complex cacosf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float complex cacosf(float complex __z);
 -
 -#if __BIONIC_AVAILABILITY_GUARD(26)
 -long double complex cacosl(long double complex __z) __INTRODUCED_IN(26);
 -#endif
-+double complex cacos(double complex __z);
-+float complex cacosf(float complex __z);
 +long double complex cacosl(long double complex __z);
  
  /* 7.3.5.2 The casin functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double complex casin(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double complex casin(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float complex casinf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float complex casinf(float complex __z);
 -
 -#if __BIONIC_AVAILABILITY_GUARD(26)
 -long double complex casinl(long double complex __z) __INTRODUCED_IN(26);
 -#endif
-+double complex casin(double complex __z);
-+float complex casinf(float complex __z);
 +long double complex casinl(long double complex __z);
  
  /* 7.3.5.1 The catan functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double complex catan(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double complex catan(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float complex catanf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float complex catanf(float complex __z);
 -
 -#if __BIONIC_AVAILABILITY_GUARD(26)
 -long double complex catanl(long double complex __z) __INTRODUCED_IN(26);
 -#endif
-+double complex catan(double complex __z);
-+float complex catanf(float complex __z);
 +long double complex catanl(long double complex __z);
  
  /* 7.3.5.1 The ccos functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double complex ccos(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double complex ccos(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float complex ccosf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float complex ccosf(float complex __z);
 -
 -#if __BIONIC_AVAILABILITY_GUARD(26)
 -long double complex ccosl(long double complex __z) __INTRODUCED_IN(26);
 -#endif
-+double complex ccos(double complex __z);
-+float complex ccosf(float complex __z);
 +long double complex ccosl(long double complex __z);
  
  /* 7.3.5.1 The csin functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double complex csin(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double complex csin(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float complex csinf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float complex csinf(float complex __z);
 -
 -#if __BIONIC_AVAILABILITY_GUARD(26)
 -long double complex csinl(long double complex __z) __INTRODUCED_IN(26);
 -#endif
-+double complex csin(double complex __z);
-+float complex csinf(float complex __z);
 +long double complex csinl(long double complex __z);
  
  /* 7.3.5.1 The ctan functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double complex ctan(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double complex ctan(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float complex ctanf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float complex ctanf(float complex __z);
 -
 -#if __BIONIC_AVAILABILITY_GUARD(26)
 -long double complex ctanl(long double complex __z) __INTRODUCED_IN(26);
 -#endif
 -
-+double complex ctan(double complex __z);
-+float complex ctanf(float complex __z);
 +long double complex ctanl(long double complex __z);
  
  /* 7.3.6 Hyperbolic functions */
  /* 7.3.6.1 The cacosh functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double complex cacosh(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double complex cacosh(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float complex cacoshf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float complex cacoshf(float complex __z);
 -
 -#if __BIONIC_AVAILABILITY_GUARD(26)
 -long double complex cacoshl(long double complex __z) __INTRODUCED_IN(26);
 -#endif
-+double complex cacosh(double complex __z);
-+float complex cacoshf(float complex __z);
 +long double complex cacoshl(long double complex __z);
  
  /* 7.3.6.2 The casinh functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double complex casinh(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double complex casinh(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float complex casinhf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float complex casinhf(float complex __z);
 -
 -#if __BIONIC_AVAILABILITY_GUARD(26)
 -long double complex casinhl(long double complex __z) __INTRODUCED_IN(26);
 -#endif
-+double complex casinh(double complex __z);
-+float complex casinhf(float complex __z);
 +long double complex casinhl(long double complex __z);
  
  /* 7.3.6.3 The catanh functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double complex catanh(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double complex catanh(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float complex catanhf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float complex catanhf(float complex __z);
 -
 -#if __BIONIC_AVAILABILITY_GUARD(26)
 -long double complex catanhl(long double complex __z) __INTRODUCED_IN(26);
 -#endif
-+double complex catanh(double complex __z);
-+float complex catanhf(float complex __z);
 +long double complex catanhl(long double complex __z);
  
  /* 7.3.6.4 The ccosh functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double complex ccosh(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double complex ccosh(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float complex ccoshf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float complex ccoshf(float complex __z);
 -
 -#if __BIONIC_AVAILABILITY_GUARD(26)
 -long double complex ccoshl(long double complex __z) __INTRODUCED_IN(26);
 -#endif
-+double complex ccosh(double complex __z);
-+float complex ccoshf(float complex __z);
 +long double complex ccoshl(long double complex __z);
  
  /* 7.3.6.5 The csinh functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double complex csinh(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double complex csinh(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float complex csinhf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float complex csinhf(float complex __z);
 -
 -#if __BIONIC_AVAILABILITY_GUARD(26)
 -long double complex csinhl(long double complex __z) __INTRODUCED_IN(26);
 -#endif
-+double complex csinh(double complex __z);
-+float complex csinhf(float complex __z);
 +long double complex csinhl(long double complex __z);
  
  /* 7.3.6.6 The ctanh functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double complex ctanh(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double complex ctanh(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float complex ctanhf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float complex ctanhf(float complex __z);
 -
 -#if __BIONIC_AVAILABILITY_GUARD(26)
 -long double complex ctanhl(long double complex __z) __INTRODUCED_IN(26);
 -#endif
 -
-+double complex ctanh(double complex __z);
-+float complex ctanhf(float complex __z);
 +long double complex ctanhl(long double complex __z);
  
  /* 7.3.7 Exponential and logarithmic functions */
  /* 7.3.7.1 The cexp functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double complex cexp(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double complex cexp(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float complex cexpf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float complex cexpf(float complex __z);
 -
 -#if __BIONIC_AVAILABILITY_GUARD(26)
 -long double complex cexpl(long double complex __z) __INTRODUCED_IN(26);
 -#endif
-+double complex cexp(double complex __z);
-+float complex cexpf(float complex __z);
 +long double complex cexpl(long double complex __z);
  
  /* 7.3.7.2 The clog functions */
@@ -2296,20 +2565,11 @@ index 1fae4b6..9ca62d7 100644
  /* 7.3.8 Power and absolute-value functions */
  /* 7.3.8.1 The cabs functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double cabs(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double cabs(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float cabsf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float cabsf(float complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--long double cabsl(long double complex __z) __INTRODUCED_IN(23);
--#endif
-+double cabs(double complex __z);
-+float cabsf(float complex __z);
-+long double cabsl(long double complex __z);
+ long double cabsl(long double complex __z);
  
  /* 7.3.8.2 The cpow functions */
  
@@ -2330,110 +2590,55 @@ index 1fae4b6..9ca62d7 100644
  
  /* 7.3.8.3 The csqrt functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double complex csqrt(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double complex csqrt(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float complex csqrtf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float complex csqrtf(float complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--long double complex csqrtl(long double complex __z) __INTRODUCED_IN(23);
--#endif
--
-+double complex csqrt(double complex __z);
-+float complex csqrtf(float complex __z);
-+long double complex csqrtl(long double complex __z);
+ long double complex csqrtl(long double complex __z);
  
+-
  /* 7.3.9 Manipulation functions */
  /* 7.3.9.1 The carg functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double carg(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double carg(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float cargf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float cargf(float complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--long double cargl(long double complex __z) __INTRODUCED_IN(23);
--#endif
-+double carg(double complex __z);
-+float cargf(float complex __z);
-+long double cargl(long double complex __z);
+ long double cargl(long double complex __z);
  
  /* 7.3.9.2 The cimag functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double cimag(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double cimag(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float cimagf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float cimagf(float complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--long double cimagl(long double complex __z) __INTRODUCED_IN(23);
--#endif
-+double cimag(double complex __z);
-+float cimagf(float complex __z);
-+long double cimagl(long double complex __z);
+ long double cimagl(long double complex __z);
  
  /* 7.3.9.3 The conj functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double complex conj(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double complex conj(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float complex conjf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float complex conjf(float complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--long double complex conjl(long double complex __z) __INTRODUCED_IN(23);
--#endif
-+double complex conj(double complex __z);
-+float complex conjf(float complex __z);
-+long double complex conjl(long double complex __z);
+ long double complex conjl(long double complex __z);
  
  /* 7.3.9.4 The cproj functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double complex cproj(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double complex cproj(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float complex cprojf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float complex cprojf(float complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--long double complex cprojl(long double complex __z) __INTRODUCED_IN(23);
--#endif
-+double complex cproj(double complex __z);
-+float complex cprojf(float complex __z);
-+long double complex cprojl(long double complex __z);
+ long double complex cprojl(long double complex __z);
  
  /* 7.3.9.5 The creal functions */
  
--#if __BIONIC_AVAILABILITY_GUARD(23)
--double creal(double complex __z) __INTRODUCED_IN(23);
--#endif
+ double creal(double complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--float crealf(float complex __z) __INTRODUCED_IN(23);
--#endif
+ float crealf(float complex __z);
 -
--#if __BIONIC_AVAILABILITY_GUARD(23)
--long double creall(long double complex __z) __INTRODUCED_IN(23);
--#endif
-+double creal(double complex __z);
-+float crealf(float complex __z);
-+long double creall(long double complex __z);
+ long double creall(long double complex __z);
  
  __END_DECLS
- 
 diff --git a/ctype.h b/ctype.h
 index beabc90..52e61e8 100644
 --- a/ctype.h
@@ -2662,7 +2867,7 @@ index beabc90..52e61e8 100644
  }
  
 diff --git a/dirent.h b/dirent.h
-index a63570d..cce5e59 100644
+index 5d3b8ef..1742eab 100644
 --- a/dirent.h
 +++ b/dirent.h
 @@ -57,6 +57,9 @@ __BEGIN_DECLS
@@ -2697,7 +2902,32 @@ index a63570d..cce5e59 100644
  
  /**
   * [closedir(3)](https://man7.org/linux/man-pages/man3/closedir.3.html)
-@@ -181,11 +186,13 @@ int dirfd(DIR* _Nonnull __dir);
+@@ -143,12 +148,13 @@ int closedir(DIR* _Nonnull __dir);
+  */
+ void rewinddir(DIR* _Nonnull __dir);
+ 
++#if __BIONIC_AVAILABILITY_GUARD(23)
+ /**
+  * [seekdir(3)](https://man7.org/linux/man-pages/man3/seekdir.3.html)
+  * seeks a directory stream to the given entry, which must be a value returned
+  * by telldir().
+  */
+-void seekdir(DIR* _Nonnull __dir, long __location);
++void seekdir(DIR* _Nonnull __dir, long __location) __INTRODUCED_IN(23);
+ 
+ /**
+  * [telldir(3)](https://man7.org/linux/man-pages/man3/telldir.3.html)
+@@ -157,7 +163,8 @@ void seekdir(DIR* _Nonnull __dir, long __location);
+  *
+  * Returns the current position on success and returns -1 and sets `errno` on failure.
+  */
+-long telldir(DIR* _Nonnull __dir);
++long telldir(DIR* _Nonnull __dir) __INTRODUCED_IN(23);
++#endif
+ 
+ /**
+  * [dirfd(3)](https://man7.org/linux/man-pages/man3/dirfd.3.html)
+@@ -173,11 +180,13 @@ int dirfd(DIR* _Nonnull __dir);
   */
  int alphasort(const struct dirent* _Nonnull * _Nonnull __lhs, const struct dirent* _Nonnull * _Nonnull __rhs);
  
@@ -2712,7 +2942,7 @@ index a63570d..cce5e59 100644
  
  /**
   * [scandir(3)](https://man7.org/linux/man-pages/man3/scandir.3.html)
-@@ -199,6 +206,7 @@ int alphasort64(const struct dirent64* _Nonnull * _Nonnull __lhs, const struct d
+@@ -191,6 +200,7 @@ int alphasort64(const struct dirent64* _Nonnull * _Nonnull __lhs, const struct d
   */
  int scandir(const char* _Nonnull __path, struct dirent* _Nonnull * _Nonnull * _Nonnull __name_list, int (* _Nullable __filter)(const struct dirent* _Nonnull), int (* _Nullable __comparator)(const struct dirent* _Nonnull * _Nonnull, const struct dirent* _Nonnull * _Nonnull));
  
@@ -2720,7 +2950,7 @@ index a63570d..cce5e59 100644
  /**
   * [scandir64(3)](https://man7.org/linux/man-pages/man3/scandir.3.html)
   * scans all the directory `__path`, filtering entries with `__filter` and
-@@ -209,7 +217,8 @@ int scandir(const char* _Nonnull __path, struct dirent* _Nonnull * _Nonnull * _N
+@@ -201,7 +211,8 @@ int scandir(const char* _Nonnull __path, struct dirent* _Nonnull * _Nonnull * _N
   * Returns the number of entries returned in the list on success,
   * and returns -1 and sets `errno` on failure.
   */
@@ -2730,6 +2960,57 @@ index a63570d..cce5e59 100644
  
  #if defined(__USE_GNU) && __BIONIC_AVAILABILITY_GUARD(24)
  /**
+diff --git a/error.h b/error.h
+index 9282d81..48a9ee4 100644
+--- a/error.h
++++ b/error.h
+@@ -37,32 +37,33 @@
+ 
+ __BEGIN_DECLS
+ 
++#if __BIONIC_AVAILABILITY_GUARD(23)
+ /**
+  * [error_print_progname(3)](https://man7.org/linux/man-pages/man3/error_print_progname.3.html) is
+  * a function pointer that, if non-null, is called by error() instead of prefixing errors with the
+  * program name.
+  */
+-extern void (* _Nullable error_print_progname)(void);
++extern void (* _Nullable error_print_progname)(void) __INTRODUCED_IN(23);
+ 
+ /**
+  * [error_message_count(3)](https://man7.org/linux/man-pages/man3/error_message_count.3.html) is
+  * a global count of the number of calls to error() and error_at_line().
+  */
+-extern unsigned int error_message_count;
++extern unsigned int error_message_count __INTRODUCED_IN(23);
+ 
+ /**
+  * [error_one_per_line(3)](https://man7.org/linux/man-pages/man3/error_one_per_line.3.html) is
+  * a global flag that if non-zero disables printing multiple errors with the same filename and
+  * line number.
+  */
+-extern int error_one_per_line;
++extern int error_one_per_line __INTRODUCED_IN(23);
+ 
+ /**
+  * [error(3)](https://man7.org/linux/man-pages/man3/error.3.html) formats the given printf()-like
+  * error message, preceded by the program name. Calls exit if `__status` is non-zero, and appends
+  * the result of strerror() if `__errno` is non-zero.
+  */
+-void error(int __status, int __errno, const char* _Nonnull __fmt, ...) __printflike(3, 4);
++void error(int __status, int __errno, const char* _Nonnull __fmt, ...) __printflike(3, 4) __INTRODUCED_IN(23);
+ 
+ /**
+  * [error_at_line(3)](https://man7.org/linux/man-pages/man3/error_at_line.3.html) formats the given
+@@ -70,6 +71,7 @@ void error(int __status, int __errno, const char* _Nonnull __fmt, ...) __printfl
+  * Calls exit if `__status` is non-zero, and appends the result of strerror() if `__errno` is
+  * non-zero.
+  */
+-void error_at_line(int __status, int __errno, const char* _Nonnull __filename, unsigned int __line_number, const char* _Nonnull __fmt, ...) __printflike(5, 6);
++void error_at_line(int __status, int __errno, const char* _Nonnull __filename, unsigned int __line_number, const char* _Nonnull __fmt, ...) __printflike(5, 6) __INTRODUCED_IN(23);
++#endif
+ 
+ __END_DECLS
 diff --git a/fcntl.h b/fcntl.h
 index 8f876b6..9c47a5a 100644
 --- a/fcntl.h
@@ -3075,7 +3356,7 @@ index f5c79cb..c12408a 100644
  #define LC_GLOBAL_LOCALE __BIONIC_CAST(reinterpret_cast, locale_t, -1L)
  
 diff --git a/malloc.h b/malloc.h
-index f60292e..d4a52c2 100644
+index 1e8b1c3..e187b88 100644
 --- a/malloc.h
 +++ b/malloc.h
 @@ -31,7 +31,11 @@
@@ -3113,8 +3394,26 @@ index f60292e..d4a52c2 100644
  
  #define __MALLINFO_BODY \
    /** Total number of non-mmapped bytes currently allocated from OS. */ \
+@@ -181,6 +182,7 @@ struct mallinfo2 { __MALLINFO_BODY };
+  */
+ struct mallinfo2 mallinfo2(void) __RENAME(mallinfo);
+ 
++#if __BIONIC_AVAILABILITY_GUARD(23)
+ /**
+  * [malloc_info(3)](https://man7.org/linux/man-pages/man3/malloc_info.3.html)
+  * writes information about the current state of the heap to the given stream.
+@@ -204,7 +206,8 @@ struct mallinfo2 mallinfo2(void) __RENAME(mallinfo);
+  * </malloc>
+  * ```
+  */
+-int malloc_info(int __must_be_zero, FILE* _Nonnull __fp);
++int malloc_info(int __must_be_zero, FILE* _Nonnull __fp) __INTRODUCED_IN(23);
++#endif
+ 
+ /**
+  * mallopt() option to set the decay time. Valid values are -1, 0 and 1.
 diff --git a/math.h b/math.h
-index 0d03940..2c81fd6 100644
+index 6a851cb..f9826e3 100644
 --- a/math.h
 +++ b/math.h
 @@ -62,14 +62,13 @@ typedef __float_t float_t;
@@ -3135,17 +3434,762 @@ index 0d03940..2c81fd6 100644
  double acos(double __x);
  float acosf(float __x);
  long double acosl(long double __x);
-@@ -390,8 +389,8 @@ double lgamma_r(double __x, int* _Nonnull __sign);
- double significand(double __x);
- #endif
+diff --git a/media/NdkMediaCodec.h b/media/NdkMediaCodec.h
+index 150100d..3ee94bc 100644
+--- a/media/NdkMediaCodec.h
++++ b/media/NdkMediaCodec.h
+@@ -177,23 +177,23 @@ typedef void (*AMediaCodecOnFrameRendered)(
+  * When configuring, you will need to specify whether to use the codec as an
+  * encoder or decoder.
+  */
+-AMediaCodec* AMediaCodec_createCodecByName(const char *name);
++AMediaCodec* AMediaCodec_createCodecByName(const char *name) __INTRODUCED_IN(21);
  
--#if (defined(__USE_BSD) || defined(__USE_GNU)) && __BIONIC_AVAILABILITY_GUARD(23)
--long double lgammal_r(long double __x, int* _Nonnull __sign) __INTRODUCED_IN(23);
-+#if (defined(__USE_BSD) || defined(__USE_GNU))
-+long double lgammal_r(long double __x, int* _Nonnull __sign);
- #endif
+ /**
+  * Create codec by mime type. Most applications will use this, specifying a
+  * mime type obtained from media extractor.
+  */
+-AMediaCodec* AMediaCodec_createDecoderByType(const char *mime_type);
++AMediaCodec* AMediaCodec_createDecoderByType(const char *mime_type) __INTRODUCED_IN(21);
  
- #if defined(__USE_BSD) || defined(__USE_GNU)
+ /**
+  * Create encoder by name.
+  */
+-AMediaCodec* AMediaCodec_createEncoderByType(const char *mime_type);
++AMediaCodec* AMediaCodec_createEncoderByType(const char *mime_type) __INTRODUCED_IN(21);
+ 
+ /**
+  * Delete the codec and free its resources.
+  */
+-media_status_t AMediaCodec_delete(AMediaCodec*);
++media_status_t AMediaCodec_delete(AMediaCodec*) __INTRODUCED_IN(21);
+ 
+ /**
+  * Configure the codec. For decoding you would typically get the format from an extractor.
+@@ -203,30 +203,30 @@ media_status_t AMediaCodec_configure(
+         const AMediaFormat* format,
+         ANativeWindow* surface,
+         AMediaCrypto *crypto,
+-        uint32_t flags);
++        uint32_t flags) __INTRODUCED_IN(21);
+ 
+ /**
+  * Start the codec. A codec must be configured before it can be started, and must be started
+  * before buffers can be sent to it.
+  */
+-media_status_t AMediaCodec_start(AMediaCodec*);
++media_status_t AMediaCodec_start(AMediaCodec*) __INTRODUCED_IN(21);
+ 
+ /**
+  * Stop the codec.
+  */
+-media_status_t AMediaCodec_stop(AMediaCodec*);
++media_status_t AMediaCodec_stop(AMediaCodec*) __INTRODUCED_IN(21);
+ 
+ /*
+  * Flush the codec's input and output. All indices previously returned from calls to
+  * AMediaCodec_dequeueInputBuffer and AMediaCodec_dequeueOutputBuffer become invalid.
+  */
+-media_status_t AMediaCodec_flush(AMediaCodec*);
++media_status_t AMediaCodec_flush(AMediaCodec*) __INTRODUCED_IN(21);
+ 
+ /**
+  * Get an input buffer. The specified buffer index must have been previously obtained from
+  * dequeueInputBuffer, and not yet queued.
+  */
+-uint8_t* AMediaCodec_getInputBuffer(AMediaCodec*, size_t idx, size_t *out_size);
++uint8_t* AMediaCodec_getInputBuffer(AMediaCodec*, size_t idx, size_t *out_size) __INTRODUCED_IN(21);
+ 
+ /**
+  * Get an output buffer. The specified buffer index must have been previously obtained from
+@@ -238,14 +238,14 @@ uint8_t* AMediaCodec_getInputBuffer(AMediaCodec*, size_t idx, size_t *out_size);
+  * AMediaCodec_dequeueOutputBuffer() should be used. After API
+  * level 35, this API returns the correct output buffer size as well.
+  */
+-uint8_t* AMediaCodec_getOutputBuffer(AMediaCodec*, size_t idx, size_t *out_size);
++uint8_t* AMediaCodec_getOutputBuffer(AMediaCodec*, size_t idx, size_t *out_size) __INTRODUCED_IN(21);
+ 
+ /**
+  * Get the index of the next available input buffer. An app will typically use this with
+  * getInputBuffer() to get a pointer to the buffer, then copy the data to be encoded or decoded
+  * into the buffer before passing it to the codec.
+  */
+-ssize_t AMediaCodec_dequeueInputBuffer(AMediaCodec*, int64_t timeoutUs);
++ssize_t AMediaCodec_dequeueInputBuffer(AMediaCodec*, int64_t timeoutUs) __INTRODUCED_IN(21);
+ 
+ /*
+  * __USE_FILE_OFFSET64 changes the type of off_t in LP32, which changes the ABI
+@@ -276,7 +276,7 @@ static_assert(sizeof(_off_t_compat) == sizeof(long),
+  */
+ media_status_t AMediaCodec_queueInputBuffer(AMediaCodec*, size_t idx,
+                                             _off_t_compat offset, size_t size,
+-                                            uint64_t time, uint32_t flags);
++                                            uint64_t time, uint32_t flags) __INTRODUCED_IN(21);
+ 
+ /**
+  * Send the specified buffer to the codec for processing.
+@@ -284,7 +284,7 @@ media_status_t AMediaCodec_queueInputBuffer(AMediaCodec*, size_t idx,
+ media_status_t AMediaCodec_queueSecureInputBuffer(AMediaCodec*, size_t idx,
+                                                   _off_t_compat offset,
+                                                   AMediaCodecCryptoInfo*,
+-                                                  uint64_t time, uint32_t flags);
++                                                  uint64_t time, uint32_t flags) __INTRODUCED_IN(21);
+ 
+ #undef _off_t_compat
+ 
+@@ -306,14 +306,14 @@ ssize_t AMediaCodec_dequeueOutputBuffer(AMediaCodec*, AMediaCodecBufferInfo *inf
+  * Returns the format of the codec's output.
+  * The caller must free the returned format.
+  */
+-AMediaFormat* AMediaCodec_getOutputFormat(AMediaCodec*);
++AMediaFormat* AMediaCodec_getOutputFormat(AMediaCodec*) __INTRODUCED_IN(21);
+ 
+ /**
+  * If you are done with a buffer, use this call to return the buffer to
+  * the codec. If you previously specified a surface when configuring this
+  * video decoder you can optionally render the buffer.
+  */
+-media_status_t AMediaCodec_releaseOutputBuffer(AMediaCodec*, size_t idx, bool render);
++media_status_t AMediaCodec_releaseOutputBuffer(AMediaCodec*, size_t idx, bool render) __INTRODUCED_IN(21);
+ 
+ /**
+  * Dynamically sets the output surface of a codec.
+@@ -338,7 +338,7 @@ media_status_t AMediaCodec_setOutputSurface(AMediaCodec*, ANativeWindow* surface
+  * For more details, see the Java documentation for MediaCodec.releaseOutputBuffer.
+  */
+ media_status_t AMediaCodec_releaseOutputBufferAtTime(
+-        AMediaCodec *mData, size_t idx, int64_t timestampNs);
++        AMediaCodec *mData, size_t idx, int64_t timestampNs) __INTRODUCED_IN(21);
+ 
+ /**
+  * Creates a Surface that can be used as the input to encoder, in place of input buffers
+@@ -579,13 +579,13 @@ AMediaCodecCryptoInfo *AMediaCodecCryptoInfo_new(
+         uint8_t iv[16],
+         cryptoinfo_mode_t mode,
+         size_t *clearbytes,
+-        size_t *encryptedbytes);
++        size_t *encryptedbytes) __INTRODUCED_IN(21);
+ 
+ /**
+  * Delete an AMediaCodecCryptoInfo created previously with AMediaCodecCryptoInfo_new, or
+  * obtained from AMediaExtractor.
+  */
+-media_status_t AMediaCodecCryptoInfo_delete(AMediaCodecCryptoInfo*);
++media_status_t AMediaCodecCryptoInfo_delete(AMediaCodecCryptoInfo*) __INTRODUCED_IN(21);
+ 
+ /**
+  * Set the crypto pattern on an AMediaCryptoInfo object.
+@@ -599,33 +599,33 @@ void AMediaCodecCryptoInfo_setPattern(
+ /**
+  * The number of subsamples that make up the buffer's contents.
+  */
+-size_t AMediaCodecCryptoInfo_getNumSubSamples(AMediaCodecCryptoInfo*);
++size_t AMediaCodecCryptoInfo_getNumSubSamples(AMediaCodecCryptoInfo*) __INTRODUCED_IN(21);
+ 
+ /**
+  * A 16-byte opaque key.
+  */
+-media_status_t AMediaCodecCryptoInfo_getKey(AMediaCodecCryptoInfo*, uint8_t *dst);
++media_status_t AMediaCodecCryptoInfo_getKey(AMediaCodecCryptoInfo*, uint8_t *dst) __INTRODUCED_IN(21);
+ 
+ /**
+  * A 16-byte initialization vector.
+  */
+-media_status_t AMediaCodecCryptoInfo_getIV(AMediaCodecCryptoInfo*, uint8_t *dst);
++media_status_t AMediaCodecCryptoInfo_getIV(AMediaCodecCryptoInfo*, uint8_t *dst) __INTRODUCED_IN(21);
+ 
+ /**
+  * The type of encryption that has been applied,
+  * one of AMEDIACODECRYPTOINFO_MODE_CLEAR or AMEDIACODECRYPTOINFO_MODE_AES_CTR.
+  */
+-cryptoinfo_mode_t AMediaCodecCryptoInfo_getMode(AMediaCodecCryptoInfo*);
++cryptoinfo_mode_t AMediaCodecCryptoInfo_getMode(AMediaCodecCryptoInfo*) __INTRODUCED_IN(21);
+ 
+ /**
+  * The number of leading unencrypted bytes in each subsample.
+  */
+-media_status_t AMediaCodecCryptoInfo_getClearBytes(AMediaCodecCryptoInfo*, size_t *dst);
++media_status_t AMediaCodecCryptoInfo_getClearBytes(AMediaCodecCryptoInfo*, size_t *dst) __INTRODUCED_IN(21);
+ 
+ /**
+  * The number of trailing encrypted bytes in each subsample.
+  */
+-media_status_t AMediaCodecCryptoInfo_getEncryptedBytes(AMediaCodecCryptoInfo*, size_t *dst);
++media_status_t AMediaCodecCryptoInfo_getEncryptedBytes(AMediaCodecCryptoInfo*, size_t *dst) __INTRODUCED_IN(21);
+ 
+ extern const char* AMEDIACODEC_KEY_HDR10_PLUS_INFO __INTRODUCED_IN(31);
+ extern const char* AMEDIACODEC_KEY_LOW_LATENCY __INTRODUCED_IN(31);
+diff --git a/media/NdkMediaCrypto.h b/media/NdkMediaCrypto.h
+index 94cc959..b673adc 100644
+--- a/media/NdkMediaCrypto.h
++++ b/media/NdkMediaCrypto.h
+@@ -47,13 +47,13 @@ typedef struct AMediaCrypto AMediaCrypto;
+ 
+ typedef uint8_t AMediaUUID[16];
+ 
+-bool AMediaCrypto_isCryptoSchemeSupported(const AMediaUUID uuid);
++bool AMediaCrypto_isCryptoSchemeSupported(const AMediaUUID uuid) __INTRODUCED_IN(21);
+ 
+-bool AMediaCrypto_requiresSecureDecoderComponent(const char *mime);
++bool AMediaCrypto_requiresSecureDecoderComponent(const char *mime) __INTRODUCED_IN(21);
+ 
+-AMediaCrypto* AMediaCrypto_new(const AMediaUUID uuid, const void *initData, size_t initDataSize);
++AMediaCrypto* AMediaCrypto_new(const AMediaUUID uuid, const void *initData, size_t initDataSize) __INTRODUCED_IN(21);
+ 
+-void AMediaCrypto_delete(AMediaCrypto* crypto);
++void AMediaCrypto_delete(AMediaCrypto* crypto) __INTRODUCED_IN(21);
+ 
+ __END_DECLS
+ 
+diff --git a/media/NdkMediaDrm.h b/media/NdkMediaDrm.h
+index 39647ac..788e997 100644
+--- a/media/NdkMediaDrm.h
++++ b/media/NdkMediaDrm.h
+@@ -209,18 +209,18 @@ typedef void (*AMediaDrmKeysChangeListener)(AMediaDrm *,
+  * is not known or required, it can be provided as NULL.
+  */
+ bool AMediaDrm_isCryptoSchemeSupported(const uint8_t *uuid,
+-        const char *mimeType);
++        const char *mimeType) __INTRODUCED_IN(21);
+ 
+ /**
+  * Create a MediaDrm instance from a UUID.
+  * uuid identifies the universal unique ID of the crypto scheme. uuid must be 16 bytes.
+  */
+-AMediaDrm* AMediaDrm_createByUUID(const uint8_t *uuid);
++AMediaDrm* AMediaDrm_createByUUID(const uint8_t *uuid) __INTRODUCED_IN(21);
+ 
+ /**
+  * Release a MediaDrm object.
+  */
+-void AMediaDrm_release(AMediaDrm *);
++void AMediaDrm_release(AMediaDrm *) __INTRODUCED_IN(21);
+ 
+ /**
+  * Register a callback to be invoked when an event occurs.
+@@ -228,7 +228,7 @@ void AMediaDrm_release(AMediaDrm *);
+  * listener is the callback that will be invoked on event.
+  */
+ media_status_t AMediaDrm_setOnEventListener(AMediaDrm *,
+-        AMediaDrmEventListener listener);
++        AMediaDrmEventListener listener) __INTRODUCED_IN(21);
+ 
+ /**
+  * Register a callback to be invoked when an expiration update event occurs.
+@@ -256,14 +256,14 @@ media_status_t AMediaDrm_setOnKeysChangeListener(AMediaDrm *,
+  * Returns AMEDIA_DRM_NOT_PROVISIONED if provisioning is needed.
+  * Returns AMEDIA_DRM_RESOURCE_BUSY if required resources are in use.
+  */
+-media_status_t AMediaDrm_openSession(AMediaDrm *, AMediaDrmSessionId *sessionId);
++media_status_t AMediaDrm_openSession(AMediaDrm *, AMediaDrmSessionId *sessionId) __INTRODUCED_IN(21);
+ 
+ /**
+  * Close a session on the MediaDrm object that was previously opened
+  * with AMediaDrm_openSession.
+  */
+ media_status_t AMediaDrm_closeSession(AMediaDrm *,
+-        const AMediaDrmSessionId *sessionId);
++        const AMediaDrmSessionId *sessionId) __INTRODUCED_IN(21);
+ 
+ /**
+  * A key request/response exchange occurs between the app and a license server
+@@ -320,7 +320,7 @@ media_status_t AMediaDrm_closeSession(AMediaDrm *,
+ media_status_t AMediaDrm_getKeyRequest(AMediaDrm *, const AMediaDrmScope *scope,
+         const uint8_t *init, size_t initSize, const char *mimeType, AMediaDrmKeyType keyType,
+         const AMediaDrmKeyValue *optionalParameters, size_t numOptionalParameters,
+-        const uint8_t **keyRequest, size_t *keyRequestSize);
++        const uint8_t **keyRequest, size_t *keyRequestSize) __INTRODUCED_IN(21);
+ 
+ /**
+  * A key request/response exchange occurs between the app and a license server
+@@ -406,7 +406,7 @@ media_status_t AMediaDrm_getKeyRequestWithDefaultUrlAndType(AMediaDrm *,
+  */
+ media_status_t AMediaDrm_provideKeyResponse(AMediaDrm *, const AMediaDrmScope *scope,
+         const uint8_t *response, size_t responseSize,
+-        AMediaDrmKeySetId *keySetId);
++        AMediaDrmKeySetId *keySetId) __INTRODUCED_IN(21);
+ 
+ /**
+  * Restore persisted offline keys into a new session.  keySetId identifies the
+@@ -416,7 +416,7 @@ media_status_t AMediaDrm_provideKeyResponse(AMediaDrm *, const AMediaDrmScope *s
+  * keySetId identifies the saved key set to restore.
+  */
+ media_status_t AMediaDrm_restoreKeys(AMediaDrm *, const AMediaDrmSessionId *sessionId,
+-        const AMediaDrmKeySetId *keySetId);
++        const AMediaDrmKeySetId *keySetId) __INTRODUCED_IN(21);
+ 
+ /**
+  * Remove the current keys from a session.
+@@ -424,7 +424,7 @@ media_status_t AMediaDrm_restoreKeys(AMediaDrm *, const AMediaDrmSessionId *sess
+  * keySetId identifies keys to remove.
+  */
+ media_status_t AMediaDrm_removeKeys(AMediaDrm *,
+-        const AMediaDrmSessionId *keySetId);
++        const AMediaDrmSessionId *keySetId) __INTRODUCED_IN(21);
+ 
+ /**
+  * Request an informative description of the key status for the session.  The status is
+@@ -440,7 +440,7 @@ media_status_t AMediaDrm_removeKeys(AMediaDrm *,
+  * and numPairs will be set to the number of pairs available.
+  */
+ media_status_t AMediaDrm_queryKeyStatus(AMediaDrm *, const AMediaDrmSessionId *sessionId,
+-        AMediaDrmKeyValue *keyValuePairs, size_t *numPairs);
++        AMediaDrmKeyValue *keyValuePairs, size_t *numPairs) __INTRODUCED_IN(21);
+ 
+ 
+ /**
+@@ -459,7 +459,7 @@ media_status_t AMediaDrm_queryKeyStatus(AMediaDrm *, const AMediaDrmSessionId *s
+  *       the next call to getProvisionRequest.
+  */
+ media_status_t AMediaDrm_getProvisionRequest(AMediaDrm *, const uint8_t **provisionRequest,
+-        size_t *provisionRequestSize, const char **serverUrl);
++        size_t *provisionRequestSize, const char **serverUrl) __INTRODUCED_IN(21);
+ 
+ 
+ /**
+@@ -474,7 +474,7 @@ media_status_t AMediaDrm_getProvisionRequest(AMediaDrm *, const uint8_t **provis
+  * server rejected the request
+  */
+ media_status_t AMediaDrm_provideProvisionResponse(AMediaDrm *,
+-        const uint8_t *response, size_t responseSize);
++        const uint8_t *response, size_t responseSize) __INTRODUCED_IN(21);
+ 
+ 
+ /**
+@@ -499,7 +499,7 @@ media_status_t AMediaDrm_provideProvisionResponse(AMediaDrm *,
+  * number required.
+  */
+ media_status_t AMediaDrm_getSecureStops(AMediaDrm *,
+-        AMediaDrmSecureStop *secureStops, size_t *numSecureStops);
++        AMediaDrmSecureStop *secureStops, size_t *numSecureStops) __INTRODUCED_IN(21);
+ 
+ /**
+  * Process the SecureStop server response message ssRelease.  After authenticating
+@@ -508,7 +508,7 @@ media_status_t AMediaDrm_getSecureStops(AMediaDrm *,
+  * ssRelease is the server response indicating which secure stops to release
+  */
+ media_status_t AMediaDrm_releaseSecureStops(AMediaDrm *,
+-        const AMediaDrmSecureStop *ssRelease);
++        const AMediaDrmSecureStop *ssRelease) __INTRODUCED_IN(21);
+ 
+ /**
+  * String property name: identifies the maker of the DRM engine plugin
+@@ -541,7 +541,7 @@ media_status_t AMediaDrm_releaseSecureStops(AMediaDrm *,
+  * will remain valid until the next call to AMediaDrm_getPropertyString.
+  */
+ media_status_t AMediaDrm_getPropertyString(AMediaDrm *, const char *propertyName,
+-        const char **propertyValue);
++        const char **propertyValue) __INTRODUCED_IN(21);
+ 
+ /**
+  * Byte array property name: the device unique identifier is established during
+@@ -556,19 +556,19 @@ media_status_t AMediaDrm_getPropertyString(AMediaDrm *, const char *propertyName
+  * will remain valid until the next call to AMediaDrm_getPropertyByteArray.
+  */
+ media_status_t AMediaDrm_getPropertyByteArray(AMediaDrm *, const char *propertyName,
+-        AMediaDrmByteArray *propertyValue);
++        AMediaDrmByteArray *propertyValue) __INTRODUCED_IN(21);
+ 
+ /**
+  * Set a DRM engine plugin String property value.
+  */
+ media_status_t AMediaDrm_setPropertyString(AMediaDrm *, const char *propertyName,
+-        const char *value);
++        const char *value) __INTRODUCED_IN(21);
+ 
+ /**
+  * Set a DRM engine plugin byte array property value.
+  */
+ media_status_t AMediaDrm_setPropertyByteArray(AMediaDrm *, const char *propertyName,
+-        const uint8_t *value, size_t valueSize);
++        const uint8_t *value, size_t valueSize) __INTRODUCED_IN(21);
+ 
+ /**
+  * In addition to supporting decryption of DASH Common Encrypted Media, the
+@@ -597,7 +597,7 @@ media_status_t AMediaDrm_setPropertyByteArray(AMediaDrm *, const char *propertyN
+  */
+ media_status_t AMediaDrm_encrypt(AMediaDrm *, const AMediaDrmSessionId *sessionId,
+         const char *cipherAlgorithm, uint8_t *keyId, uint8_t *iv,
+-        const uint8_t *input, uint8_t *output, size_t dataSize);
++        const uint8_t *input, uint8_t *output, size_t dataSize) __INTRODUCED_IN(21);
+ 
+ /*
+  * Decrypt the data referenced by input of length dataSize using algorithm specified
+@@ -608,7 +608,7 @@ media_status_t AMediaDrm_encrypt(AMediaDrm *, const AMediaDrmSessionId *sessionI
+  */
+ media_status_t AMediaDrm_decrypt(AMediaDrm *, const AMediaDrmSessionId *sessionId,
+         const char *cipherAlgorithm, uint8_t *keyId, uint8_t *iv,
+-        const uint8_t *input, uint8_t *output, size_t dataSize);
++        const uint8_t *input, uint8_t *output, size_t dataSize) __INTRODUCED_IN(21);
+ 
+ /*
+  * Generate a signature using the specified macAlgorithm over the message data
+@@ -621,7 +621,7 @@ media_status_t AMediaDrm_decrypt(AMediaDrm *, const AMediaDrmSessionId *sessionI
+  */
+ media_status_t AMediaDrm_sign(AMediaDrm *, const AMediaDrmSessionId *sessionId,
+         const char *macAlgorithm, uint8_t *keyId, uint8_t *message, size_t messageSize,
+-        uint8_t *signature, size_t *signatureSize);
++        uint8_t *signature, size_t *signatureSize) __INTRODUCED_IN(21);
+ 
+ /*
+  * Perform a signature verification using the specified macAlgorithm over the message
+@@ -632,7 +632,7 @@ media_status_t AMediaDrm_sign(AMediaDrm *, const AMediaDrmSessionId *sessionId,
+  */
+ media_status_t AMediaDrm_verify(AMediaDrm *, const AMediaDrmSessionId *sessionId,
+         const char *macAlgorithm, uint8_t *keyId, const uint8_t *message, size_t messageSize,
+-        const uint8_t *signature, size_t signatureSize);
++        const uint8_t *signature, size_t signatureSize) __INTRODUCED_IN(21);
+ 
+ __END_DECLS
+ 
+diff --git a/media/NdkMediaExtractor.h b/media/NdkMediaExtractor.h
+index 7246d7b..fa14daa 100644
+--- a/media/NdkMediaExtractor.h
++++ b/media/NdkMediaExtractor.h
+@@ -53,23 +53,23 @@ typedef struct AMediaExtractor AMediaExtractor;
+ /**
+  * Create new media extractor.
+  */
+-AMediaExtractor* AMediaExtractor_new();
++AMediaExtractor* AMediaExtractor_new() __INTRODUCED_IN(21);
+ 
+ /**
+  * Delete a previously created media extractor.
+  */
+-media_status_t AMediaExtractor_delete(AMediaExtractor*);
++media_status_t AMediaExtractor_delete(AMediaExtractor*) __INTRODUCED_IN(21);
+ 
+ /**
+  * Set the file descriptor from which the extractor will read.
+  */
+ media_status_t AMediaExtractor_setDataSourceFd(AMediaExtractor*, int fd, off64_t offset,
+-        off64_t length);
++        off64_t length) __INTRODUCED_IN(21);
+ 
+ /**
+  * Set the URI from which the extractor will read.
+  */
+-media_status_t AMediaExtractor_setDataSource(AMediaExtractor*, const char* location);
++media_status_t AMediaExtractor_setDataSource(AMediaExtractor*, const char* location) __INTRODUCED_IN(21);
+ 
+ /**
+  * Set the custom data source implementation from which the extractor will read.
+@@ -82,12 +82,12 @@ media_status_t AMediaExtractor_setDataSourceCustom(AMediaExtractor*,
+ /**
+  * Return the number of tracks in the previously specified media file
+  */
+-size_t AMediaExtractor_getTrackCount(AMediaExtractor*);
++size_t AMediaExtractor_getTrackCount(AMediaExtractor*) __INTRODUCED_IN(21);
+ 
+ /**
+  * Return the format of the specified track. The caller must free the returned format
+  */
+-AMediaFormat* AMediaExtractor_getTrackFormat(AMediaExtractor*, size_t idx);
++AMediaFormat* AMediaExtractor_getTrackFormat(AMediaExtractor*, size_t idx) __INTRODUCED_IN(21);
+ 
+ /**
+  * Select the specified track. Subsequent calls to readSampleData, getSampleTrackIndex and
+@@ -95,42 +95,42 @@ AMediaFormat* AMediaExtractor_getTrackFormat(AMediaExtractor*, size_t idx);
+  * Selecting the same track multiple times has no effect, the track is
+  * only selected once.
+  */
+-media_status_t AMediaExtractor_selectTrack(AMediaExtractor*, size_t idx);
++media_status_t AMediaExtractor_selectTrack(AMediaExtractor*, size_t idx) __INTRODUCED_IN(21);
+ 
+ /**
+  * Unselect the specified track. Subsequent calls to readSampleData, getSampleTrackIndex and
+  * getSampleTime only retrieve information for the subset of tracks selected.
+  */
+-media_status_t AMediaExtractor_unselectTrack(AMediaExtractor*, size_t idx);
++media_status_t AMediaExtractor_unselectTrack(AMediaExtractor*, size_t idx) __INTRODUCED_IN(21);
+ 
+ /**
+  * Read the current sample.
+  */
+ ssize_t AMediaExtractor_readSampleData(AMediaExtractor*, uint8_t* buffer,
+-        size_t capacity);
++        size_t capacity) __INTRODUCED_IN(21);
+ 
+ /**
+  * Read the current sample's flags.
+  */
+-uint32_t AMediaExtractor_getSampleFlags(AMediaExtractor*);
++uint32_t AMediaExtractor_getSampleFlags(AMediaExtractor*) __INTRODUCED_IN(21);
+ 
+ /**
+  * Returns the track index the current sample originates from (or -1
+  * if no more samples are available)
+  */
+-int AMediaExtractor_getSampleTrackIndex(AMediaExtractor*);
++int AMediaExtractor_getSampleTrackIndex(AMediaExtractor*) __INTRODUCED_IN(21);
+ 
+ /**
+  * Returns the current sample's presentation time in microseconds.
+  * or -1 if no more samples are available.
+  */
+-int64_t AMediaExtractor_getSampleTime(AMediaExtractor*);
++int64_t AMediaExtractor_getSampleTime(AMediaExtractor*) __INTRODUCED_IN(21);
+ 
+ /**
+  * Advance to the next sample. Returns false if no more sample data
+  * is available (end of stream).
+  */
+-bool AMediaExtractor_advance(AMediaExtractor*);
++bool AMediaExtractor_advance(AMediaExtractor*) __INTRODUCED_IN(21);
+ 
+ typedef enum {
+     AMEDIAEXTRACTOR_SEEK_PREVIOUS_SYNC,
+@@ -139,7 +139,7 @@ typedef enum {
+ } SeekMode;
+ 
+ media_status_t AMediaExtractor_seekTo(AMediaExtractor*,
+-        int64_t seekPosUs, SeekMode mode);
++        int64_t seekPosUs, SeekMode mode) __INTRODUCED_IN(21);
+ 
+ /**
+  * mapping of crypto scheme uuid to the scheme specific data for that scheme
+@@ -161,9 +161,9 @@ typedef struct PsshInfo {
+ /**
+  * Get the PSSH info if present.
+  */
+-PsshInfo* AMediaExtractor_getPsshInfo(AMediaExtractor*);
++PsshInfo* AMediaExtractor_getPsshInfo(AMediaExtractor*) __INTRODUCED_IN(21);
+ 
+-AMediaCodecCryptoInfo *AMediaExtractor_getSampleCryptoInfo(AMediaExtractor *);
++AMediaCodecCryptoInfo *AMediaExtractor_getSampleCryptoInfo(AMediaExtractor *) __INTRODUCED_IN(21);
+ 
+ enum {
+     AMEDIAEXTRACTOR_SAMPLE_FLAG_SYNC = 1,
+diff --git a/media/NdkMediaFormat.h b/media/NdkMediaFormat.h
+index 2f9f331..c0d2672 100644
+--- a/media/NdkMediaFormat.h
++++ b/media/NdkMediaFormat.h
+@@ -51,43 +51,43 @@ __BEGIN_DECLS
+ struct AMediaFormat;
+ typedef struct AMediaFormat AMediaFormat;
+ 
+-AMediaFormat *AMediaFormat_new();
++AMediaFormat *AMediaFormat_new() __INTRODUCED_IN(21);
+ 
+-media_status_t AMediaFormat_delete(AMediaFormat*);
++media_status_t AMediaFormat_delete(AMediaFormat*) __INTRODUCED_IN(21);
+ 
+ /**
+  * Human readable representation of the format. The returned string is owned by the format,
+  * and remains valid until the next call to toString, or until the format is deleted.
+  */
+-const char* AMediaFormat_toString(AMediaFormat*);
++const char* AMediaFormat_toString(AMediaFormat*) __INTRODUCED_IN(21);
+ 
+-bool AMediaFormat_getInt32(AMediaFormat*, const char *name, int32_t *out);
+-bool AMediaFormat_getInt64(AMediaFormat*, const char *name, int64_t *out);
+-bool AMediaFormat_getFloat(AMediaFormat*, const char *name, float *out);
+-bool AMediaFormat_getSize(AMediaFormat*, const char *name, size_t *out);
++bool AMediaFormat_getInt32(AMediaFormat*, const char *name, int32_t *out) __INTRODUCED_IN(21);
++bool AMediaFormat_getInt64(AMediaFormat*, const char *name, int64_t *out) __INTRODUCED_IN(21);
++bool AMediaFormat_getFloat(AMediaFormat*, const char *name, float *out) __INTRODUCED_IN(21);
++bool AMediaFormat_getSize(AMediaFormat*, const char *name, size_t *out) __INTRODUCED_IN(21);
+ /**
+  * The returned data is owned by the format and remains valid as long as the named entry
+  * is part of the format.
+  */
+-bool AMediaFormat_getBuffer(AMediaFormat*, const char *name, void** data, size_t *size);
++bool AMediaFormat_getBuffer(AMediaFormat*, const char *name, void** data, size_t *size) __INTRODUCED_IN(21);
+ /**
+  * The returned string is owned by the format, and remains valid until the next call to getString,
+  * or until the format is deleted.
+  */
+-bool AMediaFormat_getString(AMediaFormat*, const char *name, const char **out);
++bool AMediaFormat_getString(AMediaFormat*, const char *name, const char **out) __INTRODUCED_IN(21);
+ 
+ 
+-void AMediaFormat_setInt32(AMediaFormat*, const char* name, int32_t value);
+-void AMediaFormat_setInt64(AMediaFormat*, const char* name, int64_t value);
+-void AMediaFormat_setFloat(AMediaFormat*, const char* name, float value);
++void AMediaFormat_setInt32(AMediaFormat*, const char* name, int32_t value) __INTRODUCED_IN(21);
++void AMediaFormat_setInt64(AMediaFormat*, const char* name, int64_t value) __INTRODUCED_IN(21);
++void AMediaFormat_setFloat(AMediaFormat*, const char* name, float value) __INTRODUCED_IN(21);
+ /**
+  * The provided string is copied into the format.
+  */
+-void AMediaFormat_setString(AMediaFormat*, const char* name, const char* value);
++void AMediaFormat_setString(AMediaFormat*, const char* name, const char* value) __INTRODUCED_IN(21);
+ /**
+  * The provided data is copied into the format.
+  */
+-void AMediaFormat_setBuffer(AMediaFormat*, const char* name, const void* data, size_t size);
++void AMediaFormat_setBuffer(AMediaFormat*, const char* name, const void* data, size_t size) __INTRODUCED_IN(21);
+ 
+ 
+ extern const char* AMEDIAFORMAT_KEY_AAC_DRC_ATTENUATION_FACTOR __INTRODUCED_IN(28);
+@@ -96,7 +96,7 @@ extern const char* AMEDIAFORMAT_KEY_AAC_DRC_HEAVY_COMPRESSION __INTRODUCED_IN(28
+ extern const char* AMEDIAFORMAT_KEY_AAC_DRC_TARGET_REFERENCE_LEVEL __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_AAC_ENCODED_TARGET_LEVEL __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_AAC_MAX_OUTPUT_CHANNEL_COUNT __INTRODUCED_IN(28);
+-extern const char* AMEDIAFORMAT_KEY_AAC_PROFILE;
++extern const char* AMEDIAFORMAT_KEY_AAC_PROFILE __INTRODUCED_IN(21);
+ extern const char* AMEDIAFORMAT_KEY_AAC_SBR_MODE __INTRODUCED_IN(28);
+ /**
+  * A key for applications to opt out of allowing
+@@ -108,11 +108,11 @@ extern const char* AMEDIAFORMAT_KEY_AAC_SBR_MODE __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_ALLOW_FRAME_DROP __INTRODUCED_IN(34);
+ extern const char* AMEDIAFORMAT_KEY_AUDIO_SESSION_ID __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_BITRATE_MODE __INTRODUCED_IN(28);
+-extern const char* AMEDIAFORMAT_KEY_BIT_RATE;
++extern const char* AMEDIAFORMAT_KEY_BIT_RATE __INTRODUCED_IN(21);
+ extern const char* AMEDIAFORMAT_KEY_CAPTURE_RATE __INTRODUCED_IN(28);
+-extern const char* AMEDIAFORMAT_KEY_CHANNEL_COUNT;
+-extern const char* AMEDIAFORMAT_KEY_CHANNEL_MASK;
+-extern const char* AMEDIAFORMAT_KEY_COLOR_FORMAT;
++extern const char* AMEDIAFORMAT_KEY_CHANNEL_COUNT __INTRODUCED_IN(21);
++extern const char* AMEDIAFORMAT_KEY_CHANNEL_MASK __INTRODUCED_IN(21);
++extern const char* AMEDIAFORMAT_KEY_COLOR_FORMAT __INTRODUCED_IN(21);
+ extern const char* AMEDIAFORMAT_KEY_COLOR_RANGE __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_COLOR_STANDARD __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_COLOR_TRANSFER __INTRODUCED_IN(28);
+@@ -124,22 +124,22 @@ extern const char* AMEDIAFORMAT_KEY_CSD_2 __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_DISPLAY_CROP __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_DISPLAY_HEIGHT __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_DISPLAY_WIDTH __INTRODUCED_IN(28);
+-extern const char* AMEDIAFORMAT_KEY_DURATION;
+-extern const char* AMEDIAFORMAT_KEY_FLAC_COMPRESSION_LEVEL;
+-extern const char* AMEDIAFORMAT_KEY_FRAME_RATE;
++extern const char* AMEDIAFORMAT_KEY_DURATION __INTRODUCED_IN(21);
++extern const char* AMEDIAFORMAT_KEY_FLAC_COMPRESSION_LEVEL __INTRODUCED_IN(21);
++extern const char* AMEDIAFORMAT_KEY_FRAME_RATE __INTRODUCED_IN(21);
+ extern const char* AMEDIAFORMAT_KEY_GRID_COLUMNS __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_GRID_ROWS __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_HDR_STATIC_INFO __INTRODUCED_IN(28);
+-extern const char* AMEDIAFORMAT_KEY_HEIGHT;
++extern const char* AMEDIAFORMAT_KEY_HEIGHT __INTRODUCED_IN(21);
+ extern const char* AMEDIAFORMAT_KEY_HORIZONTAL_FLIP __INTRODUCED_IN(37);
+ extern const char* AMEDIAFORMAT_KEY_IMPORTANCE __INTRODUCED_IN(35);
+ extern const char* AMEDIAFORMAT_KEY_INTRA_REFRESH_PERIOD __INTRODUCED_IN(28);
+-extern const char* AMEDIAFORMAT_KEY_IS_ADTS;
+-extern const char* AMEDIAFORMAT_KEY_IS_AUTOSELECT;
+-extern const char* AMEDIAFORMAT_KEY_IS_DEFAULT;
+-extern const char* AMEDIAFORMAT_KEY_IS_FORCED_SUBTITLE;
+-extern const char* AMEDIAFORMAT_KEY_I_FRAME_INTERVAL;
+-extern const char* AMEDIAFORMAT_KEY_LANGUAGE;
++extern const char* AMEDIAFORMAT_KEY_IS_ADTS __INTRODUCED_IN(21);
++extern const char* AMEDIAFORMAT_KEY_IS_AUTOSELECT __INTRODUCED_IN(21);
++extern const char* AMEDIAFORMAT_KEY_IS_DEFAULT __INTRODUCED_IN(21);
++extern const char* AMEDIAFORMAT_KEY_IS_FORCED_SUBTITLE __INTRODUCED_IN(21);
++extern const char* AMEDIAFORMAT_KEY_I_FRAME_INTERVAL __INTRODUCED_IN(21);
++extern const char* AMEDIAFORMAT_KEY_LANGUAGE __INTRODUCED_IN(21);
+ extern const char* AMEDIAFORMAT_KEY_LATENCY __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_LEVEL __INTRODUCED_IN(28);
+ /**
+@@ -149,24 +149,24 @@ extern const char* AMEDIAFORMAT_KEY_LEVEL __INTRODUCED_IN(28);
+  * Semantics match those of {@link android.media.MediaFormat#KEY_MAX_B_FRAMES}
+  */
+ extern const char* AMEDIAFORMAT_KEY_MAX_B_FRAMES __INTRODUCED_IN(34);
+-extern const char* AMEDIAFORMAT_KEY_MAX_HEIGHT;
+-extern const char* AMEDIAFORMAT_KEY_MAX_INPUT_SIZE;
++extern const char* AMEDIAFORMAT_KEY_MAX_HEIGHT __INTRODUCED_IN(21);
++extern const char* AMEDIAFORMAT_KEY_MAX_INPUT_SIZE __INTRODUCED_IN(21);
+ extern const char* AMEDIAFORMAT_KEY_BUFFER_BATCH_MAX_OUTPUT_SIZE __INTRODUCED_IN(35);
+ extern const char* AMEDIAFORMAT_KEY_BUFFER_BATCH_THRESHOLD_OUTPUT_SIZE __INTRODUCED_IN(35);
+-extern const char* AMEDIAFORMAT_KEY_MAX_WIDTH;
+-extern const char* AMEDIAFORMAT_KEY_MIME;
++extern const char* AMEDIAFORMAT_KEY_MAX_WIDTH __INTRODUCED_IN(21);
++extern const char* AMEDIAFORMAT_KEY_MIME __INTRODUCED_IN(21);
+ extern const char* AMEDIAFORMAT_KEY_MPEG_USER_DATA __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_OPERATING_RATE __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_PCM_ENCODING __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_PRIORITY __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_PROFILE __INTRODUCED_IN(28);
+-extern const char* AMEDIAFORMAT_KEY_PUSH_BLANK_BUFFERS_ON_STOP;
+-extern const char* AMEDIAFORMAT_KEY_REPEAT_PREVIOUS_FRAME_AFTER;
++extern const char* AMEDIAFORMAT_KEY_PUSH_BLANK_BUFFERS_ON_STOP __INTRODUCED_IN(21);
++extern const char* AMEDIAFORMAT_KEY_REPEAT_PREVIOUS_FRAME_AFTER __INTRODUCED_IN(21);
+ extern const char* AMEDIAFORMAT_KEY_ROTATION __INTRODUCED_IN(28);
+-extern const char* AMEDIAFORMAT_KEY_SAMPLE_RATE;
++extern const char* AMEDIAFORMAT_KEY_SAMPLE_RATE __INTRODUCED_IN(21);
+ extern const char* AMEDIAFORMAT_KEY_SEI __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_SLICE_HEIGHT __INTRODUCED_IN(28);
+-extern const char* AMEDIAFORMAT_KEY_STRIDE;
++extern const char* AMEDIAFORMAT_KEY_STRIDE __INTRODUCED_IN(21);
+ extern const char* AMEDIAFORMAT_KEY_TEMPORAL_LAYER_ID __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_TEMPORAL_LAYERING __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_TILE_HEIGHT __INTRODUCED_IN(28);
+@@ -175,7 +175,7 @@ extern const char* AMEDIAFORMAT_KEY_TIME_US __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_TRACK_ID __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_TRACK_INDEX __INTRODUCED_IN(28);
+ extern const char* AMEDIAFORMAT_KEY_VIDEO_BITRATE_LAYERING __INTRODUCED_IN(37);
+-extern const char* AMEDIAFORMAT_KEY_WIDTH;
++extern const char* AMEDIAFORMAT_KEY_WIDTH __INTRODUCED_IN(21);
+ 
+ /**
+  * Available since API level 28.
+diff --git a/media/NdkMediaMuxer.h b/media/NdkMediaMuxer.h
+index 9b02f05..664dd6a 100644
+--- a/media/NdkMediaMuxer.h
++++ b/media/NdkMediaMuxer.h
+@@ -80,12 +80,12 @@ typedef enum {
+ /**
+  * Create new media muxer.
+  */
+-AMediaMuxer* AMediaMuxer_new(int fd, OutputFormat format);
++AMediaMuxer* AMediaMuxer_new(int fd, OutputFormat format) __INTRODUCED_IN(21);
+ 
+ /**
+  * Delete a previously created media muxer.
+  */
+-media_status_t AMediaMuxer_delete(AMediaMuxer*);
++media_status_t AMediaMuxer_delete(AMediaMuxer*) __INTRODUCED_IN(21);
+ 
+ /**
+  * Set and store the geodata (latitude and longitude) in the output file.
+@@ -98,7 +98,7 @@ media_status_t AMediaMuxer_delete(AMediaMuxer*);
+  * Latitude must be in the range [-90, 90].
+  * Longitude must be in the range [-180, 180].
+  */
+-media_status_t AMediaMuxer_setLocation(AMediaMuxer*, float latitude, float longitude);
++media_status_t AMediaMuxer_setLocation(AMediaMuxer*, float latitude, float longitude) __INTRODUCED_IN(21);
+ 
+ /**
+  * Sets the orientation hint for output video playback.
+@@ -112,26 +112,26 @@ media_status_t AMediaMuxer_setLocation(AMediaMuxer*, float latitude, float longi
+  * The angle is specified in degrees, clockwise.
+  * The supported angles are 0, 90, 180, and 270 degrees.
+  */
+-media_status_t AMediaMuxer_setOrientationHint(AMediaMuxer*, int degrees);
++media_status_t AMediaMuxer_setOrientationHint(AMediaMuxer*, int degrees) __INTRODUCED_IN(21);
+ 
+ /**
+  * Adds a track with the specified format.
+  * Returns the index of the new track or a negative value in case of failure,
+  * which can be interpreted as a media_status_t.
+  */
+-ssize_t AMediaMuxer_addTrack(AMediaMuxer*, const AMediaFormat* format);
++ssize_t AMediaMuxer_addTrack(AMediaMuxer*, const AMediaFormat* format) __INTRODUCED_IN(21);
+ 
+ /**
+  * Start the muxer. Should be called after AMediaMuxer_addTrack and
+  * before AMediaMuxer_writeSampleData.
+  */
+-media_status_t AMediaMuxer_start(AMediaMuxer*);
++media_status_t AMediaMuxer_start(AMediaMuxer*) __INTRODUCED_IN(21);
+ 
+ /**
+  * Stops the muxer.
+  * Once the muxer stops, it can not be restarted.
+  */
+-media_status_t AMediaMuxer_stop(AMediaMuxer*);
++media_status_t AMediaMuxer_stop(AMediaMuxer*) __INTRODUCED_IN(21);
+ 
+ /**
+  * Writes an encoded sample into the muxer.
+@@ -142,7 +142,7 @@ media_status_t AMediaMuxer_stop(AMediaMuxer*);
+  */
+ media_status_t AMediaMuxer_writeSampleData(AMediaMuxer *muxer,
+         size_t trackIdx, const uint8_t *data,
+-        const AMediaCodecBufferInfo *info);
++        const AMediaCodecBufferInfo *info) __INTRODUCED_IN(21);
+ 
+ /**
+  * Creates a new media muxer for appending data to an existing MPEG4 file.
 diff --git a/mntent.h b/mntent.h
 index 4b85882..2e98510 100644
 --- a/mntent.h
@@ -3168,6 +4212,30 @@ index 4b85882..2e98510 100644
  
  #if __BIONIC_AVAILABILITY_GUARD(26)
  char* _Nullable hasmntopt(const struct mntent* _Nonnull __entry, const char* _Nonnull __option) __INTRODUCED_IN(26);
+diff --git a/netdb.h b/netdb.h
+index 9b17b55..832fa9d 100644
+--- a/netdb.h
++++ b/netdb.h
+@@ -213,13 +213,17 @@ void herror(const char* _Nonnull __s);
+ const char* _Nonnull hstrerror(int __error);
+ struct hostent* _Nullable gethostbyaddr(const void* _Nonnull __addr, socklen_t __length, int __type);
+ 
+-int gethostbyaddr_r(const void* _Nonnull __addr, socklen_t __length, int __type, struct hostent* _Nonnull __ret, char* _Nonnull __buf, size_t __buf_size, struct hostent* _Nullable * _Nonnull __result, int* _Nonnull __h_errno_ptr);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++int gethostbyaddr_r(const void* _Nonnull __addr, socklen_t __length, int __type, struct hostent* _Nonnull __ret, char* _Nonnull __buf, size_t __buf_size, struct hostent* _Nullable * _Nonnull __result, int* _Nonnull __h_errno_ptr) __INTRODUCED_IN(23);
++#endif
+ 
+ struct hostent* _Nullable gethostbyname(const char* _Nonnull __name);
+ int gethostbyname_r(const char* _Nonnull __name, struct hostent* _Nonnull __ret, char* _Nonnull __buf, size_t __buf_size, struct hostent* _Nullable * _Nonnull __result, int* _Nonnull __h_errno_ptr);
+ struct hostent* _Nullable gethostbyname2(const char* _Nonnull __name, int __af);
+ 
+-int gethostbyname2_r(const char* _Nonnull __name, int __af, struct hostent* _Nonnull __ret, char* _Nonnull __buf, size_t __buf_size, struct hostent* _Nullable * _Nonnull __result, int* _Nonnull __h_errno_ptr);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++int gethostbyname2_r(const char* _Nonnull __name, int __af, struct hostent* _Nonnull __ret, char* _Nonnull __buf, size_t __buf_size, struct hostent* _Nullable * _Nonnull __result, int* _Nonnull __h_errno_ptr) __INTRODUCED_IN(23);
++#endif
+ 
+ #if __BIONIC_AVAILABILITY_GUARD(28)
+ void endhostent(void) __INTRODUCED_IN(28);
 diff --git a/poll.h b/poll.h
 index 5227a2b..cec0355 100644
 --- a/poll.h
@@ -3191,7 +4259,7 @@ index 5227a2b..cec0355 100644
  #if __BIONIC_AVAILABILITY_GUARD(28)
  /**
 diff --git a/pthread.h b/pthread.h
-index 3645e87..b9e71c7 100644
+index ceda714..fd13cc8 100644
 --- a/pthread.h
 +++ b/pthread.h
 @@ -125,10 +125,18 @@ int pthread_attr_setstack(pthread_attr_t* _Nonnull __attr, void* _Nonnull __addr
@@ -3238,41 +4306,54 @@ index 3645e87..b9e71c7 100644
  
  #if __BIONIC_AVAILABILITY_GUARD(28)
  /**
-diff --git a/sched.h b/sched.h
-index 8f2b1ac..cb82f20 100644
---- a/sched.h
-+++ b/sched.h
-@@ -158,15 +158,18 @@ int sched_setparam(pid_t __pid, const struct sched_param* _Nonnull __param);
-  */
- int sched_getparam(pid_t __pid, struct sched_param* _Nonnull __param);
+@@ -276,8 +289,10 @@ int pthread_rwlockattr_destroy(pthread_rwlockattr_t* _Nonnull __attr);
+ int pthread_rwlockattr_getpshared(const pthread_rwlockattr_t* _Nonnull __attr, int* _Nonnull __shared);
+ int pthread_rwlockattr_setpshared(pthread_rwlockattr_t* _Nonnull __attr, int __shared);
  
-+#if __BIONIC_AVAILABILITY_GUARD(17)
+-int pthread_rwlockattr_getkind_np(const pthread_rwlockattr_t* _Nonnull __attr, int* _Nonnull __kind);
+-int pthread_rwlockattr_setkind_np(pthread_rwlockattr_t* _Nonnull __attr, int __kind);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++int pthread_rwlockattr_getkind_np(const pthread_rwlockattr_t* _Nonnull __attr, int* _Nonnull __kind) __INTRODUCED_IN(23);
++int pthread_rwlockattr_setkind_np(pthread_rwlockattr_t* _Nonnull __attr, int __kind) __INTRODUCED_IN(23);
++#endif
+ 
+ #if __BIONIC_AVAILABILITY_GUARD(30)
+ int pthread_rwlock_clockrdlock(pthread_rwlock_t* _Nonnull __rwlock, clockid_t __clock,
+diff --git a/pty.h b/pty.h
+index b19287f..d62840d 100644
+--- a/pty.h
++++ b/pty.h
+@@ -40,6 +40,7 @@
+ 
+ __BEGIN_DECLS
+ 
++#if __BIONIC_AVAILABILITY_GUARD(23)
  /**
-  * [sched_rr_get_interval(2)](https://man7.org/linux/man-pages/man2/sched_rr_get_interval.2.html)
-  * queries the round-robin time quantum for the given thread.
+  * [openpty(3)](https://man7.org/linux/man-pages/man3/openpty.3.html) finds
+  * a free pseudoterminal and configures it with the given terminal and window
+@@ -47,7 +48,7 @@ __BEGIN_DECLS
   *
   * Returns 0 on success and returns -1 and sets `errno` on failure.
   */
--int sched_rr_get_interval(pid_t __pid, struct timespec* _Nonnull __quantum);
-+int sched_rr_get_interval(pid_t __pid, struct timespec* _Nonnull __quantum) __INTRODUCED_IN(17);
-+#endif /* __BIONIC_AVAILABILITY_GUARD(17) */
+-int openpty(int* _Nonnull __pty_fd, int* _Nonnull __tty_fd, char* _Nullable __tty_name, const struct termios* _Nullable __termios_ptr, const struct winsize* _Nullable __winsize_ptr);
++int openpty(int* _Nonnull __pty_fd, int* _Nonnull __tty_fd, char* _Nullable __tty_name, const struct termios* _Nullable __termios_ptr, const struct winsize* _Nullable __winsize_ptr) __INTRODUCED_IN(23);
  
- #if defined(__USE_GNU)
-+#if __BIONIC_AVAILABILITY_GUARD(17)
  /**
-  * [clone(2)](https://man7.org/linux/man-pages/man2/clone.2.html)
-  * creates a new child process.
-@@ -174,7 +177,8 @@ int sched_rr_get_interval(pid_t __pid, struct timespec* _Nonnull __quantum);
-  * Returns the pid of the child to the caller on success and
-  * returns -1 and sets `errno` on failure.
+  * [forkpty(3)](https://man7.org/linux/man-pages/man3/forkpty.3.html) creates
+@@ -56,6 +57,7 @@ int openpty(int* _Nonnull __pty_fd, int* _Nonnull __tty_fd, char* _Nullable __tt
+  * Returns 0 in the child/the pid of the child in the parent on success,
+  * and returns -1 and sets `errno` on failure.
   */
--int clone(int (* __BIONIC_COMPLICATED_NULLNESS __fn)(void* __BIONIC_COMPLICATED_NULLNESS ), void* __BIONIC_COMPLICATED_NULLNESS __child_stack, int __flags, void* _Nullable __arg, ...);
-+int clone(int (* __BIONIC_COMPLICATED_NULLNESS __fn)(void* __BIONIC_COMPLICATED_NULLNESS ), void* __BIONIC_COMPLICATED_NULLNESS __child_stack, int __flags, void* _Nullable __arg, ...) __INTRODUCED_IN(17);
-+#endif /* __BIONIC_AVAILABILITY_GUARD(17) */
- #endif
+-int forkpty(int* _Nonnull __parent_pty_fd, char* _Nullable __child_tty_name, const struct termios* _Nullable __termios_ptr, const struct winsize* _Nullable __winsize_ptr);
++int forkpty(int* _Nonnull __parent_pty_fd, char* _Nullable __child_tty_name, const struct termios* _Nullable __termios_ptr, const struct winsize* _Nullable __winsize_ptr) __INTRODUCED_IN(23);
++#endif
  
- #if defined(__USE_GNU)
-@@ -191,23 +195,27 @@ int clone3(struct clone_args* __cl_args, size_t __size, int (* __BIONIC_COMPLICA
+ __END_DECLS
+diff --git a/sched.h b/sched.h
+index 8f2b1ac..b65a75c 100644
+--- a/sched.h
++++ b/sched.h
+@@ -191,23 +191,27 @@ int clone3(struct clone_args* __cl_args, size_t __size, int (* __BIONIC_COMPLICA
  #endif
  
  #if defined(__USE_GNU)
@@ -3303,7 +4384,7 @@ index 8f2b1ac..cb82f20 100644
  
  #if defined(__USE_GNU)
 diff --git a/search.h b/search.h
-index 6f26750..422d474 100644
+index d42e840..05cb4d9 100644
 --- a/search.h
 +++ b/search.h
 @@ -63,17 +63,19 @@ struct hsearch_data {
@@ -3420,7 +4501,7 @@ index 0236fe6..0d291f9 100644
  /**
   * The size in words of a riscv64 jmp_buf. Room for callee-saved registers,
 diff --git a/signal.h b/signal.h
-index 7290b15..97de443 100644
+index 12068b2..0795fb0 100644
 --- a/signal.h
 +++ b/signal.h
 @@ -32,7 +32,16 @@
@@ -3526,7 +4607,30 @@ index 7290b15..97de443 100644
  
  int pthread_kill(pthread_t __pthread, int __signal);
  
-@@ -229,4 +255,8 @@ int str2sig(const char* _Nonnull __name, int* _Nonnull __signal) __INTRODUCED_IN
+@@ -172,15 +198,18 @@ int pthread_sigmask(int __how, const sigset_t* _Nullable __new_set, sigset_t* _N
+ int pthread_sigmask64(int __how, const sigset64_t* _Nullable __new_set, sigset64_t* _Nullable __old_set) __INTRODUCED_IN(28);
+ #endif
+ 
+-int sigqueue(pid_t __pid, int __signal, const union sigval __value);
+-
+-int sigtimedwait(const sigset_t* _Nonnull __set, siginfo_t* _Nullable __info, const struct timespec* _Nullable __timeout);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++int sigqueue(pid_t __pid, int __signal, const union sigval __value) __INTRODUCED_IN(23);
++int sigtimedwait(const sigset_t* _Nonnull __set, siginfo_t* _Nullable __info, const struct timespec* _Nullable __timeout) __INTRODUCED_IN(23);
++#endif
+ 
+ #if __BIONIC_AVAILABILITY_GUARD(28)
+ int sigtimedwait64(const sigset64_t* _Nonnull __set, siginfo_t* _Nullable __info, const struct timespec* _Nullable __timeout) __INTRODUCED_IN(28);
+ #endif
+ 
+-int sigwaitinfo(const sigset_t* _Nonnull __set, siginfo_t* _Nullable __info);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++int sigwaitinfo(const sigset_t* _Nonnull __set, siginfo_t* _Nullable __info) __INTRODUCED_IN(23);
++#endif
+ 
+ #if __BIONIC_AVAILABILITY_GUARD(28)
+ int sigwaitinfo64(const sigset64_t* _Nonnull __set, siginfo_t* _Nullable __info) __INTRODUCED_IN(28);
+@@ -223,4 +252,8 @@ int str2sig(const char* _Nonnull __name, int* _Nonnull __signal) __INTRODUCED_IN
  
  __END_DECLS
  
@@ -3691,19 +4795,37 @@ index 1e228fa..d910d61 100644
  #define UINTPTR_WIDTH __UINTPTR_WIDTH__
  
 diff --git a/stdio.h b/stdio.h
-index d64658c..1625107 100644
+index c43f1a9..8a9237f 100644
 --- a/stdio.h
 +++ b/stdio.h
-@@ -69,7 +69,7 @@ extern FILE* _Nonnull stderr __INTRODUCED_IN(23);
- #define stderr stderr
- #else
- /* Before M the actual symbols for stdin and friends had different names. */
--extern FILE __sF[] __REMOVED_IN(23, "Use stdin/stdout/stderr");
-+extern FILE __sF[] /* __REMOVED_IN(23, "Use stdin/stdout/stderr") */;
+@@ -58,14 +58,23 @@ typedef off64_t fpos64_t;
+ struct __sFILE;
+ typedef struct __sFILE FILE;
  
- #define stdin (&__sF[0])
- #define stdout (&__sF[1])
-@@ -128,6 +128,7 @@ size_t fwrite(const void* _Nonnull __buf, size_t __size, size_t __count, FILE* _
+-extern FILE* _Nonnull stdin;
+-extern FILE* _Nonnull stdout;
+-extern FILE* _Nonnull stderr;
++#if __ANDROID_API__ >= 23
++extern FILE* _Nonnull stdin __INTRODUCED_IN(23);
++extern FILE* _Nonnull stdout __INTRODUCED_IN(23);
++extern FILE* _Nonnull stderr __INTRODUCED_IN(23);
+ 
+ /* C99 and earlier plus current C++ standards say these must be macros. */
+ #define stdin stdin
+ #define stdout stdout
+ #define stderr stderr
++#else
++/* Before M the actual symbols for stdin and friends had different names. */
++extern FILE __sF[] __REMOVED_IN(23, "Use stdin/stdout/stderr");
++
++#define stdin (&__sF[0])
++#define stdout (&__sF[1])
++#define stderr (&__sF[2])
++#endif
+ 
+ /*
+  * The following three definitions are for ANSI C, which took them
+@@ -119,6 +128,7 @@ size_t fwrite(const void* _Nonnull __buf, size_t __size, size_t __count, FILE* _
  __nodiscard int getc(FILE* _Nonnull __fp);
  __nodiscard int getchar(void);
  
@@ -3711,7 +4833,7 @@ index d64658c..1625107 100644
  /**
   * [getdelim(2)](https://man7.org/linux/man-pages/man3/getdelim.3.html)
   * reads a delimited chunk from the given file.
-@@ -141,12 +142,13 @@ __nodiscard int getchar(void);
+@@ -132,12 +142,13 @@ __nodiscard int getchar(void);
   * Returns the length of the chunk (excluding the terminating NUL),
   * and returns -1 and sets `errno` on failure.
   */
@@ -3727,7 +4849,7 @@ index d64658c..1625107 100644
  
  void perror(const char* _Nullable __msg);
  int printf(const char* _Nonnull __fmt, ...) __printflike(1, 2);
-@@ -183,8 +185,13 @@ int ungetc(int __ch, FILE* _Nonnull __fp);
+@@ -174,8 +185,13 @@ int ungetc(int __ch, FILE* _Nonnull __fp);
  int vfprintf(FILE* _Nonnull __fp, const char* _Nonnull __fmt, va_list __args) __printflike(2, 0);
  int vprintf(const char* _Nonnull __fp, va_list __args) __printflike(1, 0);
  
@@ -3743,8 +4865,114 @@ index d64658c..1625107 100644
  
  #if (defined(__STDC_VERSION__) && __STDC_VERSION__ < 201112L) || \
      (defined(__cplusplus) && __cplusplus < 201402L)
+@@ -364,8 +380,10 @@ __nodiscard int getchar_unlocked(void);
+ int putc_unlocked(int __ch, FILE* _Nonnull __fp);
+ int putchar_unlocked(int __ch);
+ 
+-__nodiscard FILE* _Nullable fmemopen(void* _Nullable __buf, size_t __size, const char* _Nonnull __mode);
+-__nodiscard FILE* _Nullable open_memstream(char* _Nonnull * _Nonnull __ptr, size_t* _Nonnull __size_ptr);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++__nodiscard FILE* _Nullable fmemopen(void* _Nullable __buf, size_t __size, const char* _Nonnull __mode) __INTRODUCED_IN(23);
++__nodiscard FILE* _Nullable open_memstream(char* _Nonnull * _Nonnull __ptr, size_t* _Nonnull __size_ptr) __INTRODUCED_IN(23);
++#endif
+ 
+ int  asprintf(char* _Nullable * _Nonnull __s_ptr, const char* _Nonnull __fmt, ...) __printflike(2, 3);
+ 
+@@ -382,9 +400,11 @@ void setbuffer(FILE* _Nonnull __fp, char* _Nullable __buf, int __size);
+ int setlinebuf(FILE* _Nonnull __fp);
+ int vasprintf(char* _Nullable * _Nonnull __s_ptr, const char* _Nonnull __fmt, va_list __args) __printflike(2, 0);
+ 
+-void clearerr_unlocked(FILE* _Nonnull __fp);
+-__nodiscard int feof_unlocked(FILE* _Nonnull __fp);
+-__nodiscard int ferror_unlocked(FILE* _Nonnull __fp);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++void clearerr_unlocked(FILE* _Nonnull __fp) __INTRODUCED_IN(23);
++__nodiscard int feof_unlocked(FILE* _Nonnull __fp) __INTRODUCED_IN(23);
++__nodiscard int ferror_unlocked(FILE* _Nonnull __fp) __INTRODUCED_IN(23);
++#endif
+ 
+ #if __BIONIC_AVAILABILITY_GUARD(24)
+ __nodiscard int fileno_unlocked(FILE* _Nonnull __fp) __INTRODUCED_IN(24);
+diff --git a/stdio_ext.h b/stdio_ext.h
+index 02c6a94..2a4a9a6 100644
+--- a/stdio_ext.h
++++ b/stdio_ext.h
+@@ -42,13 +42,17 @@ __BEGIN_DECLS
+  * [__fbufsize(3)](https://man7.org/linux/man-pages/man3/__fbufsize.3.html) returns the size of
+  * the stream's buffer.
+  */
+-size_t __fbufsize(FILE* _Nonnull __fp);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++size_t __fbufsize(FILE* _Nonnull __fp) __INTRODUCED_IN(23);
++#endif /* __BIONIC_AVAILABILITY_GUARD(23) */
+ 
+ /**
+  * [__freadable(3)](https://man7.org/linux/man-pages/man3/__freadable.3.html) returns non-zero if
+  * the stream allows reading, 0 otherwise.
+  */
+-int __freadable(FILE* _Nonnull __fp);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++int __freadable(FILE* _Nonnull __fp) __INTRODUCED_IN(23);
++#endif /* __BIONIC_AVAILABILITY_GUARD(23) */
+ 
+ #if __BIONIC_AVAILABILITY_GUARD(28)
+ /**
+@@ -64,7 +68,9 @@ int __freading(FILE* _Nonnull __fp) __INTRODUCED_IN(28);
+  * [__fwritable(3)](https://man7.org/linux/man-pages/man3/__fwritable.3.html) returns non-zero if
+  * the stream allows writing, 0 otherwise.
+  */
+-int __fwritable(FILE* _Nonnull __fp);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++int __fwritable(FILE* _Nonnull __fp) __INTRODUCED_IN(23);
++#endif /* __BIONIC_AVAILABILITY_GUARD(23) */
+ 
+ #if __BIONIC_AVAILABILITY_GUARD(28)
+ /**
+@@ -80,7 +86,9 @@ int __fwriting(FILE* _Nonnull __fp) __INTRODUCED_IN(28);
+  * [__flbf(3)](https://man7.org/linux/man-pages/man3/__flbf.3.html) returns non-zero if
+  * the stream is line-buffered, 0 otherwise.
+  */
+-int __flbf(FILE* _Nonnull __fp);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++int __flbf(FILE* _Nonnull __fp) __INTRODUCED_IN(23);
++#endif /* __BIONIC_AVAILABILITY_GUARD(23) */
+ 
+ /**
+  * [__fpurge(3)](https://man7.org/linux/man-pages/man3/__fpurge.3.html) discards the contents of
+@@ -92,7 +100,9 @@ void __fpurge(FILE* _Nonnull __fp) __RENAME(fpurge);
+  * [__fpending(3)](https://man7.org/linux/man-pages/man3/__fpending.3.html) returns the number of
+  * bytes in the output buffer. See __freadahead() for the input buffer.
+  */
+-size_t __fpending(FILE* _Nonnull __fp);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++size_t __fpending(FILE* _Nonnull __fp) __INTRODUCED_IN(23);
++#endif /* __BIONIC_AVAILABILITY_GUARD(23) */
+ 
+ #if __BIONIC_AVAILABILITY_GUARD(34)
+ /**
+@@ -108,7 +118,9 @@ size_t __freadahead(FILE* _Nonnull __fp) __INTRODUCED_IN(34);
+  * [_flushlbf(3)](https://man7.org/linux/man-pages/man3/_flushlbf.3.html) flushes all
+  * line-buffered streams.
+  */
+-void _flushlbf(void);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++void _flushlbf(void) __INTRODUCED_IN(23);
++#endif /* __BIONIC_AVAILABILITY_GUARD(23) */
+ 
+ #if __BIONIC_AVAILABILITY_GUARD(28)
+ /**
+@@ -133,6 +145,8 @@ void __fseterr(FILE* _Nonnull __fp) __INTRODUCED_IN(28);
+  *
+  * Returns the current locking style, `FSETLOCKING_INTERNAL` or `FSETLOCKING_BYCALLER`.
+  */
+-int __fsetlocking(FILE* _Nonnull __fp, int __type);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++int __fsetlocking(FILE* _Nonnull __fp, int __type) __INTRODUCED_IN(23);
++#endif /* __BIONIC_AVAILABILITY_GUARD(23) */
+ 
+ __END_DECLS
 diff --git a/stdlib.h b/stdlib.h
-index cb1ac1f..6b7b066 100644
+index 03b54f5..8a441bc 100644
 --- a/stdlib.h
 +++ b/stdlib.h
 @@ -53,12 +53,19 @@ __BEGIN_DECLS
@@ -3770,19 +4998,37 @@ index cb1ac1f..6b7b066 100644
  
  /**
   * [getenv(3)](https://man7.org/linux/man-pages/man3/getenv.3.html)
-@@ -180,7 +187,10 @@ int mkostemps64(char* _Nonnull __template, int __suffix_length, int __flags) __I
- int mkostemps(char* _Nonnull __template, int __suffix_length, int __flags) __INTRODUCED_IN(23);
- #endif
+@@ -164,16 +171,23 @@ int clearenv(void);
+ char* _Nullable mkdtemp(char* _Nonnull __template);
+ char* _Nullable mktemp(char* _Nonnull __template) __attribute__((__deprecated__("mktemp is unsafe, use mkstemp or tmpfile instead")));
  
--int mkstemp64(char* _Nonnull __template);
+-int mkostemp64(char* _Nonnull __template, int __flags);
+-int mkostemp(char* _Nonnull __template, int __flags);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++int mkostemp64(char* _Nonnull __template, int __flags) __INTRODUCED_IN(23);
++int mkostemp(char* _Nonnull __template, int __flags) __INTRODUCED_IN(23);
++
++int mkostemps64(char* _Nonnull __template, int __suffix_length, int __flags) __INTRODUCED_IN(23);
++int mkostemps(char* _Nonnull __template, int __suffix_length, int __flags) __INTRODUCED_IN(23);
++#endif
+ 
+-int mkostemps64(char* _Nonnull __template, int __suffix_length, int __flags);
+-int mkostemps(char* _Nonnull __template, int __suffix_length, int __flags);
 +#if __BIONIC_AVAILABILITY_GUARD(21)
 +int mkstemp64(char* _Nonnull __template) __INTRODUCED_IN(21);
 +#endif /* __BIONIC_AVAILABILITY_GUARD(21) */
-+
+ 
+-int mkstemp64(char* _Nonnull __template);
  int mkstemp(char* _Nonnull __template);
  
- #if __BIONIC_AVAILABILITY_GUARD(23)
-@@ -276,7 +286,9 @@ void arc4random_buf(void* _Nonnull __buf, size_t __n);
+-int mkstemps64(char* _Nonnull __template, int __flags);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++int mkstemps64(char* _Nonnull __template, int __flags) __INTRODUCED_IN(23);
++#endif
+ int mkstemps(char* _Nonnull __template, int __flags);
+ 
+ /**
+@@ -263,13 +277,17 @@ void arc4random_buf(void* _Nonnull __buf, size_t __n);
  
  #define RAND_MAX 0x7fffffff
  
@@ -3793,7 +5039,16 @@ index cb1ac1f..6b7b066 100644
  
  double drand48(void);
  double erand48(unsigned short __xsubi[_Nonnull 3]);
-@@ -292,11 +304,17 @@ long nrand48(unsigned short __xsubi[_Nonnull 3]);
+ long jrand48(unsigned short __xsubi[_Nonnull 3]);
+ 
+-void lcong48(unsigned short __param[_Nonnull 7]);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++void lcong48(unsigned short __param[_Nonnull 7]) __INTRODUCED_IN(23);
++#endif
+ 
+ long lrand48(void);
+ long mrand48(void);
+@@ -277,11 +295,17 @@ long nrand48(unsigned short __xsubi[_Nonnull 3]);
  unsigned short* _Nonnull seed48(unsigned short __seed16v[_Nonnull 3]);
  void srand48(long __seed);
  
@@ -3814,7 +5069,7 @@ index cb1ac1f..6b7b066 100644
  char* _Nullable ptsname(int __fd);
  int ptsname_r(int __fd, char* _Nonnull __buf, size_t __n);
  int unlockpt(int __fd);
-@@ -360,7 +378,10 @@ int getloadavg(double __averages[_Nonnull], int __n) __INTRODUCED_IN(29);
+@@ -345,7 +369,10 @@ int getloadavg(double __averages[_Nonnull], int __n) __INTRODUCED_IN(29);
  
  
  /* BSD compatibility. */
@@ -3826,7 +5081,7 @@ index cb1ac1f..6b7b066 100644
  void setprogname(const char* _Nonnull __name);
  
  #if __BIONIC_AVAILABILITY_GUARD(26)
-@@ -368,13 +389,20 @@ int mblen(const char* _Nullable __s, size_t __n) __INTRODUCED_IN(26);
+@@ -353,13 +380,20 @@ int mblen(const char* _Nullable __s, size_t __n) __INTRODUCED_IN(26);
  #endif
  
  size_t mbstowcs(wchar_t* _Nullable __dst, const char* _Nullable __src, size_t __n);
@@ -3840,10 +5095,11 @@ index cb1ac1f..6b7b066 100644
  
  size_t wcstombs(char* _Nullable __dst, const wchar_t* _Nullable __src, size_t __n);
  
--size_t __ctype_get_mb_cur_max(void);
+-/** Android is always UTF-8, so our MB_CUR_MAX is always 4. */
+-#define MB_CUR_MAX 4u
 +#if __BIONIC_AVAILABILITY_GUARD(21) && !defined(__ANDROID_UNAVAILABLE_SYMBOLS_ARE_WEAK__)
 +size_t __ctype_get_mb_cur_max(void) __INTRODUCED_IN(21);
- #define MB_CUR_MAX __ctype_get_mb_cur_max()
++#define MB_CUR_MAX __ctype_get_mb_cur_max()
 +#else
 +#define MB_CUR_MAX 1
 +#endif /* __BIONIC_AVAILABILITY_GUARD(21) */
@@ -3851,20 +5107,9 @@ index cb1ac1f..6b7b066 100644
  #if defined(__BIONIC_INCLUDE_FORTIFY_HEADERS)
  #include <bits/fortify/stdlib.h>
 diff --git a/string.h b/string.h
-index 06793c3..cd1fbcd 100644
+index 3570938..d22c98a 100644
 --- a/string.h
 +++ b/string.h
-@@ -52,8 +52,8 @@ void* _Nullable memrchr(const void* _Nonnull __s, int __ch, size_t __n) __attrib
- int memcmp(const void* _Nonnull __lhs, const void* _Nonnull __rhs, size_t __n) __attribute_pure__;
- void* _Nonnull memcpy(void* _Nonnull, const void* _Nonnull, size_t);
- 
--#if defined(__USE_GNU) && __BIONIC_AVAILABILITY_GUARD(23)
--void* _Nonnull mempcpy(void* _Nonnull __dst, const void* _Nonnull __src, size_t __n) __INTRODUCED_IN(23);
-+#if defined(__USE_GNU)
-+void* _Nonnull mempcpy(void* _Nonnull __dst, const void* _Nonnull __src, size_t __n);
- #endif
- 
- void* _Nonnull memmove(void* _Nonnull __dst, const void* _Nonnull __src, size_t __n);
 @@ -66,7 +66,6 @@ void* _Nonnull memmove(void* _Nonnull __dst, const void* _Nonnull __src, size_t
   */
  void* _Nonnull memset(void* _Nonnull __dst, int __ch, size_t __n);
@@ -3888,7 +5133,7 @@ index 06793c3..cd1fbcd 100644
  void* _Nullable memmem(const void* _Nonnull __haystack, size_t __haystack_size, const void* _Nonnull __needle, size_t __needle_size) __attribute_pure__;
  
  char* _Nullable strchr(const char* _Nonnull __s, int __ch) __attribute_pure__;
--char* _Nullable __strchr_chk(const char* _Nonnull __s, int __ch, size_t __n);
+-char* _Nullable __strchr_chk(const char* _Nonnull __s, int __ch, size_t __n) __attribute_pure__;
 +
 +#if __BIONIC_AVAILABILITY_GUARD(18)
 +char* _Nullable __strchr_chk(const char* _Nonnull __s, int __ch, size_t __n) __INTRODUCED_IN(18);
@@ -3900,14 +5145,14 @@ index 06793c3..cd1fbcd 100644
  #endif
  
  char* _Nullable strrchr(const char* _Nonnull __s, int __ch) __attribute_pure__;
--char* _Nullable __strrchr_chk(const char* _Nonnull __s, int __ch, size_t __n);
+-char* _Nullable __strrchr_chk(const char* _Nonnull __s, int __ch, size_t __n) __attribute_pure__;
 +
 +#if __BIONIC_AVAILABILITY_GUARD(18)
 +char* _Nullable __strrchr_chk(const char* _Nonnull __s, int __ch, size_t __n) __INTRODUCED_IN(18);
 +#endif /* __BIONIC_AVAILABILITY_GUARD(18) */
  
  size_t strlen(const char* _Nonnull __s) __attribute_pure__;
--size_t __strlen_chk(const char* _Nonnull __s, size_t __n);
+-size_t __strlen_chk(const char* _Nonnull __s, size_t __n) __attribute_pure__;
 +
 +#if __BIONIC_AVAILABILITY_GUARD(17)
 +size_t __strlen_chk(const char* _Nonnull __s, size_t __n) __INTRODUCED_IN(17);
@@ -3925,6 +5170,24 @@ index 06793c3..cd1fbcd 100644
  char* _Nonnull strcpy(char* _Nonnull __dst, const char* _Nonnull __src);
  char* _Nonnull strcat(char* _Nonnull __dst, const char* _Nonnull __src);
  char* _Nullable strdup(const char* _Nonnull __s);
+@@ -150,7 +159,7 @@ char* _Nonnull strerror(int __errno_value);
+  */
+ char* _Nonnull strerror_l(int __errno_value, locale_t _Nonnull __l) __RENAME(strerror);
+ 
+-#if defined(__USE_GNU)
++#if defined(__USE_GNU) && __ANDROID_API__ >= 23
+ /**
+  * [strerror_r(3)](https://man7.org/linux/man-pages/man3/strerror_r.3.html)
+  * writes a string describing the given errno value into the given buffer.
+@@ -162,7 +171,7 @@ char* _Nonnull strerror_l(int __errno_value, locale_t _Nonnull __l) __RENAME(str
+  * The GNU variant is available if `_GNU_SOURCE` is defined.
+  * The POSIX variant is available otherwise.
+  */
+-char* _Nonnull strerror_r(int __errno_value, char* _Nullable __buf, size_t __n) __RENAME(__gnu_strerror_r);
++char* _Nonnull strerror_r(int __errno_value, char* _Nullable __buf, size_t __n) __RENAME(__gnu_strerror_r) __INTRODUCED_IN(23);
+ #else /* POSIX */
+ int strerror_r(int __errno_value, char* _Nonnull __buf, size_t __n);
+ #endif
 @@ -200,6 +209,7 @@ size_t strnlen(const char* _Nonnull __s, size_t __n) __attribute_pure__;
  char* _Nonnull strncat(char* _Nonnull __dst, const char* _Nonnull __src, size_t __n);
  char* _Nullable strndup(const char* _Nonnull __s, size_t __n);
@@ -3933,7 +5196,7 @@ index 06793c3..cd1fbcd 100644
  char* _Nonnull stpncpy(char* _Nonnull __dst, const char* _Nonnull __src, size_t __n);
  char* _Nonnull strncpy(char* _Nonnull __dst, const char* _Nonnull __src, size_t __n);
  
-@@ -253,13 +263,19 @@ char* _Nonnull strsignal(int __signal);
+@@ -253,24 +263,30 @@ char* _Nonnull strsignal(int __signal);
  
  /** Equivalent to strcmp() on Android. */
  int strcoll(const char* _Nonnull __lhs, const char* _Nonnull __rhs) __attribute_pure__;
@@ -3953,9 +5216,24 @@ index 06793c3..cd1fbcd 100644
 +size_t strxfrm_l(char* __BIONIC_COMPLICATED_NULLNESS __dst, const char* _Nonnull __src, size_t __n, locale_t _Nonnull __l) __INTRODUCED_IN(21);
 +#endif /* __BIONIC_AVAILABILITY_GUARD(21) */
  
++#if defined(__USE_GNU) && __BIONIC_AVAILABILITY_GUARD(23) && !defined(basename)
  /*
   * glibc has a basename in <string.h> that's different to the POSIX one in <libgen.h>.
-@@ -279,7 +295,7 @@ char* _Nonnull basename(const char* _Nonnull __path) __RENAME(__gnu_basename) __
+  * It doesn't modify its argument, and in C++ it's const-correct.
+  */
+-#if defined(__USE_GNU) && !defined(basename)
+ #if defined(__cplusplus)
+-extern "C++" char* _Nonnull basename(char* _Nullable __path) __RENAME(__gnu_basename);
+-extern "C++" const char* _Nonnull basename(const char* _Nonnull __path) __RENAME(__gnu_basename);
++extern "C++" char* _Nonnull basename(char* _Nullable __path) __RENAME(__gnu_basename) __INTRODUCED_IN(23);
++extern "C++" const char* _Nonnull basename(const char* _Nonnull __path) __RENAME(__gnu_basename) __INTRODUCED_IN(23);
+ #else
+-char* _Nonnull basename(const char* _Nonnull __path) __RENAME(__gnu_basename);
++char* _Nonnull basename(const char* _Nonnull __path) __RENAME(__gnu_basename) __INTRODUCED_IN(23);
+ #endif
+ #endif
+ 
+@@ -279,7 +295,7 @@ char* _Nonnull basename(const char* _Nonnull __path) __RENAME(__gnu_basename);
  #endif
  
  /* Const-correct overloads. Placed after FORTIFY so we call those functions, if possible. */
@@ -3965,7 +5243,7 @@ index 06793c3..cd1fbcd 100644
  #define __CORRECT_ISO_CPP_STRING_H_PROTO
  /* Used to make these preferable over regular <string.h> signatures for overload resolution. */
 diff --git a/strings.h b/strings.h
-index 7543edc..e90b0ee 100644
+index e61d031..9046454 100644
 --- a/strings.h
 +++ b/strings.h
 @@ -50,10 +50,6 @@
@@ -3979,23 +5257,25 @@ index 7543edc..e90b0ee 100644
  #undef ffs
  #undef ffsl
  #undef ffsll
-@@ -62,13 +58,13 @@ __BEGIN_DECLS
+@@ -62,15 +58,13 @@ __BEGIN_DECLS
  
  /** Deprecated. Use memmove() instead. */
  #define bcopy(b1, b2, len) __bionic_bcopy((b1), (b2), (len))
--static __inline __always_inline void __bionic_bcopy(const void* _Nonnull b1, void* _Nonnull b2, size_t len) {
-+__static_inline__ void __bionic_bcopy(const void* _Nonnull b1, void* _Nonnull b2, size_t len) {
+-static __inline __always_inline void __bionic_bcopy(const void* _Nonnull b1, void* _Nonnull b2, size_t len)
+-      __streaming_compatible {
++__static_inline__ void __attribute__((nonnull(1,2))) __bionic_bcopy(const void* b1, void* b2, size_t len) {
    __builtin_memmove(b2, b1, len);
  }
  
  /** Deprecated. Use memset() instead. */
  #define bzero(b, len) __bionic_bzero((b), (len))
--static __inline __always_inline void __bionic_bzero(void* _Nonnull b, size_t len) {
-+__static_inline__ void __bionic_bzero(void* _Nonnull b, size_t len) {
+-static __inline __always_inline void __bionic_bzero(void* _Nonnull b, size_t len)
+-        __streaming_compatible {
++__static_inline__ void __attribute__((nonnull(1))) __bionic_bzero(void* b, size_t len) {
    __builtin_memset(b, 0, len);
  }
  
-@@ -79,7 +75,7 @@ static __inline __always_inline void __bionic_bzero(void* _Nonnull b, size_t len
+@@ -81,7 +75,7 @@ static __inline __always_inline void __bionic_bzero(void* _Nonnull b, size_t len
   * Returns 0 if no bit is set, or the index of the lowest set bit (counting
   * from 1) otherwise.
   */
@@ -4004,7 +5284,7 @@ index 7543edc..e90b0ee 100644
    return __builtin_ffs(__n);
  }
  
-@@ -90,7 +86,7 @@ __BIONIC_STRINGS_INLINE int ffs(int __n) {
+@@ -92,7 +86,7 @@ __BIONIC_STRINGS_INLINE int ffs(int __n) {
   * Returns 0 if no bit is set, or the index of the lowest set bit (counting
   * from 1) otherwise.
   */
@@ -4013,7 +5293,7 @@ index 7543edc..e90b0ee 100644
    return __builtin_ffsl(__n);
  }
  
-@@ -101,7 +97,7 @@ __BIONIC_STRINGS_INLINE int ffsl(long __n) {
+@@ -103,7 +97,7 @@ __BIONIC_STRINGS_INLINE int ffsl(long __n) {
   * Returns 0 if no bit is set, or the index of the lowest set bit (counting
   * from 1) otherwise.
   */
@@ -4062,7 +5342,7 @@ index d06d683..cae83e4 100644
  __BEGIN_DECLS
  
 diff --git a/sys/cdefs.h b/sys/cdefs.h
-index bd57ef0..6076dc0 100644
+index 9b3f0dc..dafa437 100644
 --- a/sys/cdefs.h
 +++ b/sys/cdefs.h
 @@ -93,7 +93,7 @@
@@ -4074,7 +5354,7 @@ index bd57ef0..6076dc0 100644
  #define __attribute_const__ __attribute__((__const__))
  #define __attribute_pure__ __attribute__((__pure__))
  #define __dead __attribute__((__noreturn__))
-@@ -142,9 +142,15 @@
+@@ -142,11 +142,17 @@
  #define __nodiscard __attribute__((__warn_unused_result__))
  #define __wur __nodiscard
  
@@ -4088,9 +5368,12 @@ index bd57ef0..6076dc0 100644
 +#define __clang_warning_if(cond, msg)
 +#endif
  
- #if defined(ANDROID_STRICT)
+-#if defined(__aarch64__)
++#if defined(__clang__) && defined(__aarch64__)
  /*
-@@ -251,34 +257,50 @@
+  * Use __arm_streaming_compatible attribute for functions that are marked as
+  * __always_inline. The reason is that inlining functions with different streaming modes
+@@ -267,25 +273,28 @@
  
  #if defined(__BIONIC_FORTIFY)
  #  define __bos0(s) __bosn((s), 0)
@@ -4124,6 +5407,14 @@ index bd57ef0..6076dc0 100644
 +#  if defined(__clang__)
 +#    define __BIONIC_FORTIFY_INLINE static __inline __attribute__((__no_stack_protector__)) \
 +         __always_inline
+ 
+ /*
+  * Support code built with c++98.
+@@ -296,15 +305,29 @@
+ #  define __BIONIC_FORTIFY_CONSTEXPR
+ #endif
+ 
++
  /*
   * We should use __BIONIC_FORTIFY_VARIADIC instead of __BIONIC_FORTIFY_INLINE
   * for variadic functions because compilers cannot inline them.
@@ -4151,7 +5442,7 @@ index bd57ef0..6076dc0 100644
  #else
  /* Further increase sharing for some inline functions */
  #  define __pass_object_size_n(n)
-@@ -308,9 +330,14 @@
+@@ -334,9 +357,14 @@
  #  define __BIONIC_INCLUDE_FORTIFY_HEADERS 1
  #endif
  
@@ -4166,7 +5457,7 @@ index bd57ef0..6076dc0 100644
  
  /* Used to tag non-static symbols that are private and never exposed by the shared library. */
  #define __LIBC_HIDDEN__ __attribute__((__visibility__("hidden")))
-@@ -357,6 +384,265 @@
+@@ -383,6 +411,285 @@
   */
  #define __RENAME(x) __asm__(#x)
  
@@ -4269,6 +5560,10 @@ index bd57ef0..6076dc0 100644
 +#define __ANDROID_API_S__ 31
 +#endif
 +
++#if !defined(__ANDROID_API_S_V2__)
++#define __ANDROID_API_S_V2__ 32
++#endif
++
 +#if !defined(__ANDROID_API_T__)
 +#define __ANDROID_API_T__ 33
 +#endif
@@ -4287,6 +5582,10 @@ index bd57ef0..6076dc0 100644
 +
 +#if !defined(__ANDROID_API_X__)
 +#define __ANDROID_API_X__ 37
++#endif
++
++#if !defined(__ANDROID_API_Y__)
++#define __ANDROID_API_Y__ 38
 +#endif
 +
 +#define __PINO_SYMBOL_UNAVAILABLE_ERROR__(a, b) ("This symbol is only available on Android " a " (API level " ___STRING(b) ") or higher")
@@ -4390,13 +5689,19 @@ index bd57ef0..6076dc0 100644
 +#if __ANDROID_API__ < __ANDROID_API_R__
 +	#define __INTRODUCED_IN_API_R__ __PINO_SYMBOL_AVAILABILITY__("11", __ANDROID_API_R__)
 +#else
-+	#define __INTRODUCED_IN_API_R__ __INTRODUCED_IN(__ANDROID_API_Q__)
++	#define __INTRODUCED_IN_API_R__ __INTRODUCED_IN(__ANDROID_API_R__)
 +#endif
 +
 +#if __ANDROID_API__ < __ANDROID_API_S__
 +	#define __INTRODUCED_IN_API_S__ __PINO_SYMBOL_AVAILABILITY__("12", __ANDROID_API_S__)
 +#else
 +	#define __INTRODUCED_IN_API_S__ __INTRODUCED_IN(__ANDROID_API_S__)
++#endif
++
++#if __ANDROID_API__ < __ANDROID_API_S_V2__
++	#define __INTRODUCED_IN_API_S_V2__ __PINO_SYMBOL_AVAILABILITY__("12L", __ANDROID_API_S_V2__)
++#else
++	#define __INTRODUCED_IN_API_S_V2__ __INTRODUCED_IN(__ANDROID_API_S_V2__)
 +#endif
 +
 +#if __ANDROID_API__ < __ANDROID_API_T__
@@ -4427,6 +5732,12 @@ index bd57ef0..6076dc0 100644
 +	#define __INTRODUCED_IN_API_X__ __PINO_SYMBOL_AVAILABILITY__("17", __ANDROID_API_X__)
 +#else
 +	#define __INTRODUCED_IN_API_X__ __INTRODUCED_IN(__ANDROID_API_X__)
++#endif
++
++#if __ANDROID_API__ < __ANDROID_API_Y__
++	#define __INTRODUCED_IN_API_Y__ __PINO_SYMBOL_AVAILABILITY__("18", __ANDROID_API_Y__)
++#else
++	#define __INTRODUCED_IN_API_Y__ __INTRODUCED_IN(__ANDROID_API_Y__)
 +#endif
 +
  #include <android/versioning.h>
@@ -4564,7 +5875,7 @@ index 75ed542..0358e65 100644
  int inotify_rm_watch(int __fd, uint32_t __watch_descriptor);
  
 diff --git a/sys/mman.h b/sys/mman.h
-index b545a9c..267a6de 100644
+index f251ffd..16cdd72 100644
 --- a/sys/mman.h
 +++ b/sys/mman.h
 @@ -95,13 +95,14 @@ int mprotect(void* _Nonnull __addr, size_t __size, int __prot);
@@ -4593,6 +5904,34 @@ index b545a9c..267a6de 100644
  
  /**
   * [mlock(2)](https://man7.org/linux/man-pages/man2/mlock.2.html)
+@@ -183,6 +185,8 @@ ssize_t process_madvise(int __pid_fd, const struct iovec* _Nonnull __iov, size_t
+ int memfd_create(const char* _Nonnull __name, unsigned __flags) __INTRODUCED_IN(30);
+ #endif
+ 
++#if __ANDROID_API__ >= 23
++
+ /** Flag for posix_madvise(). */
+ #define POSIX_MADV_NORMAL     MADV_NORMAL
+ /** Flag for posix_madvise(). */
+@@ -194,13 +198,17 @@ int memfd_create(const char* _Nonnull __name, unsigned __flags) __INTRODUCED_IN(
+ /** Flag for posix_madvise(). */
+ #define POSIX_MADV_DONTNEED   MADV_DONTNEED
+ 
++#endif
++
++#if __BIONIC_AVAILABILITY_GUARD(23)
+ /**
+  * [posix_madvise(3)](https://man7.org/linux/man-pages/man3/posix_madvise.3.html)
+  * gives the kernel advice about future usage patterns.
+  *
+  * Returns 0 on success, and returns a positive error number on failure.
+  */
+-int posix_madvise(void* _Nonnull __addr, size_t __size, int __advice);
++int posix_madvise(void* _Nonnull __addr, size_t __size, int __advice) __INTRODUCED_IN(23);
++#endif
+ 
+ #if __BIONIC_AVAILABILITY_GUARD(36)
+ /**
 diff --git a/sys/personality.h b/sys/personality.h
 index 34d1a1a..2d49726 100644
 --- a/sys/personality.h
@@ -4814,7 +6153,7 @@ index 47ddce0..cd423dd 100644
  int setsockopt(int __fd, int __level, int __option, const void* _Nullable __value, socklen_t __value_length);
  int shutdown(int __fd, int __how);
 diff --git a/sys/stat.h b/sys/stat.h
-index 09a9ddd..15908a8 100644
+index fa0051b..15908a8 100644
 --- a/sys/stat.h
 +++ b/sys/stat.h
 @@ -41,7 +41,7 @@
@@ -4917,7 +6256,7 @@ index 09a9ddd..15908a8 100644
  
  /**
   * [umask(2)](https://man7.org/linux/man-pages/man2/umask.2.html)
-@@ -286,13 +315,15 @@ mode_t umask(mode_t __mask);
+@@ -286,21 +315,25 @@ mode_t umask(mode_t __mask);
  #include <bits/fortify/stat.h>
  #endif
  
@@ -4932,9 +6271,20 @@ index 09a9ddd..15908a8 100644
 +int mkfifo(const char* _Nonnull __path, mode_t __mode) __INTRODUCED_IN(21);
 +#endif /* __BIONIC_AVAILABILITY_GUARD(21) */
  
- #if __BIONIC_AVAILABILITY_GUARD(23)
++#if __BIONIC_AVAILABILITY_GUARD(23)
  /**
-@@ -332,6 +363,7 @@ int mkfifoat(int __dir_fd, const char* _Nonnull __path, mode_t __mode) __INTRODU
+  * [mkfifoat(2)](https://man7.org/linux/man-pages/man2/mkfifoat.2.html)
+  * creates a FIFO.
+  *
+  * Returns 0 on success and returns -1 and sets `errno` on failure.
+  */
+-int mkfifoat(int __dir_fd, const char* _Nonnull __path, mode_t __mode);
++int mkfifoat(int __dir_fd, const char* _Nonnull __path, mode_t __mode) __INTRODUCED_IN(23);
++#endif
+ 
+ /**
+  * Used in the tv_nsec field of an argument to utimensat()/futimens()
+@@ -330,6 +363,7 @@ int mkfifoat(int __dir_fd, const char* _Nonnull __path, mode_t __mode);
   */
  int utimensat(int __dir_fd, const char* __BIONIC_COMPLICATED_NULLNESS __path, const struct timespec __times[_Nullable 2], int __flags);
  
@@ -4942,7 +6292,7 @@ index 09a9ddd..15908a8 100644
  /**
   * [futimens(3)](https://man7.org/linux/man-pages/man3/futimens.3.html) sets
   * the given file descriptor's timestamp.
-@@ -342,7 +374,8 @@ int utimensat(int __dir_fd, const char* __BIONIC_COMPLICATED_NULLNESS __path, co
+@@ -340,7 +374,8 @@ int utimensat(int __dir_fd, const char* __BIONIC_COMPLICATED_NULLNESS __path, co
   *
   * Returns 0 on success and returns -1 and sets `errno` on failure.
   */
@@ -4952,7 +6302,7 @@ index 09a9ddd..15908a8 100644
  
  #if defined(__USE_GNU) && __BIONIC_AVAILABILITY_GUARD(30)
  /**
-@@ -357,3 +390,5 @@ int statx(int __dir_fd, const char* _Nullable __path, int __flags, unsigned __ma
+@@ -355,3 +390,5 @@ int statx(int __dir_fd, const char* _Nullable __path, int __flags, unsigned __ma
  #endif
  
  __END_DECLS
@@ -5024,11 +6374,58 @@ index 2aaf86e..e468bdb 100644
 +#endif /* __BIONIC_AVAILABILITY_GUARD(19) */
  
  __END_DECLS
+diff --git a/sys/sysinfo.h b/sys/sysinfo.h
+index 56f866a..06917bd 100644
+--- a/sys/sysinfo.h
++++ b/sys/sysinfo.h
+@@ -45,13 +45,14 @@ __BEGIN_DECLS
+  */
+ int sysinfo(struct sysinfo* _Nonnull __info);
+ 
++#if __BIONIC_AVAILABILITY_GUARD(23)
+ /**
+  * [get_nprocs_conf(3)](https://man7.org/linux/man-pages/man3/get_nprocs_conf.3.html) returns
+  * the total number of processors in the system.
+  *
+  * See also sysconf().
+  */
+-int get_nprocs_conf(void);
++int get_nprocs_conf(void) __INTRODUCED_IN(23);
+ 
+ /**
+  * [get_nprocs(3)](https://man7.org/linux/man-pages/man3/get_nprocs.3.html) returns
+@@ -59,7 +60,7 @@ int get_nprocs_conf(void);
+  *
+  * See also sysconf().
+  */
+-int get_nprocs(void);
++int get_nprocs(void) __INTRODUCED_IN(23);
+ 
+ /**
+  * [get_phys_pages(3)](https://man7.org/linux/man-pages/man3/get_phys_pages.3.html) returns
+@@ -67,7 +68,7 @@ int get_nprocs(void);
+  *
+  * See also sysconf().
+  */
+-long get_phys_pages(void);
++long get_phys_pages(void) __INTRODUCED_IN(23);
+ 
+ /**
+  * [get_avphys_pages(3)](https://man7.org/linux/man-pages/man3/get_avphys_pages.3.html) returns
+@@ -75,6 +76,7 @@ long get_phys_pages(void);
+  *
+  * See also sysconf().
+  */
+-long get_avphys_pages(void);
++long get_avphys_pages(void) __INTRODUCED_IN(23);
++#endif
+ 
+ __END_DECLS
 diff --git a/sys/system_properties.h b/sys/system_properties.h
-index 1e72bf4..206734e 100644
+index 48d6af6..4252aae 100644
 --- a/sys/system_properties.h
 +++ b/sys/system_properties.h
-@@ -77,6 +77,7 @@ void __system_property_read_callback(const prop_info* _Nonnull __pi,
+@@ -79,6 +79,7 @@ void __system_property_read_callback(const prop_info* _Nonnull __pi,
      void* _Nullable __cookie) __INTRODUCED_IN(26);
  #endif
  
@@ -5036,7 +6433,7 @@ index 1e72bf4..206734e 100644
  /**
   * Passes a `prop_info` for each system property to the provided
   * callback. Use __system_property_read_callback() to read the value of
-@@ -86,7 +87,8 @@ void __system_property_read_callback(const prop_info* _Nonnull __pi,
+@@ -88,7 +89,8 @@ void __system_property_read_callback(const prop_info* _Nonnull __pi,
   *
   * Returns 0 on success, or -1 on failure.
   */
@@ -5044,8 +6441,8 @@ index 1e72bf4..206734e 100644
 +int __system_property_foreach(void (* _Nonnull __callback)(const prop_info* _Nonnull __pi, void* _Nullable __cookie), void* _Nullable __cookie) __INTRODUCED_IN(19);
 +#endif /* __BIONIC_AVAILABILITY_GUARD(19) */
  
+ #if __BIONIC_AVAILABILITY_GUARD(26)
  /**
-  * Waits for the specific system property identified by `pi` to be updated
 diff --git a/sys/timerfd.h b/sys/timerfd.h
 index f7f1ffa..c74283b 100644
 --- a/sys/timerfd.h
@@ -5165,6 +6562,40 @@ index 4f4d5ce..639a85b 100644
  #elif defined(__riscv)
  
  #define NGREG 32
+diff --git a/sys/uio.h b/sys/uio.h
+index 13b7cbd..0723136 100644
+--- a/sys/uio.h
++++ b/sys/uio.h
+@@ -149,7 +149,7 @@ ssize_t preadv64v2(int __fd, const struct iovec* _Nonnull __iov, int __count, of
+ ssize_t pwritev64v2(int __fd, const struct iovec* _Nonnull __iov, int __count, off64_t __offset, int __flags) __INTRODUCED_IN(33);
+ #endif
+ 
+-#if defined(__USE_GNU)
++#if defined(__USE_GNU) && __BIONIC_AVAILABILITY_GUARD(23)
+ /**
+  * [process_vm_readv(2)](https://man7.org/linux/man-pages/man2/process_vm_readv.2.html)
+  * reads from the address space of another process.
+@@ -159,10 +159,8 @@ ssize_t pwritev64v2(int __fd, const struct iovec* _Nonnull __iov, int __count, o
+  *
+  * Available when compiling with `_GNU_SOURCE`.
+  */
+-ssize_t process_vm_readv(pid_t __pid, const struct iovec* __BIONIC_COMPLICATED_NULLNESS __local_iov, unsigned long __local_iov_count, const struct iovec* __BIONIC_COMPLICATED_NULLNESS __remote_iov, unsigned long __remote_iov_count, unsigned long __flags);
+-#endif
++ssize_t process_vm_readv(pid_t __pid, const struct iovec* __BIONIC_COMPLICATED_NULLNESS __local_iov, unsigned long __local_iov_count, const struct iovec* __BIONIC_COMPLICATED_NULLNESS __remote_iov, unsigned long __remote_iov_count, unsigned long __flags) __INTRODUCED_IN(23);
+ 
+-#if defined(__USE_GNU)
+ /**
+  * [process_vm_writev(2)](https://man7.org/linux/man-pages/man2/process_vm_writev.2.html)
+  * writes to the address space of another process.
+@@ -172,7 +170,7 @@ ssize_t process_vm_readv(pid_t __pid, const struct iovec* __BIONIC_COMPLICATED_N
+  *
+  * Available when compiling with `_GNU_SOURCE`.
+  */
+-ssize_t process_vm_writev(pid_t __pid, const struct iovec* __BIONIC_COMPLICATED_NULLNESS __local_iov, unsigned long __local_iov_count, const struct iovec* __BIONIC_COMPLICATED_NULLNESS __remote_iov, unsigned long __remote_iov_count, unsigned long __flags);
++ssize_t process_vm_writev(pid_t __pid, const struct iovec* __BIONIC_COMPLICATED_NULLNESS __local_iov, unsigned long __local_iov_count, const struct iovec* __BIONIC_COMPLICATED_NULLNESS __remote_iov, unsigned long __remote_iov_count, unsigned long __flags) __INTRODUCED_IN(23);
+ #endif
+ 
+ __END_DECLS
 diff --git a/sys/user.h b/sys/user.h
 index 1d20034..cbe8361 100644
 --- a/sys/user.h
@@ -5193,7 +6624,7 @@ index 1d20034..cbe8361 100644
  
  struct user_fpregs {
 diff --git a/sys/vfs.h b/sys/vfs.h
-index 5d078be..29f96e9 100644
+index 5d078be..8a4c69d 100644
 --- a/sys/vfs.h
 +++ b/sys/vfs.h
 @@ -40,7 +40,7 @@ __BEGIN_DECLS
@@ -5251,9 +6682,9 @@ index 5d078be..29f96e9 100644
  int statfs(const char* _Nonnull __path, struct statfs* _Nonnull __buf);
 -int statfs64(const char* _Nonnull __path, struct statfs64* _Nonnull __buf);
 +
-+#if __BIONIC_AVAILABILITY_GUARD(19)
-+int statfs64(const char* _Nonnull __path, struct statfs64* _Nonnull __buf) __INTRODUCED_IN(19);
-+#endif /* __BIONIC_AVAILABILITY_GUARD(19) */
++#if __BIONIC_AVAILABILITY_GUARD(21)
++int statfs64(const char* _Nonnull __path, struct statfs64* _Nonnull __buf) __INTRODUCED_IN(21);
++#endif /* __BIONIC_AVAILABILITY_GUARD(21) */
 +
  int fstatfs(int __fd, struct statfs* _Nonnull __buf);
 -int fstatfs64(int __fd, struct statfs64* _Nonnull __buf);
@@ -5904,7 +7335,7 @@ index fc1f073..279c460 100644
 -
 -#include <android/legacy_threads_inlines.h>
 diff --git a/time.h b/time.h
-index b15ca75..9e3cd16 100644
+index 172bbed..9e3cd16 100644
 --- a/time.h
 +++ b/time.h
 @@ -279,7 +279,7 @@ char* _Nullable strptime(const char* _Nonnull __s, const char* _Nonnull __fmt, s
@@ -5916,11 +7347,28 @@ index b15ca75..9e3cd16 100644
  
  /**
   * [strftime(3)](https://man7.org/linux/man-pages/man3/strftime.3.html) formats
+@@ -356,13 +356,15 @@ void tzfree(timezone_t _Nullable __tz) __INTRODUCED_IN(35);
+  */
+ clock_t clock(void);
+ 
++#if __BIONIC_AVAILABILITY_GUARD(23)
+ /**
+  * [clock_getcpuclockid(3)](https://man7.org/linux/man-pages/man3/clock_getcpuclockid.3.html)
+  * gets the clock ID of the cpu-time clock for the given `pid`.
+  *
+  * Returns 0 on success, and returns an error number on failure (unlike other clock functions).
+  */
+-int clock_getcpuclockid(pid_t __pid, clockid_t* _Nonnull __clock);
++int clock_getcpuclockid(pid_t __pid, clockid_t* _Nonnull __clock) __INTRODUCED_IN(23);
++#endif
+ 
+ /**
+  * [clock_getres(2)](https://man7.org/linux/man-pages/man2/clock_getres.2.html)
 diff --git a/uchar.h b/uchar.h
-index 94efb2d..b9fb3c8 100644
+index 1064998..5d73da6 100644
 --- a/uchar.h
 +++ b/uchar.h
-@@ -55,6 +55,7 @@ typedef __CHAR32_TYPE__ char32_t;
+@@ -60,6 +60,7 @@ typedef __CHAR32_TYPE__ char32_t;
  /** On Android, char32_t is UTF-32. */
  #define __STD_UTF_32__ 1
  
@@ -5928,7 +7376,7 @@ index 94efb2d..b9fb3c8 100644
  /**
   * [c16rtomb(3)](https://man7.org/linux/man-pages/man3/c16rtomb.3.html) converts a single UTF-16
   * character to UTF-8.
-@@ -62,7 +63,7 @@ typedef __CHAR32_TYPE__ char32_t;
+@@ -67,7 +68,7 @@ typedef __CHAR32_TYPE__ char32_t;
   * Returns the number of bytes written to `__buf` on success, and returns -1 and sets `errno`
   * on failure.
   */
@@ -5937,7 +7385,7 @@ index 94efb2d..b9fb3c8 100644
  
  /**
   * [c32rtomb(3)](https://man7.org/linux/man-pages/man3/c32rtomb.3.html) converts a single UTF-32
-@@ -71,18 +72,19 @@ size_t c16rtomb(char* _Nullable __buf, char16_t __ch16, mbstate_t* _Nullable __p
+@@ -76,18 +77,19 @@ size_t c16rtomb(char* _Nullable __buf, char16_t __ch16, mbstate_t* _Nullable __p
   * Returns the number of bytes written to `__buf` on success, and returns -1 and sets `errno`
   * on failure.
   */
@@ -5961,10 +7409,10 @@ index 94efb2d..b9fb3c8 100644
  
  __END_DECLS
 diff --git a/unistd.h b/unistd.h
-index 260019c..1e5dcdf 100644
+index 9f294b9..a84295e 100644
 --- a/unistd.h
 +++ b/unistd.h
-@@ -152,12 +152,20 @@ int    setpgid(pid_t __pid, pid_t __pgid);
+@@ -152,12 +152,18 @@ int    setpgid(pid_t __pid, pid_t __pgid);
  pid_t  getppid(void);
  pid_t  getpgrp(void);
  int    setpgrp(void);
@@ -5979,19 +7427,17 @@ index 260019c..1e5dcdf 100644
  int execv(const char* _Nonnull __path, char* _Nullable const* _Nullable __argv);
  int execvp(const char* _Nonnull __file, char* _Nullable const* _Nullable __argv);
 -int execvpe(const char* _Nonnull __file, char* _Nullable const* _Nullable __argv, char* _Nullable const* _Nullable __envp);
-+
 +#if __BIONIC_AVAILABILITY_GUARD(21)
 +int execvpe(const char* _Nonnull __file, char* _Nullable const* _Nullable __argv, char* _Nullable const* _Nullable __envp) __INTRODUCED_IN(21);
 +#endif /* __BIONIC_AVAILABILITY_GUARD(21) */
-+
- int execve(const char* _Nonnull __file, char* _Nullable const* _Nullable __argv, char* _Nullable const* _Nullable __envp);
- int execl(const char* _Nonnull __path, const char* _Nullable __arg0, ...) __attribute__((__sentinel__));
- int execlp(const char* _Nonnull __file, const char* _Nullable __arg0, ...) __attribute__((__sentinel__));
-@@ -276,9 +284,17 @@ long fpathconf(int __fd, int __name);
+ 
+ /**
+  * [execve(2)](https://man7.org/linux/man-pages/man2/execve.2.html) executes
+@@ -293,9 +299,17 @@ long fpathconf(int __fd, int __name);
  long pathconf(const char* _Nonnull __path, int __name);
  
  int access(const char* _Nonnull __path, int __mode);
--int faccessat(int __dirfd, const char* _Nonnull __path, int __mode, int __flags);
+-int faccessat(int __dir_fd, const char* _Nonnull __path, int __mode, int __flags);
 +
 +#if __BIONIC_AVAILABILITY_GUARD(16)
 +int faccessat(int __dirfd, const char* _Nonnull __path, int __mode, int __flags) __INTRODUCED_IN(16);
@@ -6005,9 +7451,9 @@ index 260019c..1e5dcdf 100644
 +#endif /* __BIONIC_AVAILABILITY_GUARD(21) */
 +
  int unlink(const char* _Nonnull __path);
- int unlinkat(int __dirfd, const char* _Nonnull __path, int __flags);
+ int unlinkat(int __dir_fd, const char* _Nonnull __path, int __flags);
  
-@@ -323,9 +339,17 @@ int pipe2(int __fds[_Nonnull 2], int __flags);
+@@ -340,9 +354,17 @@ int pipe2(int __fds[_Nonnull 2], int __flags);
  
  int chroot(const char* _Nonnull __path);
  int symlink(const char* _Nonnull __old_path, const char* _Nonnull __new_path);
@@ -6027,7 +7473,7 @@ index 260019c..1e5dcdf 100644
  int chown(const char* _Nonnull __path, uid_t __owner, gid_t __group);
  int fchown(int __fd, uid_t __owner, gid_t __group);
  int fchownat(int __dir_fd, const char* _Nonnull __path, uid_t __owner, gid_t __group, int __flags);
-@@ -378,7 +402,9 @@ ssize_t write(int __fd, const void* __BIONIC_COMPLICATED_NULLNESS __buf, size_t
+@@ -395,7 +417,9 @@ ssize_t write(int __fd, const void* __BIONIC_COMPLICATED_NULLNESS __buf, size_t
  
  int dup(int __old_fd);
  int dup2(int __old_fd, int __new_fd);
@@ -6038,7 +7484,7 @@ index 260019c..1e5dcdf 100644
  int fsync(int __fd);
  int fdatasync(int __fd);
  
-@@ -398,7 +424,10 @@ ssize_t pwrite(int __fd, const void* _Nonnull __buf, size_t __count, off_t __off
+@@ -415,7 +439,10 @@ ssize_t pwrite(int __fd, const void* _Nonnull __buf, size_t __count, off_t __off
  int ftruncate(int __fd, off_t __length);
  #endif
  
@@ -6050,7 +7496,18 @@ index 260019c..1e5dcdf 100644
  off64_t lseek64(int __fd, off64_t __offset, int __whence);
  ssize_t pread64(int __fd, void* _Nonnull __buf, size_t __count, off64_t __offset);
  ssize_t pwrite64(int __fd, const void* _Nonnull __buf, size_t __count, off64_t __offset);
-@@ -451,6 +480,7 @@ int ttyname_r(int __fd, char* _Nonnull __buf, size_t __buf_size);
+@@ -455,7 +482,9 @@ int setdomainname(const char* _Nonnull __name, size_t __n) __INTRODUCED_IN(26);
+  */
+ int gethostname(char* _Nonnull _buf, size_t __buf_size);
+ 
+-int sethostname(const char* _Nonnull __name, size_t __n);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++int sethostname(const char* _Nonnull __name, size_t __n) __INTRODUCED_IN(23);
++#endif
+ 
+ int brk(void* _Nonnull __addr);
+ void* _Nullable sbrk(ptrdiff_t __increment);
+@@ -466,6 +495,7 @@ int ttyname_r(int __fd, char* _Nonnull __buf, size_t __buf_size);
  
  int acct(const char* _Nullable __path);
  
@@ -6058,7 +7515,7 @@ index 260019c..1e5dcdf 100644
  /**
   * [getpagesize(2)](https://man7.org/linux/man-pages/man2/getpagesize.2.html)
   * returns the system's page size. This is slightly faster than going via
-@@ -458,13 +488,19 @@ int acct(const char* _Nullable __path);
+@@ -473,13 +503,19 @@ int acct(const char* _Nullable __path);
   *
   * Returns the system's page size in bytes.
   */
@@ -6080,11 +7537,32 @@ index 260019c..1e5dcdf 100644
  /**
   * New code should use __builtin___clear_cache() instead, which works on
   * all architectures.
+diff --git a/utmp.h b/utmp.h
+index d509a52..d4c40b3 100644
+--- a/utmp.h
++++ b/utmp.h
+@@ -121,6 +121,7 @@ struct utmp* _Nullable pututline(const struct utmp* _Nonnull __entry);
+  */
+ void endutent(void);
+ 
++#if __BIONIC_AVAILABILITY_GUARD(23)
+ /**
+  * [login_tty(3)](https://www.man7.org/linux/man-pages/man3/login_tty.3.html)
+  * prepares for login on the given file descriptor.
+@@ -129,6 +130,7 @@ void endutent(void);
+  *
+  * Returns 0 on success and returns -1 and sets `errno` on failure.
+  */
+-int login_tty(int __fd);
++int login_tty(int __fd) __INTRODUCED_IN(23);
++#endif
+ 
+ __END_DECLS
 diff --git a/wchar.h b/wchar.h
-index 9613bc3..67f908b 100644
+index 3419825..ffbd944 100644
 --- a/wchar.h
 +++ b/wchar.h
-@@ -78,18 +78,34 @@ size_t mbrlen(const char* _Nullable __s, size_t __n, mbstate_t* _Nullable __ps);
+@@ -78,23 +78,41 @@ size_t mbrlen(const char* _Nullable __s, size_t __n, mbstate_t* _Nullable __ps);
  size_t mbrtowc(wchar_t* _Nullable __buf, const char* _Nullable __s, size_t __n, mbstate_t* _Nullable __ps);
  size_t mbsrtowcs(wchar_t* _Nullable __dst, const char* _Nullable * _Nonnull __src, size_t __dst_n, mbstate_t* _Nullable __ps);
  size_t mbsrtowcs_l(wchar_t* _Nullable __dst, const char* _Nullable * _Nonnull __src, size_t __dst_n, mbstate_t* _Nullable __ps, locale_t _Nonnull __l) __RENAME(mbsrtowcs);
@@ -6123,7 +7601,23 @@ index 9613bc3..67f908b 100644
  wchar_t* _Nonnull wcpcpy(wchar_t* _Nonnull __dst, const wchar_t* _Nonnull __src);
  wchar_t* _Nonnull wcpncpy(wchar_t* _Nonnull __dst, const wchar_t* _Nonnull __src, size_t __n);
  size_t wcrtomb(char* _Nullable __buf, wchar_t __wc, mbstate_t* _Nullable __ps);
-@@ -120,7 +136,11 @@ int wcsncasecmp_l(const wchar_t* _Nonnull __lhs, const wchar_t* _Nonnull __rhs,
+ int wcscasecmp(const wchar_t* _Nonnull __lhs, const wchar_t* _Nonnull __rhs);
+-int wcscasecmp_l(const wchar_t* _Nonnull __lhs, const wchar_t* _Nonnull __rhs, locale_t _Nonnull __l);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++int wcscasecmp_l(const wchar_t* _Nonnull __lhs, const wchar_t* _Nonnull __rhs, locale_t _Nonnull __l) __INTRODUCED_IN(23);
++#endif
+ 
+ wchar_t* _Nonnull wcscat(wchar_t* _Nonnull __dst, const wchar_t* _Nonnull __src);
+ wchar_t* _Nullable wcschr(const wchar_t * _Nonnull __s, wchar_t __wc);
+@@ -109,12 +127,18 @@ size_t wcsftime_l(wchar_t* _Nonnull __buf, size_t __n, const wchar_t* _Nullable
+ 
+ size_t wcslen(const wchar_t* _Nonnull __s);
+ int wcsncasecmp(const wchar_t* _Nonnull __lhs, const wchar_t* _Nonnull __rhs, size_t __n);
+-int wcsncasecmp_l(const wchar_t* _Nonnull __lhs, const wchar_t* _Nonnull __rhs, size_t __n, locale_t _Nonnull __l);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++int wcsncasecmp_l(const wchar_t* _Nonnull __lhs, const wchar_t* _Nonnull __rhs, size_t __n, locale_t _Nonnull __l) __INTRODUCED_IN(23);
++#endif
+ 
  wchar_t* _Nonnull wcsncat(wchar_t* _Nonnull __dst, const wchar_t* _Nonnull __src, size_t __n);
  int wcsncmp(const wchar_t* _Nonnull __lhs, const wchar_t* _Nonnull __rhs, size_t __n);
  wchar_t* _Nonnull wcsncpy(wchar_t* _Nonnull __dst, const wchar_t* _Nonnull __src, size_t __n);
@@ -6136,7 +7630,7 @@ index 9613bc3..67f908b 100644
  wchar_t* _Nullable wcspbrk(const wchar_t* _Nonnull __s, const wchar_t* _Nonnull __accept);
  wchar_t* _Nullable wcsrchr(const wchar_t* _Nonnull __s, wchar_t __wc);
  size_t wcsrtombs(char* _Nullable __dst, const wchar_t* __BIONIC_COMPLICATED_NULLNESS * _Nullable __src, size_t __dst_n, mbstate_t* _Nullable __ps);
-@@ -129,16 +149,28 @@ size_t wcsspn(const wchar_t* _Nonnull __s, const wchar_t* _Nonnull __accept);
+@@ -123,24 +147,36 @@ size_t wcsspn(const wchar_t* _Nonnull __s, const wchar_t* _Nonnull __accept);
  wchar_t* _Nullable wcsstr(const wchar_t* _Nonnull __haystack, const wchar_t* _Nonnull __needle);
  double wcstod(const wchar_t* _Nonnull __s, wchar_t* __BIONIC_COMPLICATED_NULLNESS * _Nullable __end_ptr);
  double wcstod_l(const wchar_t* _Nonnull __s, wchar_t* __BIONIC_COMPLICATED_NULLNESS * _Nullable __end_ptr, locale_t _Nonnull __l) __RENAME(wcstod);
@@ -6168,7 +7662,17 @@ index 9613bc3..67f908b 100644
  int wcswidth(const wchar_t* _Nonnull __s, size_t __n);
  int wcwidth(wchar_t __wc);
  wchar_t* _Nullable wmemchr(const wchar_t* _Nonnull __src, wchar_t __wc, size_t __n);
-@@ -154,18 +186,27 @@ wchar_t* _Nonnull wmemset(wchar_t* _Nonnull __dst, wchar_t __wc, size_t __n);
+ int wmemcmp(const wchar_t* _Nullable __lhs, const wchar_t* _Nullable __rhs, size_t __n);
+ wchar_t* _Nonnull wmemcpy(wchar_t* _Nonnull __dst, const wchar_t* _Nonnull __src, size_t __n);
+ 
+-#if defined(__USE_GNU)
+-wchar_t* _Nonnull wmempcpy(wchar_t* _Nonnull __dst, const wchar_t* _Nonnull __src, size_t __n);
++#if defined(__USE_GNU) && __BIONIC_AVAILABILITY_GUARD(23)
++wchar_t* _Nonnull wmempcpy(wchar_t* _Nonnull __dst, const wchar_t* _Nonnull __src, size_t __n) __INTRODUCED_IN(23);
+ #endif
+ 
+ wchar_t* _Nonnull wmemmove(wchar_t* _Nonnull __dst, const wchar_t* _Nonnull __src, size_t __n);
+@@ -148,23 +184,34 @@ wchar_t* _Nonnull wmemset(wchar_t* _Nonnull __dst, wchar_t __wc, size_t __n);
  int wprintf(const wchar_t* _Nonnull __fmt, ...);
  int wscanf(const wchar_t* _Nonnull __fmt, ...);
  
@@ -6201,61 +7705,11 @@ index 9613bc3..67f908b 100644
  
  size_t wcslcat(wchar_t* _Nonnull __dst, const wchar_t* _Nonnull __src, size_t __n);
  size_t wcslcpy(wchar_t* _Nonnull __dst, const wchar_t* _Nonnull __src, size_t __n);
-diff --git a/wctype.h b/wctype.h
-index 5e6c391..ba948bb 100644
---- a/wctype.h
-+++ b/wctype.h
-@@ -36,21 +36,23 @@
  
- __BEGIN_DECLS
+-FILE* _Nullable open_wmemstream(wchar_t* _Nonnull * _Nonnull __ptr, size_t* _Nonnull  __size_ptr);
++#if __BIONIC_AVAILABILITY_GUARD(23)
++FILE* _Nullable open_wmemstream(wchar_t* _Nonnull * _Nonnull __ptr, size_t* _Nonnull  __size_ptr) __INTRODUCED_IN(23);
++#endif
  
--int iswalnum_l(wint_t __wc, locale_t _Nonnull __l);
--int iswalpha_l(wint_t __wc, locale_t _Nonnull __l);
--int iswblank_l(wint_t __wc, locale_t _Nonnull __l);
--int iswcntrl_l(wint_t __wc, locale_t _Nonnull __l);
--int iswdigit_l(wint_t __wc, locale_t _Nonnull __l);
--int iswgraph_l(wint_t __wc, locale_t _Nonnull __l);
--int iswlower_l(wint_t __wc, locale_t _Nonnull __l);
--int iswprint_l(wint_t __wc, locale_t _Nonnull __l);
--int iswpunct_l(wint_t __wc, locale_t _Nonnull __l);
--int iswspace_l(wint_t __wc, locale_t _Nonnull __l);
--int iswupper_l(wint_t __wc, locale_t _Nonnull __l);
--int iswxdigit_l(wint_t __wc, locale_t _Nonnull __l);
-+#if __BIONIC_AVAILABILITY_GUARD(21)
-+int iswalnum_l(wint_t __wc, locale_t _Nonnull __l) __INTRODUCED_IN(21);
-+int iswalpha_l(wint_t __wc, locale_t _Nonnull __l) __INTRODUCED_IN(21);
-+int iswblank_l(wint_t __wc, locale_t _Nonnull __l) __INTRODUCED_IN(21);
-+int iswcntrl_l(wint_t __wc, locale_t _Nonnull __l) __INTRODUCED_IN(21);
-+int iswdigit_l(wint_t __wc, locale_t _Nonnull __l) __INTRODUCED_IN(21);
-+int iswgraph_l(wint_t __wc, locale_t _Nonnull __l) __INTRODUCED_IN(21);
-+int iswlower_l(wint_t __wc, locale_t _Nonnull __l) __INTRODUCED_IN(21);
-+int iswprint_l(wint_t __wc, locale_t _Nonnull __l) __INTRODUCED_IN(21);
-+int iswpunct_l(wint_t __wc, locale_t _Nonnull __l) __INTRODUCED_IN(21);
-+int iswspace_l(wint_t __wc, locale_t _Nonnull __l) __INTRODUCED_IN(21);
-+int iswupper_l(wint_t __wc, locale_t _Nonnull __l) __INTRODUCED_IN(21);
-+int iswxdigit_l(wint_t __wc, locale_t _Nonnull __l) __INTRODUCED_IN(21);
- 
--wint_t towlower_l(wint_t __wc, locale_t _Nonnull __l);
--wint_t towupper_l(wint_t __wc, locale_t _Nonnull __l);
-+wint_t towlower_l(wint_t __wc, locale_t _Nonnull __l) __INTRODUCED_IN(21);
-+wint_t towupper_l(wint_t __wc, locale_t _Nonnull __l) __INTRODUCED_IN(21);
-+#endif /* __BIONIC_AVAILABILITY_GUARD(21) */
- 
- #if __BIONIC_AVAILABILITY_GUARD(26)
- wint_t towctrans_l(wint_t __wc, wctrans_t _Nonnull __transform, locale_t _Nonnull __l) __INTRODUCED_IN(26);
-@@ -60,8 +62,10 @@ wint_t towctrans_l(wint_t __wc, wctrans_t _Nonnull __transform, locale_t _Nonnul
- wctrans_t _Nonnull wctrans_l(const char* _Nonnull __name, locale_t _Nonnull __l) __INTRODUCED_IN(26);
- #endif
- 
--wctype_t wctype_l(const char* _Nonnull __name, locale_t _Nonnull __l);
--int iswctype_l(wint_t __wc, wctype_t __transform, locale_t _Nonnull __l);
-+#if __BIONIC_AVAILABILITY_GUARD(21)
-+wctype_t wctype_l(const char* _Nonnull __name, locale_t _Nonnull __l) __INTRODUCED_IN(21);
-+int iswctype_l(wint_t __wc, wctype_t __transform, locale_t _Nonnull __l) __INTRODUCED_IN(21);
-+#endif /* __BIONIC_AVAILABILITY_GUARD(21) */
- 
- __END_DECLS
- 
--- 
-2.55.0
-
+ wchar_t* _Nullable wcsdup(const wchar_t* _Nonnull __s);
+ size_t wcsnlen(const wchar_t* _Nonnull __s, size_t __n);

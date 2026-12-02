@@ -45,7 +45,7 @@ declare -r versions=(
 	'37'
 )
 
-declare -r ANDROID_NDK_VERSION='r30'
+declare -r ANDROID_NDK_VERSION='r31-beta1'
 
 declare -r ndk_archive='/tmp/ndk.zip'
 declare -r ndk_directory="/tmp/android-ndk-${ANDROID_NDK_VERSION}"
@@ -98,7 +98,7 @@ function get_arch() {
 
 if ! [ -f "${ndk_archive}" ]; then
 	curl \
-		--url "https://dl.google.com/android/repository/android-ndk-${ANDROID_NDK_VERSION}-linux.zip" \
+		--url "https://dl.google.com/android/repository/android-ndk-${ANDROID_NDK_VERSION}-linux-x86_64.zip" \
 		--retry '30' \
 		--retry-all-errors \
 		--retry-delay '0' \
@@ -139,10 +139,13 @@ if ! [ -f "${ndk_archive}" ]; then
 			--expression 's/__INTRODUCED_IN(29)/__INTRODUCED_IN_API_Q__/g; s/__INTRODUCED_IN(__ANDROID_API_Q__)/__INTRODUCED_IN_API_Q__/g' \
 			--expression 's/__INTRODUCED_IN(30)/__INTRODUCED_IN_API_R__/g; s/__INTRODUCED_IN(__ANDROID_API_R__)/__INTRODUCED_IN_API_R__/g' \
 			--expression 's/__INTRODUCED_IN(31)/__INTRODUCED_IN_API_S__/g; s/__INTRODUCED_IN(__ANDROID_API_S__)/__INTRODUCED_IN_API_S__/g' \
+			--expression 's/__INTRODUCED_IN(32)/__INTRODUCED_IN_API_S_V2__/g; s/__INTRODUCED_IN(__ANDROID_API_S_V2__)/__INTRODUCED_IN_API_S_V2__/g' \
 			--expression 's/__INTRODUCED_IN(33)/__INTRODUCED_IN_API_T__/g; s/__INTRODUCED_IN(__ANDROID_API_T__)/__INTRODUCED_IN_API_T__/g' \
 			--expression 's/__INTRODUCED_IN(34)/__INTRODUCED_IN_API_U__/g; s/__INTRODUCED_IN(__ANDROID_API_U__)/__INTRODUCED_IN_API_U__/g' \
 			--expression 's/__INTRODUCED_IN(35)/__INTRODUCED_IN_API_V__/g; s/__INTRODUCED_IN(__ANDROID_API_V__)/__INTRODUCED_IN_API_V__/g' \
 			--expression 's/__INTRODUCED_IN(36)/__INTRODUCED_IN_API_W__/g; s/__INTRODUCED_IN(__ANDROID_API_W__)/__INTRODUCED_IN_API_W__/g' \
+			--expression 's/__INTRODUCED_IN(37)/__INTRODUCED_IN_API_X__/g; s/__INTRODUCED_IN(__ANDROID_API_X__)/__INTRODUCED_IN_API_X__/g' \
+			--expression 's/__INTRODUCED_IN(38)/__INTRODUCED_IN_API_Y__/g; s/__INTRODUCED_IN(__ANDROID_API_Y__)/__INTRODUCED_IN_API_Y__/g' \
 			--expression 's/ __attribute__((__nomerge__))//g' \
 			--expression '/#pragma clang/d' \
 			"${file}"
