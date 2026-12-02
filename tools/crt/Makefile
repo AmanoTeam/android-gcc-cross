@@ -10,6 +10,10 @@ archflags_aarch64-unknown-linux-android = -mbranch-protection=standard
 sysroot_apis = $(shell ls -d $(OUT)/$(1)*[0-9] 2>/dev/null | sed 's|.*$(1)||' | sort -n)
 apis_of = $(if $(APIS),$(APIS),$(call sysroot_apis,$(1)))
 
+driver_api = $(shell for api in $(call apis_of,$(1)); do \
+  if command -v $(1)$$api-gcc >/dev/null 2>&1; then echo $$api; break; fi; \
+done)
+
 CRT_NAMES := crtbegin_dynamic crtbegin_so crtbegin_static \
              crtend_android crtend_so crt_pad_segment
 
@@ -31,7 +35,8 @@ CRT_CFLAGS := -I$(BIONIC_DIR)/libc -I$(CRT_SRC) \
 define CRT_RULE
 $$(OUT)/$(1)$(2)/lib/$(3).o: $$(CRT_SRC)/$(src_$(3))
 	@mkdir -p $$(dir $$@)
-	$(1)$(2)-gcc $$(CRT_CFLAGS) $(archflags_$(1)) $(defines_$(3)) -o $$@ $$<
+	$(1)$(call driver_api,$(1))-gcc -mandroid-version-min=$(2) $$(CRT_CFLAGS) \
+	  $(archflags_$(1)) $(defines_$(3)) -o $$@ $$<
 endef
 
 CRT_OBJS :=

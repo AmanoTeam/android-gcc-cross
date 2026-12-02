@@ -1,32 +1,52 @@
-From 9f90ca768db8cac0c65d486154b31e31286e94e1 Mon Sep 17 00:00:00 2001
+From 6e8a9a0d8fdde1721316ee3235fd724d001dd79a Mon Sep 17 00:00:00 2001
 From: Kartatz <105828205+Kartatz@users.noreply.github.com>
 Date: Thu, 3 Dec 2026 10:21:41 +0000
 Subject: [PATCH] Android NDK headers
 
 ---
+ EGL/Platform.h                                |   2 +-
  SLES/OpenSLES_Platform.h                      |   2 +-
- android/api-level.h                           |  13 +-
- android/configuration.h                       |   2 +
+ aaudio/AAudio.h                               |   2 +-
+ android/NeuralNetworks.h                      |   6 +-
+ android/api-level.h                           |  15 +-
+ android/binder_ibinder.h                      |   6 +-
+ android/binder_parcel.h                       |   2 +-
+ android/binder_status.h                       |   2 +-
+ android/choreographer.h                       |   2 +-
+ android/configuration.h                       |   4 +-
+ android/display_luts.h                        |   2 +-
  android/dlext.h                               |   4 +-
+ android/fdsan.h                               |   2 +-
+ android/font_matcher.h                        |   2 +-
+ android/imagedecoder.h                        |   2 +-
  android/legacy_signal_inlines.h               | 130 +++++++
  ...ds_inlines.h => legacy_sys_stat_inlines.h} |  22 +-
  .../legacy_sys_wait_inlines.h                 |  29 +-
  android/legacy_termios_inlines.h              |   9 -
+ android/looper.h                              |   2 +-
  android/native_window.h                       |   2 +-
- android/sensor.h                              |  14 +-
+ android/npumanager/buffer.h                   |   2 +-
+ android/performance_hint.h                    |   6 +-
+ android/persistable_bundle.h                  |   4 +-
+ android/sensor.h                              |  16 +-
  android/set_abort_message.h                   |   2 +-
+ android/storage_manager.h                     |   2 +-
+ android/surface_control.h                     |   2 +-
+ android/system_fonts.h                        |   2 +-
+ android/thermal.h                             |   2 +-
+ android/trace.h                               |   4 +-
  android/versioning.h                          |  35 +-
  arpa/inet.h                                   |  12 +-
  arpa/nameser.h                                |  48 +--
- bits/bionic_multibyte_result.h                |  17 +
- bits/fenv_mips.h                              |  98 ++++++
- bits/fortify/fcntl.h                          |  20 +-
+ bits/bionic_multibyte_result.h                |  29 +-
+ bits/fenv_mips.h                              |  98 +++++
+ bits/fortify/fcntl.h                          | 111 +-----
  bits/fortify/poll.h                           |  11 +-
  bits/fortify/socket.h                         |  18 +-
  bits/fortify/stat.h                           |   4 +-
- bits/fortify/stdio.h                          |  23 +-
- bits/fortify/string.h                         |  54 +--
- bits/fortify/strings.h                        |  40 ++-
+ bits/fortify/stdio.h                          |  28 +-
+ bits/fortify/string.h                         |  60 +--
+ bits/fortify/strings.h                        |  20 +-
  bits/fortify/unistd.h                         |  27 +-
  bits/get_device_api_level_inlines.h           |  50 ---
  bits/getentropy.h                             |   4 +-
@@ -35,13 +55,14 @@ Subject: [PATCH] Android NDK headers
  bits/memset_explicit_impl.h                   |  34 --
  bits/posix_limits.h                           |   8 +-
  bits/sigcontext_riscv64.h                     |  27 ++
- bits/stdatomic.h                              | 245 -------------
+ bits/stdatomic.h                              | 245 ------------
  bits/strcasecmp.h                             |   8 +-
  bits/struct_file.h                            |  72 +++-
  bits/swab.h                                   |   6 +-
  bits/termios_inlines.h                        |  32 +-
- bits/threads_inlines.h                        | 202 -----------
+ bits/threads_inlines.h                        | 202 ----------
  bits/wctype.h                                 |   6 +-
+ camera/NdkCameraManager.h                     |   2 +-
  complex.h                                     | 129 ++-----
  ctype.h                                       |  75 ++--
  dirent.h                                      |  23 +-
@@ -53,35 +74,39 @@ Subject: [PATCH] Android NDK headers
  inttypes.h                                    |  13 +-
  langinfo.h                                    |   9 +-
  libintl.h                                     |  47 +++
+ libunwind.h                                   |   6 +-
  link.h                                        |   4 +-
  locale.h                                      |  16 +-
- malloc.h                                      |  17 +-
+ malloc.h                                      |  15 +-
  math.h                                        |   7 +-
  media/NdkMediaCodec.h                         |  48 +--
  media/NdkMediaCrypto.h                        |   8 +-
+ media/NdkMediaDataSource.h                    |   2 +-
  media/NdkMediaDrm.h                           |  46 +--
  media/NdkMediaExtractor.h                     |  32 +-
  media/NdkMediaFormat.h                        |  76 ++--
  media/NdkMediaMuxer.h                         |  16 +-
  mntent.h                                      |   8 +-
  netdb.h                                       |   8 +-
+ openxr/openxr.h                               |   2 +-
+ openxr/openxr_platform_defines.h              |   8 +-
  poll.h                                        |   4 +-
  pthread.h                                     |  27 +-
  pty.h                                         |   6 +-
  sched.h                                       |   8 +-
  search.h                                      |  26 +-
  setjmp.h                                      |   8 +
- signal.h                                      |  63 +++-
+ signal.h                                      |  63 ++-
  stdatomic.h                                   | 135 -------
  stdint.h                                      |   3 +
  stdio.h                                       |  44 ++-
  stdio_ext.h                                   |  28 +-
  stdlib.h                                      |  72 +++-
- string.h                                      |  56 +--
+ string.h                                      | 185 ++-------
  strings.h                                     |  16 +-
  sys/auxv.h                                    |   8 +-
  sys/cachectl.h                                |   3 +
- sys/cdefs.h                                   | 331 +++++++++++++++++-
+ sys/cdefs.h                                   | 358 +++++++++++++++---
  sys/endian.h                                  |  22 +-
  sys/epoll.h                                   |   8 +-
  sys/fsuid.h                                   |   6 +-
@@ -92,7 +117,7 @@ Subject: [PATCH] Android NDK headers
  sys/select.h                                  |  14 +-
  sys/sendfile.h                                |   8 +-
  sys/signalfd.h                                |   4 +-
- sys/socket.h                                  |  39 ++-
+ sys/socket.h                                  |  39 +-
  sys/stat.h                                    |  55 ++-
  sys/statvfs.h                                 |  12 +-
  sys/swap.h                                    |   6 +-
@@ -106,14 +131,18 @@ Subject: [PATCH] Android NDK headers
  sys/wait.h                                    |   7 +-
  sys/xattr.h                                   |  26 +-
  termios.h                                     |   5 -
- tgmath.h                                      | 293 ++++++++++++++++
- threads.h                                     |  60 ++--
+ tgmath.h                                      | 293 ++++++++++++++
+ threads.h                                     |  60 ++-
  time.h                                        |   6 +-
  uchar.h                                       |  10 +-
+ unicode/char16ptr.h                           |   2 +-
+ unicode/platform.h                            |  15 +-
+ unicode/umachine.h                            |   2 +-
+ unicode/urename.h                             |   8 +-
  unistd.h                                      |  58 ++-
  utmp.h                                        |   4 +-
- wchar.h                                       |  83 ++++-
- 109 files changed, 2288 insertions(+), 1482 deletions(-)
+ wchar.h                                       |  83 +++-
+ 138 files changed, 2265 insertions(+), 1862 deletions(-)
  create mode 100644 android/legacy_signal_inlines.h
  rename android/{legacy_threads_inlines.h => legacy_sys_stat_inlines.h} (75%)
  rename bits/termios_winsize_inlines.h => android/legacy_sys_wait_inlines.h (71%)
@@ -127,6 +156,19 @@ Subject: [PATCH] Android NDK headers
  delete mode 100644 stdatomic.h
  create mode 100644 tgmath.h
 
+diff --git a/EGL/Platform.h b/EGL/Platform.h
+index f2b501c..c8544b0 100644
+--- a/EGL/Platform.h
++++ b/EGL/Platform.h
+@@ -20,7 +20,7 @@
+ #   else
+ #       define ANGLE_PLATFORM_EXPORT __declspec(dllexport)
+ #   endif
+-#elif defined(__GNUC__) || defined(__clang__)
++#elif defined(__GNUC__)
+ #   define ANGLE_PLATFORM_EXPORT __attribute__((visibility ("default")))
+ #endif
+ #if !defined(ANGLE_PLATFORM_EXPORT)
 diff --git a/SLES/OpenSLES_Platform.h b/SLES/OpenSLES_Platform.h
 index 5dc3006..3f51c2d 100644
 --- a/SLES/OpenSLES_Platform.h
@@ -140,12 +182,60 @@ index 5dc3006..3f51c2d 100644
  #endif
  
  #endif /* _OPENSLES_PLATFORM_H_ */
+diff --git a/aaudio/AAudio.h b/aaudio/AAudio.h
+index 4990a9a..8d7f2af 100644
+--- a/aaudio/AAudio.h
++++ b/aaudio/AAudio.h
+@@ -3204,7 +3204,7 @@ AAUDIO_API aaudio_result_t AAudio_setMMapPolicy(aaudio_policy_t policy) __INTROD
+  *
+  * @return current policy or {@link #AAUDIO_UNSPECIFIED} if it is never set.
+  */
+-AAUDIO_API aaudio_policy_t AAudio_getMMapPolicy() __INTRODUCED_IN(36);
++AAUDIO_API aaudio_policy_t AAudio_getMMapPolicy(void) __INTRODUCED_IN(36);
+ 
+ /**
+  * Return true if the stream uses the MMAP data path versus the legacy path.
+diff --git a/android/NeuralNetworks.h b/android/NeuralNetworks.h
+index 4e570e1..008df78 100644
+--- a/android/NeuralNetworks.h
++++ b/android/NeuralNetworks.h
+@@ -2025,7 +2025,7 @@ int ANeuralNetworksExecution_setLoopTimeout(ANeuralNetworksExecution* execution,
+  *   <a href="https://developer.android.com/ndk/guides/neuralnetworks">this webpage</a>
+  *   for more details.
+  */
+-uint64_t ANeuralNetworks_getDefaultLoopTimeout() __NNAPI_INTRODUCED_IN(30)
++uint64_t ANeuralNetworks_getDefaultLoopTimeout(void) __NNAPI_INTRODUCED_IN(30)
+         __NNAPI_DEPRECATED_IN(35);
+ 
+ /**
+@@ -2038,7 +2038,7 @@ uint64_t ANeuralNetworks_getDefaultLoopTimeout() __NNAPI_INTRODUCED_IN(30)
+  *   <a href="https://developer.android.com/ndk/guides/neuralnetworks">this webpage</a>
+  *   for more details.
+  */
+-uint64_t ANeuralNetworks_getMaximumLoopTimeout() __NNAPI_INTRODUCED_IN(30)
++uint64_t ANeuralNetworks_getMaximumLoopTimeout(void) __NNAPI_INTRODUCED_IN(30)
+         __NNAPI_DEPRECATED_IN(35);
+ 
+ /**
+@@ -2256,7 +2256,7 @@ int ANeuralNetworksExecution_startComputeWithDependencies(
+  *   <a href="https://developer.android.com/ndk/guides/neuralnetworks">this webpage</a>
+  *   for more details.
+  */
+-int64_t ANeuralNetworks_getRuntimeFeatureLevel() __NNAPI_INTRODUCED_IN(31)
++int64_t ANeuralNetworks_getRuntimeFeatureLevel(void) __NNAPI_INTRODUCED_IN(31)
+         __NNAPI_DEPRECATED_IN(35);
+ 
+ /**
 diff --git a/android/api-level.h b/android/api-level.h
-index 2965bb5..ed1f584 100644
+index 2965bb5..2c55900 100644
 --- a/android/api-level.h
 +++ b/android/api-level.h
-@@ -179,15 +179,6 @@ __BEGIN_DECLS
- int android_get_application_target_sdk_version() __INTRODUCED_IN(24);
+@@ -176,18 +176,9 @@ __BEGIN_DECLS
+  *
+  * Available since API level 24.
+  */
+-int android_get_application_target_sdk_version() __INTRODUCED_IN(24);
++int android_get_application_target_sdk_version(void) __INTRODUCED_IN(24);
  #endif
  
 -#if __ANDROID_API__ < 29
@@ -167,14 +257,93 @@ index 2965bb5..ed1f584 100644
 -int android_get_device_api_level() __INTRODUCED_IN(29);
 -
 -#endif
-+int android_get_device_api_level();
++int android_get_device_api_level(void);
  
  #endif /* defined(__ASSEMBLER__) */
  
+diff --git a/android/binder_ibinder.h b/android/binder_ibinder.h
+index 6a05229..80c1b7f 100644
+--- a/android/binder_ibinder.h
++++ b/android/binder_ibinder.h
+@@ -430,7 +430,7 @@ binder_status_t AIBinder_unlinkToDeath(AIBinder* binder, AIBinder_DeathRecipient
+  *
+  * \return calling uid or the current process's UID if this thread isn't processing a transaction.
+  */
+-uid_t AIBinder_getCallingUid() __INTRODUCED_IN(29);
++uid_t AIBinder_getCallingUid(void) __INTRODUCED_IN(29);
+ 
+ /**
+  * This returns the calling PID assuming that this thread is called from a thread that is processing
+@@ -452,7 +452,7 @@ uid_t AIBinder_getCallingUid() __INTRODUCED_IN(29);
+  * \return calling pid or the current process's PID if this thread isn't processing a transaction.
+  * If the transaction being processed is a oneway transaction, then this method will return 0.
+  */
+-pid_t AIBinder_getCallingPid() __INTRODUCED_IN(29);
++pid_t AIBinder_getCallingPid(void) __INTRODUCED_IN(29);
+ 
+ /**
+  * Determine whether the current thread is currently executing an incoming transaction.
+@@ -460,7 +460,7 @@ pid_t AIBinder_getCallingPid() __INTRODUCED_IN(29);
+  * \return true if the current thread is currently executing an incoming transaction, and false
+  * otherwise.
+  */
+-bool AIBinder_isHandlingTransaction() __INTRODUCED_IN(33);
++bool AIBinder_isHandlingTransaction(void) __INTRODUCED_IN(33);
+ 
+ /**
+  * This can only be called if a strong reference to this object already exists in process.
+diff --git a/android/binder_parcel.h b/android/binder_parcel.h
+index cc0db08..615aecc 100644
+--- a/android/binder_parcel.h
++++ b/android/binder_parcel.h
+@@ -1239,7 +1239,7 @@ binder_status_t AParcel_appendFrom(const AParcel* _Nonnull from, AParcel* _Nonnu
+  *
+  * \return A parcel which is not related to any IBinder objects.
+  */
+-AParcel* _Nonnull AParcel_create() __INTRODUCED_IN(31);
++AParcel* _Nonnull AParcel_create(void) __INTRODUCED_IN(31);
+ 
+ /**
+  * Marshals the raw bytes of the Parcel to a buffer.
+diff --git a/android/binder_status.h b/android/binder_status.h
+index e968bac..66ab6b1 100644
+--- a/android/binder_status.h
++++ b/android/binder_status.h
+@@ -144,7 +144,7 @@ typedef struct AStatus AStatus;
+  *
+  * \return a newly constructed status object that the caller owns.
+  */
+-__attribute__((warn_unused_result)) AStatus* AStatus_newOk() __INTRODUCED_IN(29);
++__attribute__((warn_unused_result)) AStatus* AStatus_newOk(void) __INTRODUCED_IN(29);
+ 
+ /**
+  * New status with exception code.
+diff --git a/android/choreographer.h b/android/choreographer.h
+index 2622a01..721b9b8 100644
+--- a/android/choreographer.h
++++ b/android/choreographer.h
+@@ -143,7 +143,7 @@ typedef void (*AChoreographer_refreshRateCallback)(int64_t vsyncPeriodNanos, voi
+  *
+  * Available since API level 24.
+  */
+-AChoreographer* AChoreographer_getInstance() __INTRODUCED_IN(24);
++AChoreographer* AChoreographer_getInstance(void) __INTRODUCED_IN(24);
+ 
+ /**
+  * Post a callback to be run when the application should begin rendering the
 diff --git a/android/configuration.h b/android/configuration.h
-index bb3bc4f..1611251 100644
+index bb3bc4f..86d5af7 100644
 --- a/android/configuration.h
 +++ b/android/configuration.h
+@@ -511,7 +511,7 @@ enum {
+ /**
+  * Create a new AConfiguration, initialized with no values set.
+  */
+-AConfiguration* AConfiguration_new();
++AConfiguration* AConfiguration_new(void);
+ 
+ /**
+  * Free an AConfiguration that was previously created with
 @@ -741,6 +741,7 @@ int32_t AConfiguration_getSmallestScreenWidthDp(AConfiguration* config);
   */
  void AConfiguration_setSmallestScreenWidthDp(AConfiguration* config, int32_t value);
@@ -191,6 +360,19 @@ index bb3bc4f..1611251 100644
  
  /**
   * Return the configuration's grammatical gender, or ACONFIGURATION_GRAMMATICAL_GENDER_ANY if
+diff --git a/android/display_luts.h b/android/display_luts.h
+index 70d7fae..17ab0b0 100644
+--- a/android/display_luts.h
++++ b/android/display_luts.h
+@@ -154,7 +154,7 @@ const float* _Nonnull ADisplayLutsEntry_getBuffer(const ADisplayLutsEntry* _Nonn
+  *
+  * @return a new \a ADisplayLuts instance
+  */
+-ADisplayLuts* _Nonnull ADisplayLuts_create() __INTRODUCED_IN(36);
++ADisplayLuts* _Nonnull ADisplayLuts_create(void) __INTRODUCED_IN(36);
+ 
+ /**
+  * Sets Luts in order to be applied.
 diff --git a/android/dlext.h b/android/dlext.h
 index d8d2752..d9357ec 100644
 --- a/android/dlext.h
@@ -211,9 +393,48 @@ index d8d2752..d9357ec 100644
  
  __END_DECLS
  
+diff --git a/android/fdsan.h b/android/fdsan.h
+index 50694ea..ad96add 100644
+--- a/android/fdsan.h
++++ b/android/fdsan.h
+@@ -200,7 +200,7 @@ enum android_fdsan_error_level {
+ /**
+  * Get the error level.
+  */
+-enum android_fdsan_error_level android_fdsan_get_error_level() __INTRODUCED_IN(29) __attribute__((__weak__));
++enum android_fdsan_error_level android_fdsan_get_error_level(void) __INTRODUCED_IN(29) __attribute__((__weak__));
+ #endif
+ 
+ #if __BIONIC_AVAILABILITY_GUARD(29)
+diff --git a/android/font_matcher.h b/android/font_matcher.h
+index 60ff95e..25d6d5c 100644
+--- a/android/font_matcher.h
++++ b/android/font_matcher.h
+@@ -134,7 +134,7 @@ typedef struct AFontMatcher AFontMatcher;
+  *
+  * Available since API level 29.
+  */
+-AFontMatcher* _Nonnull AFontMatcher_create() __INTRODUCED_IN(29);
++AFontMatcher* _Nonnull AFontMatcher_create(void) __INTRODUCED_IN(29);
+ 
+ /**
+  * Destroy the matcher object.
+diff --git a/android/imagedecoder.h b/android/imagedecoder.h
+index fb7d09c..3222b56 100644
+--- a/android/imagedecoder.h
++++ b/android/imagedecoder.h
+@@ -815,7 +815,7 @@ typedef struct AImageDecoderFrameInfo AImageDecoderFrameInfo;
+  *
+  * Must be deleted with {@link AImageDecoderFrameInfo_delete}.
+  */
+-AImageDecoderFrameInfo* _Nullable AImageDecoderFrameInfo_create()
++AImageDecoderFrameInfo* _Nullable AImageDecoderFrameInfo_create(void)
+         __INTRODUCED_IN(31);
+ 
+ /**
 diff --git a/android/legacy_signal_inlines.h b/android/legacy_signal_inlines.h
 new file mode 100644
-index 0000000..13b9203
+index 0000000..4dbafc8
 --- /dev/null
 +++ b/android/legacy_signal_inlines.h
 @@ -0,0 +1,130 @@
@@ -267,15 +488,15 @@ index 0000000..13b9203
 +sighandler_t bsd_signal(int __signal, sighandler_t __handler) __REMOVED_IN(21, "bsd_signal() has been deprecated");
 +
 +/* These weren't introduced until L. */
-+int __libc_current_sigrtmax() __attribute__((__weak__));
-+int __libc_current_sigrtmin() __attribute__((__weak__));
++int __libc_current_sigrtmax(void) __attribute__((__weak__));
++int __libc_current_sigrtmin(void) __attribute__((__weak__));
 +
-+__static_inline__ int __ndk_legacy___libc_current_sigrtmax() {
++__static_inline__ int __ndk_legacy___libc_current_sigrtmax(void) {
 +  if (__libc_current_sigrtmax) return __libc_current_sigrtmax();
 +  return __SIGRTMAX; /* Should match __libc_current_sigrtmax. */
 +}
 +
-+__static_inline__ int __ndk_legacy___libc_current_sigrtmin() {
++__static_inline__ int __ndk_legacy___libc_current_sigrtmin(void) {
 +  if (__libc_current_sigrtmin) return __libc_current_sigrtmin();
 +  return __SIGRTMIN + 4; /* Should match __libc_current_sigrtmin. */
 +}
@@ -465,6 +686,19 @@ index a816b40..5b219fe 100644
 -#include <bits/termios_winsize_inlines.h>
 -
 -#endif
+diff --git a/android/looper.h b/android/looper.h
+index 409db84..691ce92 100644
+--- a/android/looper.h
++++ b/android/looper.h
+@@ -58,7 +58,7 @@ typedef struct ALooper ALooper;
+  * Returns the looper associated with the calling thread, or NULL if
+  * there is not one.
+  */
+-ALooper* ALooper_forThread();
++ALooper* ALooper_forThread(void);
+ 
+ /** Option for for ALooper_prepare(). */
+ enum {
 diff --git a/android/native_window.h b/android/native_window.h
 index d6620f3..19a533e 100644
 --- a/android/native_window.h
@@ -478,8 +712,76 @@ index d6620f3..19a533e 100644
      return ANativeWindow_setFrameRateWithChangeStrategy(window, 0,
              ANATIVEWINDOW_FRAME_RATE_COMPATIBILITY_DEFAULT,
              ANATIVEWINDOW_CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS);
+diff --git a/android/npumanager/buffer.h b/android/npumanager/buffer.h
+index ada28a2..242e1a6 100644
+--- a/android/npumanager/buffer.h
++++ b/android/npumanager/buffer.h
+@@ -188,7 +188,7 @@ typedef void (*ANpuManager_CookieDeleter)(void* _Nullable cookie);
+  *
+  * \return A new allocation request.
+  */
+-ANpuManager_AllocRequest* _Nonnull ANpuManager_AllocRequest_create() __INTRODUCED_IN(37);
++ANpuManager_AllocRequest* _Nonnull ANpuManager_AllocRequest_create(void) __INTRODUCED_IN(37);
+ 
+ /**
+  * Destroys an allocation request.
+diff --git a/android/performance_hint.h b/android/performance_hint.h
+index fe54314..0ae047f 100644
+--- a/android/performance_hint.h
++++ b/android/performance_hint.h
+@@ -164,7 +164,7 @@ typedef struct ASurfaceControl ASurfaceControl;
+   *
+   * @return APerformanceHintManager instance on success, nullptr on failure.
+   */
+-APerformanceHintManager* _Nullable APerformanceHint_getManager()
++APerformanceHintManager* _Nullable APerformanceHint_getManager(void)
+                          __INTRODUCED_IN(__ANDROID_API_T__);
+ 
+ /**
+@@ -524,7 +524,7 @@ bool APerformanceHint_isFeatureSupported(APerformanceHintFeature feature) __INTR
+  *
+  * @return AWorkDuration pointer.
+  */
+-AWorkDuration* _Nonnull AWorkDuration_create() __INTRODUCED_IN(__ANDROID_API_V__);
++AWorkDuration* _Nonnull AWorkDuration_create(void) __INTRODUCED_IN(__ANDROID_API_V__);
+ 
+ /**
+  * Destroys a {@link AWorkDuration} and frees all resources associated with it.
+@@ -605,7 +605,7 @@ APerformanceHintSession* _Nonnull APerformanceHint_borrowSessionFromJava(
+  *
+  * @return ASessionCreationConfig pointer.
+  */
+-ASessionCreationConfig* _Nonnull ASessionCreationConfig_create()
++ASessionCreationConfig* _Nonnull ASessionCreationConfig_create(void)
+                 __INTRODUCED_IN(36);
+ 
+ /**
+diff --git a/android/persistable_bundle.h b/android/persistable_bundle.h
+index 3e6900f..ead9b80 100644
+--- a/android/persistable_bundle.h
++++ b/android/persistable_bundle.h
+@@ -22,10 +22,8 @@
+ #include <sys/cdefs.h>
+ #include <sys/types.h>
+ 
+-#ifndef __clang__
+ #define _Nullable
+ #define _Nonnull
+-#endif
+ 
+ __BEGIN_DECLS
+ 
+@@ -75,7 +73,7 @@ typedef char* _Nullable (*_Nonnull APersistableBundle_stringAllocator)(int32_t s
+  *
+  * \return Pointer to a new APersistableBundle
+  */
+-APersistableBundle* _Nullable APersistableBundle_new() __INTRODUCED_IN(__ANDROID_API_V__);
++APersistableBundle* _Nullable APersistableBundle_new(void) __INTRODUCED_IN(__ANDROID_API_V__);
+ 
+ /**
+  * Create a new APersistableBundle based off an existing APersistableBundle.
 diff --git a/android/sensor.h b/android/sensor.h
-index b64ed5f..765385c 100644
+index b64ed5f..ab12300 100644
 --- a/android/sensor.h
 +++ b/android/sensor.h
 @@ -67,7 +67,7 @@
@@ -491,6 +793,15 @@ index b64ed5f..765385c 100644
  
  #define ASENSOR_RESOLUTION_INVALID     (nanf(""))
  #define ASENSOR_FIFO_COUNT_INVALID     (-1)
+@@ -755,7 +755,7 @@ typedef ASensorRef const* ASensorList;
+  *     ASensorManager* sensorManager = ASensorManager_getInstance();
+  *
+  */
+-ASensorManager* ASensorManager_getInstance()
++ASensorManager* ASensorManager_getInstance(void)
+         __DEPRECATED_IN(26, "Use ASensorManager_getInstanceForPackage instead");
+ 
+ /**
 @@ -814,7 +814,7 @@ ASensor const* ASensorManager_getDefaultSensor(ASensorManager* manager, int type
   * Returns the default sensor with the given type and wakeUp properties or NULL if no sensor
   * of this type and wakeUp properties exists.
@@ -545,6 +856,80 @@ index 6ad5678..dacea9c 100644
 +void android_set_abort_message(const char* _Nullable __msg) __INTRODUCED_IN(21);
  
  __END_DECLS
+diff --git a/android/storage_manager.h b/android/storage_manager.h
+index 270570e..fda62a2 100644
+--- a/android/storage_manager.h
++++ b/android/storage_manager.h
+@@ -100,7 +100,7 @@ enum {
+ /**
+  * Obtains a new instance of AStorageManager.
+  */
+-AStorageManager* AStorageManager_new();
++AStorageManager* AStorageManager_new(void);
+ 
+ /**
+  * Release AStorageManager instance.
+diff --git a/android/surface_control.h b/android/surface_control.h
+index 6323333..6ca80f2 100644
+--- a/android/surface_control.h
++++ b/android/surface_control.h
+@@ -111,7 +111,7 @@ typedef struct ASurfaceTransaction ASurfaceTransaction;
+  *
+  * Available since API level 29.
+  */
+-ASurfaceTransaction* _Nonnull ASurfaceTransaction_create() __INTRODUCED_IN(29);
++ASurfaceTransaction* _Nonnull ASurfaceTransaction_create(void) __INTRODUCED_IN(29);
+ 
+ /**
+  * Destroys the \a transaction object.
+diff --git a/android/system_fonts.h b/android/system_fonts.h
+index 2d3a214..e2c91d9 100644
+--- a/android/system_fonts.h
++++ b/android/system_fonts.h
+@@ -105,7 +105,7 @@ typedef struct ASystemFontIterator ASystemFontIterator;
+  *
+  * \return a pointer for a newly allocated iterator, nullptr on failure.
+  */
+-ASystemFontIterator* _Nullable ASystemFontIterator_open() __INTRODUCED_IN(29);
++ASystemFontIterator* _Nullable ASystemFontIterator_open(void) __INTRODUCED_IN(29);
+ 
+ /**
+  * Close an opened system font iterator, freeing any related resources.
+diff --git a/android/thermal.h b/android/thermal.h
+index 93ae961..4124176 100644
+--- a/android/thermal.h
++++ b/android/thermal.h
+@@ -122,7 +122,7 @@ typedef void (*AThermal_StatusCallback)(void* _Nullable data, AThermalStatus sta
+   *
+   * @return manager instance on success, nullptr on failure.
+   */
+-AThermalManager* _Nonnull AThermal_acquireManager() __INTRODUCED_IN(30);
++AThermalManager* _Nonnull AThermal_acquireManager(void) __INTRODUCED_IN(30);
+ 
+ /**
+  * Release the thermal manager pointer acquired via
+diff --git a/android/trace.h b/android/trace.h
+index d11158b..015ec4a 100644
+--- a/android/trace.h
++++ b/android/trace.h
+@@ -46,7 +46,7 @@ extern "C" {
+  *
+  * Available since API level 23.
+  */
+-bool ATrace_isEnabled() __INTRODUCED_IN(23);
++bool ATrace_isEnabled(void) __INTRODUCED_IN(23);
+ 
+ /**
+  * Writes a tracing message to indicate that the given section of code has begun. This call must be
+@@ -68,7 +68,7 @@ void ATrace_beginSection(const char* sectionName) __INTRODUCED_IN(23);
+  *
+  * Available since API level 23.
+  */
+-void ATrace_endSection() __INTRODUCED_IN(23);
++void ATrace_endSection(void) __INTRODUCED_IN(23);
+ 
+ /**
+  * Writes a trace message to indicate that a given section of code has
 diff --git a/android/versioning.h b/android/versioning.h
 index 1cf6e51..d228e2f 100644
 --- a/android/versioning.h
@@ -694,37 +1079,44 @@ index e3b522c..69062cf 100644
  __END_DECLS
  
 diff --git a/bits/bionic_multibyte_result.h b/bits/bionic_multibyte_result.h
-index 930e67c..c49254a 100644
+index 930e67c..bf154a9 100644
 --- a/bits/bionic_multibyte_result.h
 +++ b/bits/bionic_multibyte_result.h
-@@ -46,6 +46,7 @@ __BEGIN_DECLS
+@@ -46,24 +46,19 @@ __BEGIN_DECLS
   * Refer to C23 7.30.1 Restartable multibyte/wide character conversion functions
   * for more details.
   */
-+#ifdef __clang__
- enum : size_t {
-   /// @brief An encoding error occurred. The bytes read are not a valid unicode
-   /// character, nor are they a partially valid character.
-@@ -65,5 +66,21 @@ enum : size_t {
-   BIONIC_MULTIBYTE_RESULT_NO_BYTES_CONSUMED = -3UL,
- #define BIONIC_MULTIBYTE_RESULT_NO_BYTES_CONSUMED BIONIC_MULTIBYTE_RESULT_NO_BYTES_CONSUMED
- };
-+#else
+-enum : size_t {
+-  /// @brief An encoding error occurred. The bytes read are not a valid unicode
+-  /// character, nor are they a partially valid character.
+-  BIONIC_MULTIBYTE_RESULT_ILLEGAL_SEQUENCE = -1UL,
+-#define BIONIC_MULTIBYTE_RESULT_ILLEGAL_SEQUENCE BIONIC_MULTIBYTE_RESULT_ILLEGAL_SEQUENCE
 +/// @brief An encoding error occurred. The bytes read are not a valid unicode
 +/// character, nor are they a partially valid character.
 +#define BIONIC_MULTIBYTE_RESULT_ILLEGAL_SEQUENCE (size_t(-1UL))
-+
+ 
+-  /// @brief The bytes read may produce a valid unicode character, but the
+-  /// sequence is incomplete. Future calls may complete the character.
+-  BIONIC_MULTIBYTE_RESULT_INCOMPLETE_SEQUENCE = -2UL,
+-#define BIONIC_MULTIBYTE_RESULT_INCOMPLETE_SEQUENCE BIONIC_MULTIBYTE_RESULT_INCOMPLETE_SEQUENCE
 +/// @brief The bytes read may produce a valid unicode character, but the
 +/// sequence is incomplete. Future calls may complete the character.
 +#define BIONIC_MULTIBYTE_RESULT_INCOMPLETE_SEQUENCE (size_t(-2UL))
-+
+ 
+-  /// @brief The output of the call was the result of a previous successful
+-  /// decoding. No new bytes were consumed.
+-  ///
+-  /// The common case for this return value is when mbrtoc16 returns the low
+-  /// surrogate of a pair.
+-  BIONIC_MULTIBYTE_RESULT_NO_BYTES_CONSUMED = -3UL,
+-#define BIONIC_MULTIBYTE_RESULT_NO_BYTES_CONSUMED BIONIC_MULTIBYTE_RESULT_NO_BYTES_CONSUMED
+-};
 +/// @brief The output of the call was the result of a previous successful
 +/// decoding. No new bytes were consumed.
 +///
 +/// The common case for this return value is when mbrtoc16 returns the low
 +/// surrogate of a pair.
 +#define BIONIC_MULTIBYTE_RESULT_NO_BYTES_CONSUMED (size_t(-3UL))
-+#endif
  
  __END_DECLS
 diff --git a/bits/fenv_mips.h b/bits/fenv_mips.h
@@ -832,10 +1224,10 @@ index 0000000..9298e86
 +
 +#endif
 diff --git a/bits/fortify/fcntl.h b/bits/fortify/fcntl.h
-index 6bea4e1..385bf7b 100644
+index 6bea4e1..9fb9fe7 100644
 --- a/bits/fortify/fcntl.h
 +++ b/bits/fortify/fcntl.h
-@@ -30,15 +30,17 @@
+@@ -30,117 +30,12 @@
  #error "Never include this file directly; instead, include <fcntl.h>"
  #endif
  
@@ -844,86 +1236,118 @@ index 6bea4e1..385bf7b 100644
  int __openat_2(int, const char* _Nonnull, int);
 +#endif
  /*
-  * These are the easiest way to call the real open even in clang FORTIFY.
+- * These are the easiest way to call the real open even in clang FORTIFY.
++ * These are the easiest way to call the real open even in FORTIFY.
   */
  int __open_real(const char* _Nonnull, int, ...) __RENAME(open);
  int __openat_real(int, const char* _Nonnull, int, ...) __RENAME(openat);
- 
+-
 -#if defined(__BIONIC_FORTIFY)
-+#if defined(__BIONIC_FORTIFY) && defined(__clang__) && __ANDROID_API__ >= 17
- #define __open_too_many_args_error "too many arguments"
- #define __open_too_few_args_error "called with O_CREAT or O_TMPFILE, but missing mode"
- #define __open_useless_modes_warning "has superfluous mode bits; missing O_CREAT or O_TMPFILE?"
-@@ -57,7 +59,7 @@ int open(const char* _Nonnull pathname, int flags, mode_t modes, ...) __overload
-  */
- __BIONIC_FORTIFY_INLINE
- int open(const char* _Nonnull const __pass_object_size pathname, int flags)
+-#define __open_too_many_args_error "too many arguments"
+-#define __open_too_few_args_error "called with O_CREAT or O_TMPFILE, but missing mode"
+-#define __open_useless_modes_warning "has superfluous mode bits; missing O_CREAT or O_TMPFILE?"
+-/* O_TMPFILE shares bits with O_DIRECTORY. */
+-#define __open_modes_useful(flags) (((flags) & O_CREAT) || ((flags) & O_TMPFILE) == O_TMPFILE)
+-
+-__BIONIC_ERROR_FUNCTION_VISIBILITY
+-int open(const char* _Nonnull pathname, int flags, mode_t modes, ...) __overloadable
+-        __clang_error_if(1, __open_too_many_args_error);
+-
+-/*
+- * pass_object_size serves two purposes here, neither of which involve __bos: it
+- * disqualifies this function from having its address taken (so &open works),
+- * and it makes overload resolution prefer open(const char *, int) over
+- * open(const char *, int, ...).
+- */
+-__BIONIC_FORTIFY_INLINE
+-int open(const char* _Nonnull const __pass_object_size pathname, int flags)
 -        __fortify_overload
-+        __overloadable
-         __clang_error_if(__open_modes_useful(flags), "'open' " __open_too_few_args_error) {
- #if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
-     return __open_2(pathname, flags);
-@@ -68,7 +70,7 @@ int open(const char* _Nonnull const __pass_object_size pathname, int flags)
- 
- __BIONIC_FORTIFY_INLINE
- int open(const char* _Nonnull const __pass_object_size pathname, int flags, mode_t modes)
+-        __clang_error_if(__open_modes_useful(flags), "'open' " __open_too_few_args_error) {
+-#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
+-    return __open_2(pathname, flags);
+-#else
+-    return __open_real(pathname, flags);
+-#endif
+-}
+-
+-__BIONIC_FORTIFY_INLINE
+-int open(const char* _Nonnull const __pass_object_size pathname, int flags, mode_t modes)
 -        __fortify_overload
-+        __overloadable
-         __clang_warning_if(!__open_modes_useful(flags) && modes,
-                            "'open' " __open_useless_modes_warning) {
-     return __open_real(pathname, flags, modes);
-@@ -81,7 +83,7 @@ int openat(int dirfd, const char* _Nonnull pathname, int flags, mode_t modes, ..
- 
- __BIONIC_FORTIFY_INLINE
- int openat(int dirfd, const char* _Nonnull const __pass_object_size pathname, int flags)
+-        __clang_warning_if(!__open_modes_useful(flags) && modes,
+-                           "'open' " __open_useless_modes_warning) {
+-    return __open_real(pathname, flags, modes);
+-}
+-
+-__BIONIC_ERROR_FUNCTION_VISIBILITY
+-int openat(int dirfd, const char* _Nonnull pathname, int flags, mode_t modes, ...)
+-        __overloadable
+-        __clang_error_if(1, __open_too_many_args_error);
+-
+-__BIONIC_FORTIFY_INLINE
+-int openat(int dirfd, const char* _Nonnull const __pass_object_size pathname, int flags)
 -        __fortify_overload
-+        __overloadable
-         __clang_error_if(__open_modes_useful(flags), "'openat' " __open_too_few_args_error) {
- #if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
-     return __openat_2(dirfd, pathname, flags);
-@@ -92,7 +94,7 @@ int openat(int dirfd, const char* _Nonnull const __pass_object_size pathname, in
- 
- __BIONIC_FORTIFY_INLINE
- int openat(int dirfd, const char* _Nonnull const __pass_object_size pathname, int flags, mode_t modes)
+-        __clang_error_if(__open_modes_useful(flags), "'openat' " __open_too_few_args_error) {
+-#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
+-    return __openat_2(dirfd, pathname, flags);
+-#else
+-    return __openat_real(dirfd, pathname, flags);
+-#endif
+-}
+-
+-__BIONIC_FORTIFY_INLINE
+-int openat(int dirfd, const char* _Nonnull const __pass_object_size pathname, int flags, mode_t modes)
 -        __fortify_overload
-+        __overloadable
-         __clang_warning_if(!__open_modes_useful(flags) && modes,
-                            "'openat' " __open_useless_modes_warning) {
-     return __openat_real(dirfd, pathname, flags, modes);
-@@ -106,14 +108,14 @@ int open64(const char* _Nonnull pathname, int flags, mode_t modes, ...) __overlo
- 
- __BIONIC_FORTIFY_INLINE
- int open64(const char* _Nonnull const __pass_object_size pathname, int flags)
+-        __clang_warning_if(!__open_modes_useful(flags) && modes,
+-                           "'openat' " __open_useless_modes_warning) {
+-    return __openat_real(dirfd, pathname, flags, modes);
+-}
+-
+-/* Note that open == open64, so we reuse those bits in the open64 variants below.  */
+-
+-__BIONIC_ERROR_FUNCTION_VISIBILITY
+-int open64(const char* _Nonnull pathname, int flags, mode_t modes, ...) __overloadable
+-        __clang_error_if(1, __open_too_many_args_error);
+-
+-__BIONIC_FORTIFY_INLINE
+-int open64(const char* _Nonnull const __pass_object_size pathname, int flags)
 -        __fortify_overload
-+        __overloadable
-         __clang_error_if(__open_modes_useful(flags), "'open64' " __open_too_few_args_error) {
-     return open(pathname, flags);
- }
- 
- __BIONIC_FORTIFY_INLINE
- int open64(const char* _Nonnull const __pass_object_size pathname, int flags, mode_t modes)
+-        __clang_error_if(__open_modes_useful(flags), "'open64' " __open_too_few_args_error) {
+-    return open(pathname, flags);
+-}
+-
+-__BIONIC_FORTIFY_INLINE
+-int open64(const char* _Nonnull const __pass_object_size pathname, int flags, mode_t modes)
 -        __fortify_overload
-+        __overloadable
-         __clang_warning_if(!__open_modes_useful(flags) && modes,
-                            "'open64' " __open_useless_modes_warning) {
-     return open(pathname, flags, modes);
-@@ -126,14 +128,14 @@ int openat64(int dirfd, const char* _Nonnull pathname, int flags, mode_t modes,
- 
- __BIONIC_FORTIFY_INLINE
- int openat64(int dirfd, const char* _Nonnull const __pass_object_size pathname, int flags)
+-        __clang_warning_if(!__open_modes_useful(flags) && modes,
+-                           "'open64' " __open_useless_modes_warning) {
+-    return open(pathname, flags, modes);
+-}
+-
+-__BIONIC_ERROR_FUNCTION_VISIBILITY
+-int openat64(int dirfd, const char* _Nonnull pathname, int flags, mode_t modes, ...)
+-        __overloadable
+-        __clang_error_if(1, __open_too_many_args_error);
+-
+-__BIONIC_FORTIFY_INLINE
+-int openat64(int dirfd, const char* _Nonnull const __pass_object_size pathname, int flags)
 -        __fortify_overload
-+        __overloadable
-         __clang_error_if(__open_modes_useful(flags), "'openat64' " __open_too_few_args_error) {
-     return openat(dirfd, pathname, flags);
- }
- 
- __BIONIC_FORTIFY_INLINE
- int openat64(int dirfd, const char* _Nonnull const __pass_object_size pathname, int flags, mode_t modes)
+-        __clang_error_if(__open_modes_useful(flags), "'openat64' " __open_too_few_args_error) {
+-    return openat(dirfd, pathname, flags);
+-}
+-
+-__BIONIC_FORTIFY_INLINE
+-int openat64(int dirfd, const char* _Nonnull const __pass_object_size pathname, int flags, mode_t modes)
 -        __fortify_overload
-+        __overloadable
-         __clang_warning_if(!__open_modes_useful(flags) && modes,
-                            "'openat64' " __open_useless_modes_warning) {
-     return openat(dirfd, pathname, flags, modes);
+-        __clang_warning_if(!__open_modes_useful(flags) && modes,
+-                           "'openat64' " __open_useless_modes_warning) {
+-    return openat(dirfd, pathname, flags, modes);
+-}
+-
+-#undef __open_too_many_args_error
+-#undef __open_too_few_args_error
+-#undef __open_useless_modes_warning
+-#undef __open_modes_useful
+-#endif /* defined(__BIONIC_FORTIFY) */
 diff --git a/bits/fortify/poll.h b/bits/fortify/poll.h
 index 52cd51b..a2ddc47 100644
 --- a/bits/fortify/poll.h
@@ -1020,7 +1444,7 @@ index 0728127..8817d6d 100644
  #else
    return __umask_real(mode);
 diff --git a/bits/fortify/stdio.h b/bits/fortify/stdio.h
-index 5ec74b1..8af922e 100644
+index 5ec74b1..0ad0af0 100644
 --- a/bits/fortify/stdio.h
 +++ b/bits/fortify/stdio.h
 @@ -30,7 +30,9 @@
@@ -1033,7 +1457,7 @@ index 5ec74b1..8af922e 100644
  
  #if __BIONIC_AVAILABILITY_GUARD(24)
  size_t __fread_chk(void* _Nonnull, size_t, size_t, FILE* _Nonnull, size_t) __INTRODUCED_IN(24);
-@@ -42,30 +44,31 @@ size_t __fwrite_chk(const void* _Nonnull, size_t, size_t, FILE* _Nonnull, size_t
+@@ -42,30 +44,22 @@ size_t __fwrite_chk(const void* _Nonnull, size_t, size_t, FILE* _Nonnull, size_t
  
  #if defined(__BIONIC_FORTIFY) && !defined(__BIONIC_NO_STDIO_FORTIFY)
  
@@ -1057,21 +1481,19 @@ index 5ec74b1..8af922e 100644
  }
  #endif
  
-+#if defined(__clang__)
- __BIONIC_ERROR_FUNCTION_VISIBILITY
- int sprintf(char* __BIONIC_COMPLICATED_NULLNESS dest, const char* _Nonnull format)
-     __overloadable
-     __enable_if(__bos_unevaluated_lt(__bos(dest), __builtin_strlen(format)),
-                 "format string will always overflow destination buffer")
-     __clang_error_if(1, "format string will always overflow destination buffer");
-+#endif
- 
+-__BIONIC_ERROR_FUNCTION_VISIBILITY
+-int sprintf(char* __BIONIC_COMPLICATED_NULLNESS dest, const char* _Nonnull format)
+-    __overloadable
+-    __enable_if(__bos_unevaluated_lt(__bos(dest), __builtin_strlen(format)),
+-                "format string will always overflow destination buffer")
+-    __clang_error_if(1, "format string will always overflow destination buffer");
+-
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
 +#if __ANDROID_API__ >= 17 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
  __BIONIC_FORTIFY_VARIADIC __printflike(2, 3)
  int sprintf(char* const __BIONIC_COMPLICATED_NULLNESS __pass_object_size dest, const char* _Nonnull format, ...) __overloadable {
      va_list va;
-@@ -97,7 +100,7 @@ int snprintf(char* const __BIONIC_COMPLICATED_NULLNESS __pass_object_size dest,
+@@ -97,7 +91,7 @@ int snprintf(char* const __BIONIC_COMPLICATED_NULLNESS __pass_object_size dest,
  
  __BIONIC_FORTIFY_INLINE
  size_t fread(void* const _Nonnull __pass_object_size0 buf, size_t size, size_t count, FILE* _Nonnull stream)
@@ -1080,7 +1502,7 @@ index 5ec74b1..8af922e 100644
          __clang_error_if(__would_mul_overflow(size, count),
                           "in call to 'fread', size * count overflows")
          __clang_error_if(__bos_unevaluated_lt(__bos0(buf), size * count),
-@@ -114,7 +117,7 @@ size_t fread(void* const _Nonnull __pass_object_size0 buf, size_t size, size_t c
+@@ -114,7 +108,7 @@ size_t fread(void* const _Nonnull __pass_object_size0 buf, size_t size, size_t c
  
  __BIONIC_FORTIFY_INLINE
  size_t fwrite(const void* const _Nonnull __pass_object_size0 buf, size_t size, size_t count, FILE* _Nonnull stream)
@@ -1089,7 +1511,7 @@ index 5ec74b1..8af922e 100644
          __clang_error_if(__would_mul_overflow(size, count),
                           "in call to 'fwrite', size * count overflows")
          __clang_error_if(__bos_unevaluated_lt(__bos0(buf), size * count),
-@@ -134,11 +137,11 @@ size_t fwrite(const void* const _Nonnull __pass_object_size0 buf, size_t size, s
+@@ -134,11 +128,11 @@ size_t fwrite(const void* const _Nonnull __pass_object_size0 buf, size_t size, s
  
  __BIONIC_FORTIFY_INLINE
  char* _Nullable fgets(char* const _Nonnull __pass_object_size dest, int size, FILE* _Nonnull stream)
@@ -1104,7 +1526,7 @@ index 5ec74b1..8af922e 100644
  
      if (!__bos_dynamic_check_impl_and(bos, >=, (size_t)size, size >= 0)) {
 diff --git a/bits/fortify/string.h b/bits/fortify/string.h
-index 5fc1f35..2182ded 100644
+index 5fc1f35..6e9c9db 100644
 --- a/bits/fortify/string.h
 +++ b/bits/fortify/string.h
 @@ -30,19 +30,24 @@
@@ -1226,7 +1648,7 @@ index 5fc1f35..2182ded 100644
      return __strlcpy_chk(dst, src, size, __bos(dst));
  #else
      return __call_bypassing_fortify(strlcpy)(dst, src, size);
-@@ -220,26 +227,31 @@ size_t strlcat(char* _Nonnull const dst __pass_object_size, const char* _Nonnull
+@@ -220,25 +227,18 @@ size_t strlcat(char* _Nonnull const dst __pass_object_size, const char* _Nonnull
          __fortify_overload
          __clang_error_if(__bos_unevaluated_lt(__bos(dst), size),
                           "'strlcat' called with size bigger than buffer") {
@@ -1239,29 +1661,25 @@ index 5fc1f35..2182ded 100644
  }
  
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
+-/*
+- * Clang can fold strlen to a constant without LLVM's help.
+- * This doesn't apply to overloads of strlen, so write this differently.
+- * __strlen_chk() is not a constant expression so use __builtin_strlen()
+- * when this optimization is possible.
+- */
 +#if __ANDROID_API__ >= 17 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
- /*
-  * Clang can fold strlen to a constant without LLVM's help.
-  * This doesn't apply to overloads of strlen, so write this differently.
-  * __strlen_chk() is not a constant expression so use __builtin_strlen()
-  * when this optimization is possible.
-  */
--#if defined(__cplusplus)
-+#if defined(__clang__) && defined(__cplusplus)
- __BIONIC_FORTIFY_CONSTEXPR __BIONIC_FORTIFY_INLINE
- size_t strlen(const char* _Nonnull const s __pass_object_size0)
-         __fortify_overload {
-       return (__builtin_constant_p(s) ? __builtin_strlen(s) : __strlen_chk(s, __bos0(s)));
- }
-+#elif defined(__cplusplus)
-+__BIONIC_FORTIFY_INLINE __attribute__((nonnull(1)))
-+size_t strlen(const char* _Nonnull s) __NOEXCEPT {
+ #if defined(__cplusplus)
+-__BIONIC_FORTIFY_CONSTEXPR __BIONIC_FORTIFY_INLINE
+-size_t strlen(const char* _Nonnull const s __pass_object_size0)
+-        __fortify_overload {
+-      return (__builtin_constant_p(s) ? __builtin_strlen(s) : __strlen_chk(s, __bos0(s)));
++__BIONIC_FORTIFY_INLINE
++size_t strlen(const char* _Nonnull s) {
 +    return __strlen_chk(s, __bos0(s));
-+}
+ }
  #else
  /*
-  * In case of C we can't use constexpr so we need a slightly different approach here.
-@@ -255,7 +267,7 @@ size_t strlen(const char* _Nonnull const s __pass_object_size0)
+@@ -255,7 +255,7 @@ size_t strlen(const char* _Nonnull const s __pass_object_size0)
  __BIONIC_FORTIFY_INLINE
  char* _Nullable strchr(const char* _Nonnull const s __pass_object_size, int c)
          __fortify_overload {
@@ -1270,7 +1688,7 @@ index 5fc1f35..2182ded 100644
      size_t bos = __bos(s);
  
      if (bos != __BIONIC_FORTIFY_UNKNOWN_SIZE) {
-@@ -268,7 +280,7 @@ char* _Nullable strchr(const char* _Nonnull const s __pass_object_size, int c)
+@@ -268,7 +268,7 @@ char* _Nullable strchr(const char* _Nonnull const s __pass_object_size, int c)
  __BIONIC_FORTIFY_INLINE
  char* _Nullable strrchr(const char* _Nonnull const s __pass_object_size, int c)
          __fortify_overload {
@@ -1279,7 +1697,7 @@ index 5fc1f35..2182ded 100644
      size_t bos = __bos(s);
  
      if (bos != __BIONIC_FORTIFY_UNKNOWN_SIZE) {
-@@ -278,7 +290,7 @@ char* _Nullable strrchr(const char* _Nonnull const s __pass_object_size, int c)
+@@ -278,7 +278,7 @@ char* _Nullable strrchr(const char* _Nonnull const s __pass_object_size, int c)
      return __builtin_strrchr(s, c);
  }
  
@@ -1289,74 +1707,48 @@ index 5fc1f35..2182ded 100644
  extern "C++" {
  __BIONIC_FORTIFY_INLINE
 diff --git a/bits/fortify/strings.h b/bits/fortify/strings.h
-index b66ee89..62b272f 100644
+index b66ee89..e81116f 100644
 --- a/bits/fortify/strings.h
 +++ b/bits/fortify/strings.h
-@@ -28,12 +28,13 @@
+@@ -28,12 +28,12 @@
  
  #if defined(__BIONIC_FORTIFY)
  
-+#if defined(__clang__)
++#undef bcopy
++#undef bzero
++
  __BIONIC_FORTIFY_INLINE
- void __bionic_bcopy(const void * _Nonnull src, void* _Nonnull const dst __pass_object_size0, size_t len)
+-void __bionic_bcopy(const void * _Nonnull src, void* _Nonnull const dst __pass_object_size0, size_t len)
 -        __fortify_overload
-+        __overloadable
-         __clang_error_if(__bos_unevaluated_lt(__bos0(dst), len),
-                          "'bcopy' called with size bigger than buffer") {
+-        __clang_error_if(__bos_unevaluated_lt(__bos0(dst), len),
+-                         "'bcopy' called with size bigger than buffer") {
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
++void __bionic_bcopy_chk(const void * src, void* const dst, size_t len) {
 +#if __ANDROID_API__ >= 17 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
      size_t bos = __bos0(dst);
      if (!__bos_trivially_ge(bos, len)) {
          __builtin___memmove_chk(dst, src, len, bos);
-@@ -45,10 +46,10 @@ void __bionic_bcopy(const void * _Nonnull src, void* _Nonnull const dst __pass_o
+@@ -44,11 +44,8 @@ void __bionic_bcopy(const void * _Nonnull src, void* _Nonnull const dst __pass_o
+ }
  
  __BIONIC_FORTIFY_INLINE
- void __bionic_bzero(void* _Nonnull const b __pass_object_size0, size_t len)
+-void __bionic_bzero(void* _Nonnull const b __pass_object_size0, size_t len)
 -        __fortify_overload
-+        __overloadable
-         __clang_error_if(__bos_unevaluated_lt(__bos0(b), len),
-                          "'bzero' called with size bigger than buffer") {
+-        __clang_error_if(__bos_unevaluated_lt(__bos0(b), len),
+-                         "'bzero' called with size bigger than buffer") {
 -#if __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
++void __bionic_bzero_chk(void* const b, size_t len) {
 +#if __ANDROID_API__ >= 17 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
      size_t bos = __bos0(b);
      if (!__bos_trivially_ge(bos, len)) {
          __builtin___memset_chk(b, 0, len, bos);
-@@ -57,5 +58,36 @@ void __bionic_bzero(void* _Nonnull const b __pass_object_size0, size_t len)
- #endif
+@@ -58,4 +55,7 @@ void __bionic_bzero(void* _Nonnull const b __pass_object_size0, size_t len)
      __builtin_memset(b, 0, len);
  }
-+#else
-+#undef bcopy
-+#undef bzero
-+
-+__BIONIC_FORTIFY_INLINE __attribute__((nonnull(1, 2)))
-+void __bionic_bcopy_chk(const void * src, void* const dst, size_t len) {
-+#if __ANDROID_API__ >= 17 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
-+    size_t bos = __bos0(dst);
-+    if (!__bos_trivially_ge(bos, len)) {
-+        __builtin___memmove_chk(dst, src, len, bos);
-+        return;
-+    }
-+#endif
-+    __builtin_memmove(dst, src, len);
-+}
-+
-+__BIONIC_FORTIFY_INLINE __attribute__((nonnull(1)))
-+void __bionic_bzero_chk(void* const b, size_t len) {
-+#if __ANDROID_API__ >= 17 && __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED
-+    size_t bos = __bos0(b);
-+    if (!__bos_trivially_ge(bos, len)) {
-+        __builtin___memset_chk(b, 0, len, bos);
-+        return;
-+    }
-+#endif
-+    __builtin_memset(b, 0, len);
-+}
-+
+ 
 +#define bcopy(b1, b2, len) __bionic_bcopy_chk((b1), (b2), (len))
 +#define bzero(b, len) __bionic_bzero_chk((b), (len))
-+#endif
- 
++
  #endif /* defined(__BIONIC_FORTIFY) */
 diff --git a/bits/fortify/unistd.h b/bits/fortify/unistd.h
 index 7f71989..7beb8a6 100644
@@ -2381,6 +2773,19 @@ index bc78b61..c977e78 100644
  int iswcntrl(wint_t __wc);
  int iswdigit(wint_t __wc);
  int iswgraph(wint_t __wc);
+diff --git a/camera/NdkCameraManager.h b/camera/NdkCameraManager.h
+index 492c41b..064f72b 100644
+--- a/camera/NdkCameraManager.h
++++ b/camera/NdkCameraManager.h
+@@ -63,7 +63,7 @@ typedef struct ACameraManager ACameraManager;
+  * @return a {@link ACameraManager} instance.
+  *
+  */
+-ACameraManager* ACameraManager_create() __INTRODUCED_IN(24);
++ACameraManager* ACameraManager_create(void) __INTRODUCED_IN(24);
+ 
+ /**
+  * <p>Delete the {@link ACameraManager} instance and free its resources. </p>
 diff --git a/complex.h b/complex.h
 index 86550cb..9ca62d7 100644
 --- a/complex.h
@@ -3304,6 +3709,23 @@ index 0000000..a278468
 +__END_DECLS
 +
 +#endif
+diff --git a/libunwind.h b/libunwind.h
+index 6c2dfe5..74edebd 100644
+--- a/libunwind.h
++++ b/libunwind.h
+@@ -19,11 +19,7 @@
+ #include <stddef.h>
+ 
+ #ifdef __APPLE__
+-  #if __clang__
+-    #if __has_include(<Availability.h>)
+-      #include <Availability.h>
+-    #endif
+-  #elif __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ >= 1050
++  #if __ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__ >= 1050
+     #include <Availability.h>
+   #endif
+ 
 diff --git a/link.h b/link.h
 index 2afc5dc..7d4af5c 100644
 --- a/link.h
@@ -3356,22 +3778,19 @@ index f5c79cb..c12408a 100644
  #define LC_GLOBAL_LOCALE __BIONIC_CAST(reinterpret_cast, locale_t, -1L)
  
 diff --git a/malloc.h b/malloc.h
-index 1e8b1c3..e187b88 100644
+index 1e8b1c3..ff784e4 100644
 --- a/malloc.h
 +++ b/malloc.h
-@@ -31,7 +31,11 @@
+@@ -31,7 +31,7 @@
  
  __BEGIN_DECLS
  
-+#if defined(__clang__) && !__has_attribute(alloc_size)
- #define __BIONIC_ALLOC_SIZE(...) __attribute__((__alloc_size__(__VA_ARGS__)))
-+#else
+-#define __BIONIC_ALLOC_SIZE(...) __attribute__((__alloc_size__(__VA_ARGS__)))
 +#define __BIONIC_ALLOC_SIZE(...)
-+#endif
  
  /**
   * [malloc(3)](https://man7.org/linux/man-pages/man3/malloc.3.html) allocates
-@@ -118,6 +122,7 @@ void free(void* _Nullable __ptr);
+@@ -118,6 +118,7 @@ void free(void* _Nullable __ptr);
   */
  __nodiscard void* _Nullable memalign(size_t __alignment, size_t __byte_count) __mallocfunc __BIONIC_ALLOC_SIZE(2);
  
@@ -3379,7 +3798,7 @@ index 1e8b1c3..e187b88 100644
  /**
   * [malloc_usable_size(3)](https://man7.org/linux/man-pages/man3/malloc_usable_size.3.html)
   * returns the actual size of the given heap block.
-@@ -128,12 +133,8 @@ __nodiscard void* _Nullable memalign(size_t __alignment, size_t __byte_count) __
+@@ -128,12 +129,8 @@ __nodiscard void* _Nullable memalign(size_t __alignment, size_t __byte_count) __
   * case, you can define __BIONIC_DISABLE_MALLOC_USABLE_SIZE_FORTIFY_WARNINGS to disable the
   * compiler error.
   */
@@ -3394,7 +3813,7 @@ index 1e8b1c3..e187b88 100644
  
  #define __MALLINFO_BODY \
    /** Total number of non-mmapped bytes currently allocated from OS. */ \
-@@ -181,6 +182,7 @@ struct mallinfo2 { __MALLINFO_BODY };
+@@ -181,6 +178,7 @@ struct mallinfo2 { __MALLINFO_BODY };
   */
  struct mallinfo2 mallinfo2(void) __RENAME(mallinfo);
  
@@ -3402,7 +3821,7 @@ index 1e8b1c3..e187b88 100644
  /**
   * [malloc_info(3)](https://man7.org/linux/man-pages/man3/malloc_info.3.html)
   * writes information about the current state of the heap to the given stream.
-@@ -204,7 +206,8 @@ struct mallinfo2 mallinfo2(void) __RENAME(mallinfo);
+@@ -204,7 +202,8 @@ struct mallinfo2 mallinfo2(void) __RENAME(mallinfo);
   * </malloc>
   * ```
   */
@@ -3641,6 +4060,19 @@ index 94cc959..b673adc 100644
  
  __END_DECLS
  
+diff --git a/media/NdkMediaDataSource.h b/media/NdkMediaDataSource.h
+index def142c..cc3cc6f 100644
+--- a/media/NdkMediaDataSource.h
++++ b/media/NdkMediaDataSource.h
+@@ -97,7 +97,7 @@ typedef void (*AMediaDataSourceClose)(void *userdata);
+  *
+  * Available since API level 28.
+  */
+-AMediaDataSource* AMediaDataSource_new() __INTRODUCED_IN(28);
++AMediaDataSource* AMediaDataSource_new(void) __INTRODUCED_IN(28);
+ 
+ /**
+  * Called to get an estimate of the number of bytes that can be read from this data source
 diff --git a/media/NdkMediaDrm.h b/media/NdkMediaDrm.h
 index 39647ac..788e997 100644
 --- a/media/NdkMediaDrm.h
@@ -3843,7 +4275,7 @@ index 39647ac..788e997 100644
  __END_DECLS
  
 diff --git a/media/NdkMediaExtractor.h b/media/NdkMediaExtractor.h
-index 7246d7b..fa14daa 100644
+index 7246d7b..1b647cc 100644
 --- a/media/NdkMediaExtractor.h
 +++ b/media/NdkMediaExtractor.h
 @@ -53,23 +53,23 @@ typedef struct AMediaExtractor AMediaExtractor;
@@ -3851,7 +4283,7 @@ index 7246d7b..fa14daa 100644
   * Create new media extractor.
   */
 -AMediaExtractor* AMediaExtractor_new();
-+AMediaExtractor* AMediaExtractor_new() __INTRODUCED_IN(21);
++AMediaExtractor* AMediaExtractor_new(void) __INTRODUCED_IN(21);
  
  /**
   * Delete a previously created media extractor.
@@ -3961,7 +4393,7 @@ index 7246d7b..fa14daa 100644
  enum {
      AMEDIAEXTRACTOR_SAMPLE_FLAG_SYNC = 1,
 diff --git a/media/NdkMediaFormat.h b/media/NdkMediaFormat.h
-index 2f9f331..c0d2672 100644
+index 2f9f331..e4c7ce8 100644
 --- a/media/NdkMediaFormat.h
 +++ b/media/NdkMediaFormat.h
 @@ -51,43 +51,43 @@ __BEGIN_DECLS
@@ -3969,7 +4401,7 @@ index 2f9f331..c0d2672 100644
  typedef struct AMediaFormat AMediaFormat;
  
 -AMediaFormat *AMediaFormat_new();
-+AMediaFormat *AMediaFormat_new() __INTRODUCED_IN(21);
++AMediaFormat *AMediaFormat_new(void) __INTRODUCED_IN(21);
  
 -media_status_t AMediaFormat_delete(AMediaFormat*);
 +media_status_t AMediaFormat_delete(AMediaFormat*) __INTRODUCED_IN(21);
@@ -4236,6 +4668,48 @@ index 9b17b55..832fa9d 100644
  
  #if __BIONIC_AVAILABILITY_GUARD(28)
  void endhostent(void) __INTRODUCED_IN(28);
+diff --git a/openxr/openxr.h b/openxr/openxr.h
+index 6907ebc..00075a2 100644
+--- a/openxr/openxr.h
++++ b/openxr/openxr.h
+@@ -84,7 +84,7 @@ extern "C" {
+ 
+ 
+ #if !defined(XR_MAY_ALIAS)
+-#if defined(__clang__) || (defined(__GNUC__) && (__GNUC__ > 4))
++#if defined(__GNUC__) && (__GNUC__ > 4)
+ #define XR_MAY_ALIAS __attribute__((__may_alias__))
+ #else
+ #define XR_MAY_ALIAS
+diff --git a/openxr/openxr_platform_defines.h b/openxr/openxr_platform_defines.h
+index a8f7e5e..6463532 100644
+--- a/openxr/openxr_platform_defines.h
++++ b/openxr/openxr_platform_defines.h
+@@ -71,14 +71,9 @@ typedef unsigned __int64 uint64_t;
+ #define XR_PTR_SIZE 4
+ #endif
+ 
+-// Needed so we can use clang __has_feature portably.
+ #if !defined(XR_COMPILER_HAS_FEATURE)
+-#if defined(__clang__)
+-#define XR_COMPILER_HAS_FEATURE(x) __has_feature(x)
+-#else
+ #define XR_COMPILER_HAS_FEATURE(x) 0
+ #endif
+-#endif
+ 
+ // Identifies if the current compiler has C++11 support enabled.
+ // Does not by itself identify if any given C++11 feature is present.
+@@ -95,8 +90,7 @@ typedef unsigned __int64 uint64_t;
+ // Identifies if the current compiler supports C++11 nullptr.
+ #if !defined(XR_CPP_NULLPTR_SUPPORTED)
+ #if defined(XR_CPP11_ENABLED) &&                                              \
+-    ((defined(__clang__) && XR_COMPILER_HAS_FEATURE(cxx_nullptr)) ||          \
+-     (defined(__GNUC__) && (((__GNUC__ * 1000) + __GNUC_MINOR__) >= 4006)) || \
++    ((defined(__GNUC__) && (((__GNUC__ * 1000) + __GNUC_MINOR__) >= 4006)) || \
+      (defined(_MSC_VER) && (_MSC_VER >= 1600)) ||                             \
+      (defined(__EDG_VERSION__) && (__EDG_VERSION__ >= 403)))
+ #define XR_CPP_NULLPTR_SUPPORTED 1
 diff --git a/poll.h b/poll.h
 index 5227a2b..cec0355 100644
 --- a/poll.h
@@ -5107,7 +5581,7 @@ index 03b54f5..8a441bc 100644
  #if defined(__BIONIC_INCLUDE_FORTIFY_HEADERS)
  #include <bits/fortify/stdlib.h>
 diff --git a/string.h b/string.h
-index 3570938..d22c98a 100644
+index 3570938..c036f75 100644
 --- a/string.h
 +++ b/string.h
 @@ -66,7 +66,6 @@ void* _Nonnull memmove(void* _Nonnull __dst, const void* _Nonnull __src, size_t
@@ -5233,17 +5707,146 @@ index 3570938..d22c98a 100644
  #endif
  #endif
  
-@@ -279,7 +295,7 @@ char* _Nonnull basename(const char* _Nonnull __path) __RENAME(__gnu_basename);
+@@ -278,137 +294,6 @@ char* _Nonnull basename(const char* _Nonnull __path) __RENAME(__gnu_basename);
+ #include <bits/fortify/string.h>
  #endif
  
- /* Const-correct overloads. Placed after FORTIFY so we call those functions, if possible. */
+-/* Const-correct overloads. Placed after FORTIFY so we call those functions, if possible. */
 -#if defined(__cplusplus)
-+#if defined(__cplusplus) && defined(__clang__)
- /* libcxx tries to provide these. Suppress that, since libcxx's impl doesn't respect FORTIFY. */
- #define __CORRECT_ISO_CPP_STRING_H_PROTO
- /* Used to make these preferable over regular <string.h> signatures for overload resolution. */
+-/* libcxx tries to provide these. Suppress that, since libcxx's impl doesn't respect FORTIFY. */
+-#define __CORRECT_ISO_CPP_STRING_H_PROTO
+-/* Used to make these preferable over regular <string.h> signatures for overload resolution. */
+-#define __prefer_this_overload __enable_if(true, "")
+-extern "C++" {
+-inline __always_inline
+-void* _Nullable __bionic_memchr(const void* _Nonnull const s __pass_object_size, int c, size_t n)
+-        __streaming_compatible {
+-    return memchr(s, c, n);
+-}
+-
+-inline __always_inline
+-const void* _Nullable memchr(const void* _Nonnull const s __pass_object_size, int c, size_t n)
+-        __streaming_compatible
+-        __prefer_this_overload {
+-    return __bionic_memchr(s, c, n);
+-}
+-
+-inline __always_inline
+-void* _Nullable memchr(void* _Nonnull const s __pass_object_size, int c, size_t n)
+-        __streaming_compatible
+-        __prefer_this_overload {
+-    return __bionic_memchr(s, c, n);
+-}
+-
+-inline __always_inline
+-char* _Nullable __bionic_strchr(const char* _Nonnull const s __pass_object_size, int c)
+-        __streaming_compatible {
+-    return strchr(s, c);
+-}
+-
+-inline __always_inline
+-const char* _Nullable strchr(const char* _Nonnull const s __pass_object_size, int c)
+-        __streaming_compatible
+-        __prefer_this_overload {
+-    return __bionic_strchr(s, c);
+-}
+-
+-inline __always_inline
+-char* _Nullable strchr(char* _Nonnull const s __pass_object_size, int c)
+-        __streaming_compatible
+-        __prefer_this_overload {
+-    return __bionic_strchr(s, c);
+-}
+-
+-inline __always_inline
+-char* _Nullable __bionic_strrchr(const char* _Nonnull const s __pass_object_size, int c)
+-        __streaming_compatible {
+-    return strrchr(s, c);
+-}
+-
+-inline __always_inline
+-const char* _Nullable strrchr(const char* _Nonnull const s __pass_object_size, int c)
+-        __streaming_compatible
+-        __prefer_this_overload {
+-    return __bionic_strrchr(s, c);
+-}
+-
+-inline __always_inline
+-char* _Nullable strrchr(char* _Nonnull const s __pass_object_size, int c)
+-        __streaming_compatible
+-        __prefer_this_overload {
+-    return __bionic_strrchr(s, c);
+-}
+-
+-/* Functions with no FORTIFY counterpart. */
+-
+-inline __always_inline
+-char* _Nullable __bionic_strcasestr(const char* _Nonnull h, const char* _Nonnull n)
+-      __streaming_compatible {
+-    return strcasestr(h, n);
+-}
+-
+-inline __always_inline
+-const char* _Nullable strcasestr(const char* _Nonnull h, const char* _Nonnull n)
+-        __streaming_compatible
+-        __prefer_this_overload {
+-    return __bionic_strcasestr(h, n);
+-}
+-
+-inline __always_inline
+-char* _Nullable strcasestr(char* _Nonnull h, const char* _Nonnull n)
+-        __streaming_compatible
+-        __prefer_this_overload {
+-    return __bionic_strcasestr(h, n);
+-}
+-
+-inline __always_inline
+-char* _Nullable __bionic_strstr(const char* _Nonnull h, const char* _Nonnull n)
+-        __streaming_compatible {
+-    return strstr(h, n);
+-}
+-
+-inline __always_inline
+-const char* _Nullable strstr(const char* _Nonnull h, const char* _Nonnull n)
+-        __streaming_compatible
+-        __prefer_this_overload {
+-    return __bionic_strstr(h, n);
+-}
+-
+-inline __always_inline
+-char* _Nullable strstr(char* _Nonnull h, const char* _Nonnull n)
+-        __streaming_compatible
+-        __prefer_this_overload {
+-    return __bionic_strstr(h, n);
+-}
+-
+-inline __always_inline
+-char* _Nullable __bionic_strpbrk(const char* _Nonnull h, const char* _Nonnull n)
+-        __streaming_compatible {
+-    return strpbrk(h, n);
+-}
+-
+-inline __always_inline
+-char* _Nullable strpbrk(char* _Nonnull h, const char* _Nonnull n)
+-        __streaming_compatible
+-        __prefer_this_overload {
+-    return __bionic_strpbrk(h, n);
+-}
+-
+-inline __always_inline
+-const char* _Nullable strpbrk(const char* _Nonnull h, const char* _Nonnull n)
+-        __streaming_compatible
+-        __prefer_this_overload {
+-    return __bionic_strpbrk(h, n);
+-}
+-}
+-#undef __prefer_this_overload
+-#endif
+ 
+ __END_DECLS
+ 
 diff --git a/strings.h b/strings.h
-index e61d031..9046454 100644
+index e61d031..ff05209 100644
 --- a/strings.h
 +++ b/strings.h
 @@ -50,10 +50,6 @@
@@ -5263,7 +5866,7 @@ index e61d031..9046454 100644
  #define bcopy(b1, b2, len) __bionic_bcopy((b1), (b2), (len))
 -static __inline __always_inline void __bionic_bcopy(const void* _Nonnull b1, void* _Nonnull b2, size_t len)
 -      __streaming_compatible {
-+__static_inline__ void __attribute__((nonnull(1,2))) __bionic_bcopy(const void* b1, void* b2, size_t len) {
++__static_inline__ void __bionic_bcopy(const void* b1, void* b2, size_t len) {
    __builtin_memmove(b2, b1, len);
  }
  
@@ -5271,7 +5874,7 @@ index e61d031..9046454 100644
  #define bzero(b, len) __bionic_bzero((b), (len))
 -static __inline __always_inline void __bionic_bzero(void* _Nonnull b, size_t len)
 -        __streaming_compatible {
-+__static_inline__ void __attribute__((nonnull(1))) __bionic_bzero(void* b, size_t len) {
++__static_inline__ void __bionic_bzero(void* b, size_t len) {
    __builtin_memset(b, 0, len);
  }
  
@@ -5342,7 +5945,7 @@ index d06d683..cae83e4 100644
  __BEGIN_DECLS
  
 diff --git a/sys/cdefs.h b/sys/cdefs.h
-index 9b3f0dc..dafa437 100644
+index 9b3f0dc..9c97721 100644
 --- a/sys/cdefs.h
 +++ b/sys/cdefs.h
 @@ -93,7 +93,7 @@
@@ -5354,41 +5957,64 @@ index 9b3f0dc..dafa437 100644
  #define __attribute_const__ __attribute__((__const__))
  #define __attribute_pure__ __attribute__((__pure__))
  #define __dead __attribute__((__noreturn__))
-@@ -142,11 +142,17 @@
+@@ -142,23 +142,11 @@
  #define __nodiscard __attribute__((__warn_unused_result__))
  #define __wur __nodiscard
  
-+#if defined(__clang__)
- #define __enable_if(cond, msg) __attribute__((__enable_if__(cond, msg)))
- #define __clang_error_if(cond, msg) __attribute__((__diagnose_if__(cond, msg, "error")))
- #define __clang_warning_if(cond, msg) __attribute__((__diagnose_if__(cond, msg, "warning")))
-+#else
+-#define __enable_if(cond, msg) __attribute__((__enable_if__(cond, msg)))
+-#define __clang_error_if(cond, msg) __attribute__((__diagnose_if__(cond, msg, "error")))
+-#define __clang_warning_if(cond, msg) __attribute__((__diagnose_if__(cond, msg, "warning")))
 +#define __enable_if(cond, msg)
 +#define __clang_error_if(cond, msg)
 +#define __clang_warning_if(cond, msg)
-+#endif
  
 -#if defined(__aarch64__)
-+#if defined(__clang__) && defined(__aarch64__)
- /*
-  * Use __arm_streaming_compatible attribute for functions that are marked as
-  * __always_inline. The reason is that inlining functions with different streaming modes
-@@ -267,25 +273,28 @@
+-/*
+- * Use __arm_streaming_compatible attribute for functions that are marked as
+- * __always_inline. The reason is that inlining functions with different streaming modes
+- * is not safe, it may change runtime behaviour (-Waarch64-sme-attributes).
+- * This way compiler will inline the fortified wrapper even if called from a streaming
+- * enabled function, but change streaming mode before calling the non-streaming builtin
+- * or fortify-ckecked functions.
+- */
+-#define __streaming_compatible __arm_streaming_compatible
+-#else
+ #define __streaming_compatible
+-#endif
+ 
+ #define __fortify_overload __streaming_compatible __overloadable
+ 
+@@ -234,15 +222,12 @@
+ #define __BIONIC_FORTIFY_UNKNOWN_SIZE ((size_t) -1)
+ 
+ #if defined(_FORTIFY_SOURCE) && _FORTIFY_SOURCE > 0
+-/* FORTIFY can interfere with pattern-matching of clang-tidy/the static analyzer.  */
+-#  if !defined(__clang_analyzer__)
+-#    define __BIONIC_FORTIFY 1
++#  define __BIONIC_FORTIFY 1
+ /* ASAN has interceptors that FORTIFY's _chk functions can break.  */
+-#    if __has_feature(address_sanitizer)
+-#      define __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED 0
+-#    else
+-#      define __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED 1
+-#    endif
++#  if __has_feature(address_sanitizer)
++#    define __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED 0
++#  else
++#    define __BIONIC_FORTIFY_RUNTIME_CHECKS_ENABLED 1
+ #  endif
+ #endif
+ 
+@@ -267,44 +252,27 @@
  
  #if defined(__BIONIC_FORTIFY)
  #  define __bos0(s) __bosn((s), 0)
 -#  if _FORTIFY_SOURCE >= 3
 -#    define __pass_object_size_n(n) __attribute__((__pass_dynamic_object_size__(n)))
-+#  if defined(__clang__)
-+#    if _FORTIFY_SOURCE >= 3
-+#      define __pass_object_size_n(n) __attribute__((__pass_dynamic_object_size__(n)))
-+#    else
-+#      define __pass_object_size_n(n) __attribute__((__pass_object_size__(n)))
-+#    endif
- #  else
+-#  else
 -#    define __pass_object_size_n(n) __attribute__((__pass_object_size__(n)))
-+#    define __pass_object_size_n(n)
- #  endif
+-#  endif
++#  define __pass_object_size_n(n)
  
  /*
   * FORTIFY'ed functions all have either enable_if or pass_object_size, which
@@ -5397,67 +6023,58 @@ index 9b3f0dc..dafa437 100644
 - */
 -#  define __call_bypassing_fortify(fn) (&fn)
 -/*
+- * Because clang-FORTIFY uses overloads, we can't mark functions as `extern inline` without making
 + *
-  * Because clang-FORTIFY uses overloads, we can't mark functions as `extern inline` without making
++ * Because FORTIFY uses overloads, we can't mark functions as `extern inline` without making
   * them available externally. FORTIFY'ed functions try to be as close to possible as 'invisible';
   * having stack protectors detracts from that (b/182948263).
   */
 -#  define __BIONIC_FORTIFY_INLINE static __inline __attribute__((__no_stack_protector__)) \
 -      __always_inline
-+#  if defined(__clang__)
-+#    define __BIONIC_FORTIFY_INLINE static __inline __attribute__((__no_stack_protector__)) \
-+         __always_inline
- 
- /*
-  * Support code built with c++98.
-@@ -296,15 +305,29 @@
- #  define __BIONIC_FORTIFY_CONSTEXPR
- #endif
- 
-+
- /*
-  * We should use __BIONIC_FORTIFY_VARIADIC instead of __BIONIC_FORTIFY_INLINE
-  * for variadic functions because compilers cannot inline them.
-  * The __always_inline attribute is useless, misleading, and could trigger
-  * clang compiler bug to incorrectly inline variadic functions.
-  */
+-
+-/*
+- * Support code built with c++98.
+- */
+-#if defined(__cplusplus) && __cplusplus >= 201103L
+-#  define __BIONIC_FORTIFY_CONSTEXPR constexpr
+-#else
+-#  define __BIONIC_FORTIFY_CONSTEXPR
+-#endif
+-
+-/*
+- * We should use __BIONIC_FORTIFY_VARIADIC instead of __BIONIC_FORTIFY_INLINE
+- * for variadic functions because compilers cannot inline them.
+- * The __always_inline attribute is useless, misleading, and could trigger
+- * clang compiler bug to incorrectly inline variadic functions.
+- */
 -#  define __BIONIC_FORTIFY_VARIADIC static __inline
-+#    define __BIONIC_FORTIFY_VARIADIC static __inline
- /* Error functions don't have bodies, so they can just be static. */
--#  define __BIONIC_ERROR_FUNCTION_VISIBILITY static __unused
-+#    define __BIONIC_ERROR_FUNCTION_VISIBILITY static __unused
-+#    define __call_bypassing_fortify(fn) (&fn)
-+#  else
-+#    define __BIONIC_FORTIFY_INLINE extern __inline __attribute__((__always_inline__, \
-+         __gnu_inline__, __no_stack_protector__))
-+#    define __BIONIC_FORTIFY_VARIADIC extern __inline __attribute__((__gnu_inline__, \
-+         __no_stack_protector__))
-+#    define __BIONIC_ERROR_FUNCTION_VISIBILITY static __unused
-+#    define __call_bypassing_fortify(fn)                     \
-+       __extension__({                                      \
-+         extern __typeof(fn) __bionic_bypass_##fn __asm__(#fn); \
-+         __bionic_bypass_##fn;                               \
-+       })
-+#  endif
+-/* Error functions don't have bodies, so they can just be static. */
++#  define __BIONIC_FORTIFY_INLINE extern __inline __attribute__((__always_inline__, \
++       __gnu_inline__, __no_stack_protector__))
++#  define __BIONIC_FORTIFY_VARIADIC extern __inline __attribute__((__gnu_inline__, \
++       __no_stack_protector__))
+ #  define __BIONIC_ERROR_FUNCTION_VISIBILITY static __unused
++#  define __call_bypassing_fortify(fn)                     \
++     __extension__({                                      \
++       extern __typeof(fn) __bionic_bypass_##fn __asm__(#fn); \
++       __bionic_bypass_##fn;                               \
++     })
  #else
  /* Further increase sharing for some inline functions */
  #  define __pass_object_size_n(n)
-@@ -334,9 +357,14 @@
+@@ -334,9 +302,8 @@
  #  define __BIONIC_INCLUDE_FORTIFY_HEADERS 1
  #endif
  
-+#if defined(__clang__)
- #define __overloadable __attribute__((__overloadable__))
- 
- #define __diagnose_as_builtin(...) __attribute__((__diagnose_as_builtin__(__VA_ARGS__)))
-+#else
+-#define __overloadable __attribute__((__overloadable__))
+-
+-#define __diagnose_as_builtin(...) __attribute__((__diagnose_as_builtin__(__VA_ARGS__)))
 +#define __overloadable
 +#define __diagnose_as_builtin(...)
-+#endif
  
  /* Used to tag non-static symbols that are private and never exposed by the shared library. */
  #define __LIBC_HIDDEN__ __attribute__((__visibility__("hidden")))
-@@ -383,6 +411,285 @@
+@@ -383,6 +350,285 @@
   */
  #define __RENAME(x) __asm__(#x)
  
@@ -7408,6 +8025,103 @@ index 1064998..5d73da6 100644
 +#endif /* __BIONIC_AVAILABILITY_GUARD(21) */
  
  __END_DECLS
+diff --git a/unicode/char16ptr.h b/unicode/char16ptr.h
+index cc78886..d4a14d5 100644
+--- a/unicode/char16ptr.h
++++ b/unicode/char16ptr.h
+@@ -33,7 +33,7 @@
+  */
+ #ifdef U_ALIASING_BARRIER
+     // Use the predefined value.
+-#elif (defined(__clang__) || defined(__GNUC__)) && U_PLATFORM != U_PF_BROWSER_NATIVE_CLIENT
++#elif defined(__GNUC__) && U_PLATFORM != U_PF_BROWSER_NATIVE_CLIENT
+ #   define U_ALIASING_BARRIER(ptr) asm volatile("" : : "rm"(ptr) : "memory")
+ #elif defined(U_IN_DOXYGEN)
+ #   define U_ALIASING_BARRIER(ptr)
+diff --git a/unicode/platform.h b/unicode/platform.h
+index c8452eb..7ffba89 100644
+--- a/unicode/platform.h
++++ b/unicode/platform.h
+@@ -219,7 +219,7 @@
+  * Otherwise undefined.
+  * \xrefitem internal "Internal"  "Internal List"  Do not use. This API is for internal use only.
+  */
+-#if (defined(_MSC_VER) && !(defined(__clang__) && __clang__)) || defined(U_IN_DOXYGEN)
++#if defined(_MSC_VER) || defined(U_IN_DOXYGEN)
+ #   define U_REAL_MSVC
+ #endif
+ 
+@@ -420,11 +420,7 @@
+ #endif
+ 
+ 
+-#if defined(__clang__)
+-#define UPRV_NO_SANITIZE_UNDEFINED __attribute__((no_sanitize("undefined")))
+-#else
+ #define UPRV_NO_SANITIZE_UNDEFINED
+-#endif
+ 
+ /**
+  * \def U_MALLOC_ATTR
+@@ -486,19 +482,10 @@
+ /**
+  * \def U_FALLTHROUGH
+  * Annotate intentional fall-through between switch labels.
+- * https://clang.llvm.org/docs/AttributeReference.html#fallthrough
+  * \xrefitem internal "Internal"  "Internal List"  Do not use. This API is for internal use only.
+  */
+ #if defined(U_FALLTHROUGH)
+     // Use the predefined value.
+-#elif defined(__clang__)
+-    // Test for compiler vs. feature separately.
+-    // Other compilers might choke on the feature test.
+-#    if UPRV_HAS_CPP_ATTRIBUTE(clang::fallthrough) || \
+-             (UPRV_HAS_FEATURE(cxx_attributes) &&     \
+-             UPRV_HAS_WARNING("-Wimplicit-fallthrough"))
+-#       define U_FALLTHROUGH [[clang::fallthrough]]
+-#   endif
+ #elif defined(__GNUC__) && (__GNUC__ >= 7)
+ #   define U_FALLTHROUGH __attribute__((fallthrough))
+ #endif
+diff --git a/unicode/umachine.h b/unicode/umachine.h
+index 87f51ab..c34bf25 100644
+--- a/unicode/umachine.h
++++ b/unicode/umachine.h
+@@ -135,7 +135,7 @@
+     // already defined
+ #elif defined(U_IN_DOXYGEN)
+ #  define U_FORCE_INLINE inline
+-#elif (defined(__clang__) && __clang__) || U_GCC_MAJOR_MINOR != 0
++#elif U_GCC_MAJOR_MINOR != 0
+ #  define U_FORCE_INLINE [[gnu::always_inline]]
+ #elif defined(U_REAL_MSVC)
+ #  define U_FORCE_INLINE __forceinline
+diff --git a/unicode/urename.h b/unicode/urename.h
+index af4a18e..baad78a 100644
+--- a/unicode/urename.h
++++ b/unicode/urename.h
+@@ -33,9 +33,9 @@
+ 
+ #if !U_DISABLE_RENAMING
+ 
+-// Disable Renaming for Visual Studio's IntelliSense feature and for LLVM's Clang-Tidy tool, so that
+-// 'Go-to-Definition' (F12) and 'include-cleaner' respectively will work.
+-#if !(defined(_MSC_VER) && defined(__INTELLISENSE__)) && !defined(__clang_analyzer__)
++// Disable Renaming for Visual Studio's IntelliSense feature, so that
++// 'Go-to-Definition' (F12) will work.
++#if !(defined(_MSC_VER) && defined(__INTELLISENSE__))
+ 
+ /* We need the U_ICU_ENTRY_POINT_RENAME definition. There's a default one in unicode/uvernum.h we can use, but we will give
+    the platform a chance to define it first.
+@@ -2039,7 +2039,7 @@
+ #define ztrans_setTime U_ICU_ENTRY_POINT_RENAME(ztrans_setTime)
+ #define ztrans_setTo U_ICU_ENTRY_POINT_RENAME(ztrans_setTo)
+ 
+-#endif /* !(defined(_MSC_VER) && defined(__INTELLISENSE__)) && !defined(__clang_analyzer__) */
++#endif /* !(defined(_MSC_VER) && defined(__INTELLISENSE__)) */
+ #endif /* U_DISABLE_RENAMING */
+ #endif /* URENAME_H */
+ 
 diff --git a/unistd.h b/unistd.h
 index 9f294b9..a84295e 100644
 --- a/unistd.h
@@ -7713,3 +8427,6 @@ index 3419825..ffbd944 100644
  
  wchar_t* _Nullable wcsdup(const wchar_t* _Nonnull __s);
  size_t wcsnlen(const wchar_t* _Nonnull __s, size_t __n);
+-- 
+2.56.1
+

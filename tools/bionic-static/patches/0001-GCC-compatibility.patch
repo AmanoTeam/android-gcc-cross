@@ -1,0 +1,2562 @@
+From cda246161805cb4ec4ee51aab6b275064bb150c1 Mon Sep 17 00:00:00 2001
+From: Kartatz <105828205+Kartatz@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 05:36:10 +0000
+Subject: [PATCH] GCC compatibility
+
+---
+ bionic/libc/Android.bp                        |  63 -----
+ .../libc/arch-x86/string/ssse3-strcat-atom.S  |   2 +-
+ bionic/libc/bionic/android_mallopt.cpp        |   2 +-
+ .../android_unsafe_frame_pointer_chase.cpp    |   2 +-
+ bionic/libc/bionic/bionic_elf_tls.cpp         |   2 +-
+ bionic/libc/bionic/bionic_futex.cpp           |   2 +-
+ bionic/libc/bionic/clone.cpp                  |   4 +-
+ bionic/libc/bionic/getauxval.cpp              |   4 +-
+ bionic/libc/bionic/heap_tagging.cpp           |   8 +-
+ bionic/libc/bionic/langinfo.cpp               | 126 +++++----
+ bionic/libc/bionic/libc_init_common.cpp       |   2 +-
+ bionic/libc/bionic/libc_init_mte.cpp          |   4 +-
+ bionic/libc/bionic/libc_init_static.cpp       |   6 +-
+ bionic/libc/bionic/malloc_common_dynamic.cpp  |   4 +-
+ bionic/libc/bionic/malloc_common_dynamic.h    |   2 +-
+ bionic/libc/bionic/malloc_heapprofd.cpp       |   2 +-
+ bionic/libc/bionic/malloc_limit.cpp           |   4 +-
+ bionic/libc/bionic/net_if.cpp                 |   3 +-
+ bionic/libc/bionic/nonspacing.h               |  91 +++++++
+ bionic/libc/bionic/pthread_create.cpp         |   2 +-
+ bionic/libc/bionic/pthread_exit.cpp           |   2 +-
+ bionic/libc/bionic/pthread_internal.h         |   8 +-
+ bionic/libc/bionic/pthread_mutex.cpp          |  18 +-
+ bionic/libc/bionic/pthread_rwlock.cpp         |  34 +--
+ bionic/libc/bionic/signal.cpp                 |   4 +-
+ bionic/libc/bionic/sigprocmask.cpp            |   8 +-
+ bionic/libc/bionic/strerror.cpp               |  28 +-
+ bionic/libc/bionic/strsignal.cpp              |   6 +-
+ bionic/libc/bionic/swab.cpp                   |   2 +
+ bionic/libc/bionic/sys_thread_properties.cpp  |   2 +-
+ bionic/libc/bionic/termios.cpp                |   2 +
+ bionic/libc/bionic/wctype.cpp                 | 111 ++------
+ bionic/libc/bionic/wcwidth.cpp                | 138 +++-------
+ bionic/libc/bionic/wide.h                     |  65 +++++
+ bionic/libc/include/bits/stdatomic.h          | 245 ------------------
+ bionic/libc/include/stdatomic.h               | 135 ----------
+ bionic/libc/include/string.h                  |  36 +--
+ bionic/libc/memory/malloc_debug/Nanotime.h    |   2 +-
+ .../libc/memory/malloc_debug/PointerData.cpp  |   2 +-
+ bionic/libc/platform/bionic/macros.h          |   2 +-
+ bionic/libc/platform/bionic/mte.h             |  10 +-
+ bionic/libc/platform/bionic/pac.h             |   2 +-
+ .../libc/platform/bionic/reserved_signals.h   |   2 +-
+ bionic/libc/private/KernelArgumentBlock.h     |   4 +-
+ bionic/libc/private/ScopedSignalHandler.h     |   8 +-
+ bionic/libc/private/bionic_asm_arm.h          |   2 +-
+ bionic/libc/private/bionic_futex.h            |   2 +-
+ bionic/libc/private/bionic_ifuncs.h           |   4 +-
+ bionic/libc/private/bionic_inline_raise.h     |   2 +-
+ .../arch/arm_neon/linker_gnu_hash_neon.cpp    |   2 +-
+ bionic/tests/ifunc_test.cpp                   |   2 +-
+ bionic/tests/libs/cfi_test_helper.cpp         |   4 +-
+ bionic/tests/libs/memtag_globals_binary.cpp   |   4 +-
+ bionic/tests/libs/memtag_globals_dso.cpp      |   4 +-
+ bionic/tests/mte_test.cpp                     |   2 +-
+ bionic/tests/unistd_test.cpp                  |   2 +-
+ external/zlib/crc32_simd.c                    |   1 +
+ external/zlib/crc_folding.c                   |  10 +-
+ include/generated_android_ids.h               | 144 ++++++++++
+ 59 files changed, 559 insertions(+), 837 deletions(-)
+ create mode 100644 bionic/libc/bionic/nonspacing.h
+ create mode 100644 bionic/libc/bionic/wide.h
+ delete mode 100644 bionic/libc/include/bits/stdatomic.h
+ delete mode 100644 bionic/libc/include/stdatomic.h
+ create mode 100644 include/generated_android_ids.h
+
+diff --git a/bionic/libc/Android.bp b/bionic/libc/Android.bp
+index 83df663..f86cf6e 100644
+--- a/bionic/libc/Android.bp
++++ b/bionic/libc/Android.bp
+@@ -719,58 +719,6 @@ cc_library_static {
+     },
+ }
+ 
+-// ========================================================
+-// icu4x_bionic.a - Thin Rust wrapper around ICU4X
+-// ========================================================
+-
+-rust_library_rlib {
+-    name: "libicu4x_bionic",
+-    crate_name: "icu4x_bionic",
+-    crate_root: "bionic/icu4x.rs",
+-    edition: "2021",
+-    features: [],
+-    rustlibs: [
+-        "//external/rust/android-crates-io/crates/icu_casemap:libicu_casemap",
+-        "//external/rust/android-crates-io/crates/icu_collections:libicu_collections",
+-        "//external/rust/android-crates-io/crates/icu_properties:libicu_properties",
+-    ],
+-    apex_available: [
+-        "//apex_available:platform",
+-        "//apex_available:anyapex",
+-    ],
+-    vendor_available: true,
+-    product_available: true,
+-    ramdisk_available: true,
+-    vendor_ramdisk_available: true,
+-    recovery_available: true,
+-    native_bridge_supported: true,
+-    sdk_version: "minimum",
+-    no_stdlibs: true,
+-    defaults: ["linux_bionic_supported"],
+-}
+-
+-// current rust implementation detail; will be removed as part of a larger cleanup later
+-// go/android-mto-staticlibs-in-make
+-cc_rustlibs_for_make {
+-    name: "libstatic_rustlibs_for_make",
+-    whole_static_libs: [
+-        "libicu4x_bionic",
+-        "libbionic_panic_abort",
+-        "liblibc_alloc_rust",
+-    ],
+-    apex_available: [
+-        "//apex_available:platform",
+-        "//apex_available:anyapex",
+-    ],
+-    vendor_available: true,
+-    product_available: true,
+-    ramdisk_available: true,
+-    vendor_ramdisk_available: true,
+-    recovery_available: true,
+-    native_bridge_supported: true,
+-    defaults: ["linux_bionic_supported"],
+-}
+-
+ // ========================================================
+ // portable_simd_* - C++ that uses SIMD intrinsics that are
+ // meant to be "portable" to various different sets of
+@@ -1306,26 +1254,16 @@ cc_library_static {
+     },
+ 
+     local_include_dirs: ["stdio"],
+-    generated_headers: ["generated_android_ids"],
+ 
+     whole_static_libs: [
+         "//external/llvm-libc:llvmlibc",
+         "libsystemproperties",
+-        "libicu4x_bionic",
+     ],
+ 
+     cppflags: ["-Wold-style-cast"],
+     header_libs: ["libstdc++_hdrs"],
+ }
+ 
+-genrule {
+-    name: "generated_android_ids",
+-    out: ["generated_android_ids.h"],
+-    srcs: [":android_filesystem_config_header"],
+-    tools: ["fs_config_generator"],
+-    cmd: "$(location fs_config_generator) aidarray $(in) > $(out)",
+-}
+-
+ // ========================================================
+ // libc_syscalls.a
+ // ========================================================
+@@ -1639,7 +1577,6 @@ cc_defaults {
+             "libc_init_static",
+             "libc_common_static",
+             "libc_unwind_static",
+-            "libstd",
+         ],
+     },
+     shared: {
+diff --git a/bionic/libc/arch-x86/string/ssse3-strcat-atom.S b/bionic/libc/arch-x86/string/ssse3-strcat-atom.S
+index b851d9e..d9b6129 100644
+--- a/bionic/libc/arch-x86/string/ssse3-strcat-atom.S
++++ b/bionic/libc/arch-x86/string/ssse3-strcat-atom.S
+@@ -617,4 +617,4 @@ L(StrncpyExit8Bytes):
+ 	RETURN1
+ 
+ #endif
+-END (STRCAT_ssse3)
++END (STRCAT)
+diff --git a/bionic/libc/bionic/android_mallopt.cpp b/bionic/libc/bionic/android_mallopt.cpp
+index f4689f8..3a3ded0 100644
+--- a/bionic/libc/bionic/android_mallopt.cpp
++++ b/bionic/libc/bionic/android_mallopt.cpp
+@@ -49,7 +49,7 @@
+ #include "malloc_heapprofd.h"
+ 
+ extern bool gZygoteChild;
+-extern _Atomic bool gZygoteChildProfileable;
++extern bool gZygoteChildProfileable;
+ 
+ bool WriteMallocLeakInfo(FILE* fp);
+ bool GetMallocLeakInfo(android_mallopt_leak_info_t* leak_info);
+diff --git a/bionic/libc/bionic/android_unsafe_frame_pointer_chase.cpp b/bionic/libc/bionic/android_unsafe_frame_pointer_chase.cpp
+index 44ca0b3..11d70b1 100644
+--- a/bionic/libc/bionic/android_unsafe_frame_pointer_chase.cpp
++++ b/bionic/libc/bionic/android_unsafe_frame_pointer_chase.cpp
+@@ -56,7 +56,7 @@ extern "C" __LIBC_HIDDEN__ uintptr_t __get_thread_stack_bottom() {
+  * take stack traces efficiently. Normal applications should use APIs such as libunwindstack or
+  * _Unwind_Backtrace.
+  */
+-__attribute__((no_sanitize("address", "hwaddress"))) size_t android_unsafe_frame_pointer_chase(
++ size_t android_unsafe_frame_pointer_chase(
+     uintptr_t* buf, size_t num_entries) {
+   // Disable MTE checks for the duration of this function, since we can't be sure that following
+   // next_frame pointers won't cause us to read from tagged memory. ASAN/HWASAN are disabled here
+diff --git a/bionic/libc/bionic/bionic_elf_tls.cpp b/bionic/libc/bionic/bionic_elf_tls.cpp
+index f8d9dca..50ac0e7 100644
+--- a/bionic/libc/bionic/bionic_elf_tls.cpp
++++ b/bionic/libc/bionic/bionic_elf_tls.cpp
+@@ -400,7 +400,7 @@ __attribute__((noinline)) static void* tls_get_addr_slow_path(const TlsIndex* ti
+ // TLS_GET_ADDR_CALLING_CONVENTION is unset, but 32-bit x86 uses
+ // ___tls_get_addr (with three underscores) instead, and a regparm
+ // calling convention.
+-extern "C" void* TLS_GET_ADDR(const TlsIndex* ti) TLS_GET_ADDR_CALLING_CONVENTION {
++extern "C" TLS_GET_ADDR_CALLING_CONVENTION void* TLS_GET_ADDR(const TlsIndex* ti) {
+   TlsDtv* dtv = __get_tcb_dtv(__get_bionic_tcb());
+ 
+   // TODO: See if we can use a relaxed memory ordering here instead.
+diff --git a/bionic/libc/bionic/bionic_futex.cpp b/bionic/libc/bionic/bionic_futex.cpp
+index aa8234f..3d48ca9 100644
+--- a/bionic/libc/bionic/bionic_futex.cpp
++++ b/bionic/libc/bionic/bionic_futex.cpp
+@@ -33,7 +33,7 @@
+ 
+ #include "private/bionic_time_conversions.h"
+ 
+-static inline __always_inline int FutexWithTimeout(volatile void* ftx, int op, int value,
++static inline __attribute__((__always_inline__)) int FutexWithTimeout(volatile void* ftx, int op, int value,
+                                                    bool use_realtime_clock,
+                                                    const timespec* abs_timeout, int bitset) {
+   // pthread's and semaphore's default behavior is to use CLOCK_REALTIME, however this behavior is
+diff --git a/bionic/libc/bionic/clone.cpp b/bionic/libc/bionic/clone.cpp
+index 267c8b8..6ffdd7c 100644
+--- a/bionic/libc/bionic/clone.cpp
++++ b/bionic/libc/bionic/clone.cpp
+@@ -28,7 +28,7 @@
+ 
+ #define _GNU_SOURCE 1
+ #if defined(__aarch64__)
+-#include <arm_sme.h>
++extern "C" void __arm_za_disable(void);
+ #endif
+ #include <sched.h>
+ #include <stdlib.h>
+@@ -49,7 +49,7 @@ extern "C" pid_t __bionic_clone3(clone_args* cl_args, size_t cl_args_size, int (
+ extern "C" __noreturn void __exit(int status);
+ 
+ // Called from the __bionic_clone assembler to call the thread function then exit.
+-__attribute__((no_sanitize("hwaddress")))
++
+ extern "C" __LIBC_HIDDEN__ void __start_thread(int (*fn)(void*), void* arg) {
+   BIONIC_STOP_UNWIND;
+ 
+diff --git a/bionic/libc/bionic/getauxval.cpp b/bionic/libc/bionic/getauxval.cpp
+index 51ff949..1584158 100644
+--- a/bionic/libc/bionic/getauxval.cpp
++++ b/bionic/libc/bionic/getauxval.cpp
+@@ -37,7 +37,7 @@
+ // access errno or the stack protector.
+ // Cannot use HWASan, as this is called during setup of the HWASan runtime to
+ // determine the page size.
+-__LIBC_HIDDEN__ unsigned long __bionic_getauxval(unsigned long type, bool* exists) __attribute__((no_sanitize("hwaddress"))) {
++__LIBC_HIDDEN__ unsigned long __bionic_getauxval(unsigned long type, bool* exists)  {
+   for (ElfW(auxv_t)* v = __libc_shared_globals()->auxv; v->a_type != AT_NULL; ++v) {
+     if (v->a_type == type) {
+       *exists = true;
+@@ -50,7 +50,7 @@ __LIBC_HIDDEN__ unsigned long __bionic_getauxval(unsigned long type, bool* exist
+ 
+ // Cannot use HWASan, as this is called during setup of the HWASan runtime to
+ // determine the page size.
+-extern "C" unsigned long getauxval(unsigned long type) __attribute__((no_sanitize("hwaddress"))) {
++extern "C" unsigned long getauxval(unsigned long type)  {
+   bool exists;
+   unsigned long result = __bionic_getauxval(type, &exists);
+   if (!exists) errno = ENOENT;
+diff --git a/bionic/libc/bionic/heap_tagging.cpp b/bionic/libc/bionic/heap_tagging.cpp
+index ce2c9fa..b82bf21 100644
+--- a/bionic/libc/bionic/heap_tagging.cpp
++++ b/bionic/libc/bionic/heap_tagging.cpp
+@@ -32,6 +32,8 @@
+ 
+ #include <bionic/pthread_internal.h>
+ #include <platform/bionic/malloc.h>
++#undef __hwasan_thread_enter
++#undef __hwasan_thread_exit
+ #include <sanitizer/hwasan_interface.h>
+ #include <sys/auxv.h>
+ #include <sys/prctl.h>
+@@ -181,12 +183,12 @@ bool SetHeapTaggingLevel(HeapTaggingLevel tag_level) {
+ }
+ 
+ #ifdef __aarch64__
+-static inline __attribute__((no_sanitize("memtag"))) void untag_memory(void* from, void* to) {
++static inline  void untag_memory(void* from, void* to) {
+   if (from == to) {
+     return;
+   }
+   __asm__ __volatile__(
+-      ".arch_extension mte\n"
++      ".arch_extension memtag\n"
+       "1:\n"
+       "stg %[Ptr], [%[Ptr]], #16\n"
+       "cmp %[Ptr], %[End]\n"
+@@ -202,7 +204,7 @@ static inline __attribute__((no_sanitize("memtag"))) void untag_memory(void* fro
+ static constexpr size_t kUntagLimit = 128 * 1024 * 1024;
+ #endif  // __aarch64__
+ 
+-extern "C" __LIBC_HIDDEN__ __attribute__((no_sanitize("memtag"))) void memtag_handle_longjmp(
++extern "C" __LIBC_HIDDEN__  void memtag_handle_longjmp(
+     void* sp_dst __unused, void* sp_src __unused) {
+   // A usual longjmp looks like this, where sp_dst was the LR in the call to setlongjmp (i.e.
+   // the SP of the frame calling setlongjmp).
+diff --git a/bionic/libc/bionic/langinfo.cpp b/bionic/libc/bionic/langinfo.cpp
+index 335c646..f07e79e 100644
+--- a/bionic/libc/bionic/langinfo.cpp
++++ b/bionic/libc/bionic/langinfo.cpp
+@@ -29,74 +29,64 @@
+ #include <langinfo.h>
+ 
+ char* nl_langinfo(nl_item item) {
+-  static constexpr const char* data[] = {
+-    [CODESET]     = "UTF-8",
+-
+-    [D_T_FMT]     = "%F %T %z",
+-    [D_FMT]       = "%F",
+-    [T_FMT]       = "%T",
+-    [T_FMT_AMPM]  = "%I:%M:%S %p",
+-
+-    [AM_STR]      = "AM",
+-    [PM_STR]      = "PM",
+-
+-    [DAY_1]       = "Sunday",
+-    [DAY_2]       = "Monday",
+-    [DAY_3]       = "Tuesday",
+-    [DAY_4]       = "Wednesday",
+-    [DAY_5]       = "Thursday",
+-    [DAY_6]       = "Friday",
+-    [DAY_7]       = "Saturday",
+-
+-    [ABDAY_1]     = "Sun",
+-    [ABDAY_2]     = "Mon",
+-    [ABDAY_3]     = "Tue",
+-    [ABDAY_4]     = "Wed",
+-    [ABDAY_5]     = "Thu",
+-    [ABDAY_6]     = "Fri",
+-    [ABDAY_7]     = "Sat",
+-
+-    [MON_1]       = "January",
+-    [MON_2]       = "February",
+-    [MON_3]       = "March",
+-    [MON_4]       = "April",
+-    [MON_5]       = "May",
+-    [MON_6]       = "June",
+-    [MON_7]       = "July",
+-    [MON_8]       = "August",
+-    [MON_9]       = "September",
+-    [MON_10]      = "October",
+-    [MON_11]      = "November",
+-    [MON_12]      = "December",
+-
+-    [ABMON_1]     = "Jan",
+-    [ABMON_2]     = "Feb",
+-    [ABMON_3]     = "Mar",
+-    [ABMON_4]     = "Apr",
+-    [ABMON_5]     = "May",
+-    [ABMON_6]     = "Jun",
+-    [ABMON_7]     = "Jul",
+-    [ABMON_8]     = "Aug",
+-    [ABMON_9]     = "Sep",
+-    [ABMON_10]    = "Oct",
+-    [ABMON_11]    = "Nov",
+-    [ABMON_12]    = "Dec",
+-
+-    [ERA]         = "",
+-    [ERA_D_FMT]   = "",
+-    [ERA_D_T_FMT] = "",
+-    [ERA_T_FMT]   = "",
+-
+-    [ALT_DIGITS]  = "",
+-    [RADIXCHAR]   = ".",
+-    [THOUSEP]     = "",
+-
+-    [YESEXPR]     = "^[yY]",
+-    [NOEXPR]      = "^[nN]",
+-
+-    [CRNCYSTR]    = "",
+-  };
+-  return const_cast<char*>((item >= CODESET && item <= CRNCYSTR) ? data[item] : "");
++  switch (item) {
++    case CODESET: return "UTF-8";
++    case D_T_FMT: return "%F %T %z";
++    case D_FMT: return "%F";
++    case T_FMT: return "%T";
++    case T_FMT_AMPM: return "%I:%M:%S %p";
++    case AM_STR: return "AM";
++    case PM_STR: return "PM";
++    case DAY_1: return "Sunday";
++    case DAY_2: return "Monday";
++    case DAY_3: return "Tuesday";
++    case DAY_4: return "Wednesday";
++    case DAY_5: return "Thursday";
++    case DAY_6: return "Friday";
++    case DAY_7: return "Saturday";
++    case ABDAY_1: return "Sun";
++    case ABDAY_2: return "Mon";
++    case ABDAY_3: return "Tue";
++    case ABDAY_4: return "Wed";
++    case ABDAY_5: return "Thu";
++    case ABDAY_6: return "Fri";
++    case ABDAY_7: return "Sat";
++    case MON_1: return "January";
++    case MON_2: return "February";
++    case MON_3: return "March";
++    case MON_4: return "April";
++    case MON_5: return "May";
++    case MON_6: return "June";
++    case MON_7: return "July";
++    case MON_8: return "August";
++    case MON_9: return "September";
++    case MON_10: return "October";
++    case MON_11: return "November";
++    case MON_12: return "December";
++    case ABMON_1: return "Jan";
++    case ABMON_2: return "Feb";
++    case ABMON_3: return "Mar";
++    case ABMON_4: return "Apr";
++    case ABMON_5: return "May";
++    case ABMON_6: return "Jun";
++    case ABMON_7: return "Jul";
++    case ABMON_8: return "Aug";
++    case ABMON_9: return "Sep";
++    case ABMON_10: return "Oct";
++    case ABMON_11: return "Nov";
++    case ABMON_12: return "Dec";
++    case ERA: return "";
++    case ERA_D_FMT: return "";
++    case ERA_D_T_FMT: return "";
++    case ERA_T_FMT: return "";
++    case ALT_DIGITS: return "";
++    case RADIXCHAR: return ".";
++    case THOUSEP: return "";
++    case YESEXPR: return "^[yY]";
++    case NOEXPR: return "^[nN]";
++    case CRNCYSTR: return "";
++    default: return const_cast<char*>("");
++  }
+ }
+ 
+ __strong_alias(nl_langinfo_l, nl_langinfo)
+diff --git a/bionic/libc/bionic/libc_init_common.cpp b/bionic/libc/bionic/libc_init_common.cpp
+index b71460c..23fc462 100644
+--- a/bionic/libc/bionic/libc_init_common.cpp
++++ b/bionic/libc/bionic/libc_init_common.cpp
+@@ -122,7 +122,7 @@ void __libc_init_scudo() {
+ 
+ #if defined(__aarch64__)
+ __BIONIC_WEAK_FOR_NATIVE_BRIDGE
+-__attribute__((no_sanitize("hwaddress", "memtag"))) void
++ void
+ __libc_init_mte_late() {
+   if (!__libc_shared_globals()->heap_tagging_upgrade_timer_sec) {
+     return;
+diff --git a/bionic/libc/bionic/libc_init_mte.cpp b/bionic/libc/bionic/libc_init_mte.cpp
+index f6ac79a..077d638 100644
+--- a/bionic/libc/bionic/libc_init_mte.cpp
++++ b/bionic/libc/bionic/libc_init_mte.cpp
+@@ -275,7 +275,7 @@ static int64_t __get_memtag_upgrade_secs() {
+ 
+ // Figure out the desired memory tagging mode (sync/async, heap/globals/stack) for this executable.
+ // This function is called from the linker before the main executable is relocated.
+-__attribute__((no_sanitize("hwaddress", "memtag"))) void __libc_init_mte(
++ void __libc_init_mte(
+     const memtag_dynamic_entries_t* memtag_dynamic_entries, const void* phdr_start, size_t phdr_ct,
+     uintptr_t load_bias) {
+   if (__libc_shared_globals()->is_hwasan) return;
+@@ -328,7 +328,7 @@ __attribute__((no_sanitize("hwaddress", "memtag"))) void __libc_init_mte(
+ // Figure out whether we need to map the stack as PROT_MTE.
+ // For dynamic executables, this has to be called after loading all
+ // DT_NEEDED libraries, in case one of them needs stack MTE.
+-__attribute__((no_sanitize("hwaddress", "memtag"))) void __libc_init_mte_stack(void* stack_top) {
++ void __libc_init_mte_stack(void* stack_top) {
+   if (!__libc_shared_globals()->initial_memtag_stack_abi) {
+     return;
+   }
+diff --git a/bionic/libc/bionic/libc_init_static.cpp b/bionic/libc/bionic/libc_init_static.cpp
+index 65681ee..e5cc706 100644
+--- a/bionic/libc/bionic/libc_init_static.cpp
++++ b/bionic/libc/bionic/libc_init_static.cpp
+@@ -48,6 +48,8 @@
+ #include "pthread_internal.h"
+ 
+ #if __has_feature(hwaddress_sanitizer)
++#undef __hwasan_thread_enter
++#undef __hwasan_thread_exit
+ #include <sanitizer/hwasan_interface.h>
+ #endif
+ 
+@@ -157,7 +159,7 @@ static void layout_static_tls(KernelArgumentBlock& args) {
+   layout.finish_layout();
+ }
+ 
+-__attribute__((no_sanitize("memtag"))) __noreturn static void __real_libc_init(
++ __noreturn static void __real_libc_init(
+     KernelArgumentBlock& args, void* raw_args [[maybe_unused]],
+     int (*main)(int, char**, char**), structors_array_t const* const structors,
+     bionic_tcb* temp_tcb) {
+@@ -210,7 +212,7 @@ extern "C" void __hwasan_init_static();
+ //
+ // The 'structors' parameter contains pointers to various initializer
+ // arrays that must be run before the program's 'main' routine is launched.
+-__attribute__((no_sanitize("hwaddress", "memtag"))) __noreturn void __libc_init(
++ __noreturn void __libc_init(
+     void* raw_args, void*, int (*main)(int, char**, char**),
+     structors_array_t const* const structors) {
+   // We _really_ don't want the compiler to call memset() here,
+diff --git a/bionic/libc/bionic/malloc_common_dynamic.cpp b/bionic/libc/bionic/malloc_common_dynamic.cpp
+index c2d5ac0..e6bc229 100644
+--- a/bionic/libc/bionic/malloc_common_dynamic.cpp
++++ b/bionic/libc/bionic/malloc_common_dynamic.cpp
+@@ -77,7 +77,7 @@
+ // =============================================================================
+ pthread_mutex_t gGlobalsMutateLock = PTHREAD_MUTEX_INITIALIZER;
+ 
+-_Atomic bool gGlobalsMutating = false;
++bool gGlobalsMutating = false;
+ 
+ bool gZygoteChild = false;
+ 
+@@ -88,7 +88,7 @@ bool gZygoteChild = false;
+ // domains if applicable). These two flags are read by the
+ // BIONIC_SIGNAL_PROFILER handler, which does nothing if the process is not
+ // profileable.
+-_Atomic bool gZygoteChildProfileable = false;
++bool gZygoteChildProfileable = false;
+ 
+ // =============================================================================
+ 
+diff --git a/bionic/libc/bionic/malloc_common_dynamic.h b/bionic/libc/bionic/malloc_common_dynamic.h
+index 755af8f..bed5e20 100644
+--- a/bionic/libc/bionic/malloc_common_dynamic.h
++++ b/bionic/libc/bionic/malloc_common_dynamic.h
+@@ -44,4 +44,4 @@ bool FinishInstallHooks(libc_globals* globals, const char* options, const char*
+ 
+ // Lock for globals, to guarantee that only one thread is doing a mutate.
+ extern pthread_mutex_t gGlobalsMutateLock;
+-extern _Atomic bool gGlobalsMutating;
++extern bool gGlobalsMutating;
+diff --git a/bionic/libc/bionic/malloc_heapprofd.cpp b/bionic/libc/bionic/malloc_heapprofd.cpp
+index f017ff5..71e5229 100644
+--- a/bionic/libc/bionic/malloc_heapprofd.cpp
++++ b/bionic/libc/bionic/malloc_heapprofd.cpp
+@@ -149,7 +149,7 @@ constexpr size_t kMaxCmdlineSize = 512;
+ // The handle returned by dlopen when previously loading the heapprofd
+ // hooks. nullptr if shared library has not been already been loaded.
+ static _Atomic (void*) gHeapprofdHandle = nullptr;
+-static _Atomic MallocHeapprofdState gHeapprofdState = kInitialState;
++static MallocHeapprofdState gHeapprofdState = kInitialState;
+ 
+ static bool GetHeapprofdProgramProperty(char* data, size_t size) {
+   if (size < kHeapprofdProgramPropertyPrefixSize) {
+diff --git a/bionic/libc/bionic/malloc_limit.cpp b/bionic/libc/bionic/malloc_limit.cpp
+index cfdb750..f95ae5b 100644
+--- a/bionic/libc/bionic/malloc_limit.cpp
++++ b/bionic/libc/bionic/malloc_limit.cpp
+@@ -96,7 +96,7 @@ static constexpr MallocDispatch __limit_dispatch __attribute__((unused)) = {
+     LimitMallocInfo,
+ };
+ 
+-static _Atomic uint64_t gAllocated;
++static uint64_t gAllocated;
+ static uint64_t gAllocLimit;
+ 
+ static inline bool CheckLimit(size_t bytes) {
+@@ -333,7 +333,7 @@ bool LimitEnable(void* arg, size_t arg_size) {
+     return false;
+   }
+ 
+-  static _Atomic bool limit_enabled;
++  static bool limit_enabled;
+   if (atomic_exchange(&limit_enabled, true)) {
+     // The limit can only be enabled once.
+     error_log("malloc_limit: The allocation limit has already been set, it can only be set once.");
+diff --git a/bionic/libc/bionic/net_if.cpp b/bionic/libc/bionic/net_if.cpp
+index e94a2ee..4f3ccb5 100644
+--- a/bionic/libc/bionic/net_if.cpp
++++ b/bionic/libc/bionic/net_if.cpp
+@@ -48,7 +48,8 @@ char* if_indextoname(unsigned ifindex, char* ifname) {
+   ScopedFd s(socket(AF_INET, SOCK_DGRAM|SOCK_CLOEXEC, 0));
+   if (s.get() == -1) return nullptr;
+ 
+-  ifreq ifr = {.ifr_ifindex = static_cast<int>(ifindex)};
++  ifreq ifr = {};
++  ifr.ifr_ifindex = static_cast<int>(ifindex);
+   if (ioctl(s.get(), SIOCGIFNAME, &ifr) == -1) return nullptr;
+ 
+   strcpy(ifname, ifr.ifr_name);
+diff --git a/bionic/libc/bionic/nonspacing.h b/bionic/libc/bionic/nonspacing.h
+new file mode 100644
+index 0000000..7746f3b
+--- /dev/null
++++ b/bionic/libc/bionic/nonspacing.h
+@@ -0,0 +1,91 @@
++16,16,16,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,16,33,16,16,16,34,35,36,
++37,38,39,40,16,16,41,16,16,16,16,16,16,16,16,16,16,16,42,43,16,16,44,16,16,16,
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,16,16,45,16,46,47,48,49,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,50,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,51,16,16,52,
++53,16,54,55,56,16,16,16,16,16,16,57,16,16,58,16,59,60,61,62,63,64,65,66,67,68,
++69,70,16,71,72,73,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,74,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,75,76,16,16,16,77,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,78,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,79,80,16,16,16,16,16,16,16,81,16,16,16,16,16,82,83,84,16,16,16,16,16,85,
++86,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,
++255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,
++255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,
++255,255,255,255,255,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,248,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,254,255,255,255,255,191,182,0,0,0,0,0,0,0,63,0,255,23,0,0,0,0,0,248,255,
++255,0,0,1,0,0,0,0,0,0,0,0,0,0,0,192,191,159,61,0,0,0,128,2,0,0,0,255,255,255,
++7,0,0,0,0,0,0,0,0,0,0,192,255,1,0,0,0,0,0,0,248,15,32,0,0,192,251,239,62,0,0,
++0,0,0,14,0,0,0,0,0,0,0,0,0,0,0,0,0,0,248,255,255,255,255,
++255,7,0,0,0,0,0,0,20,254,33,254,0,12,0,0,0,2,0,0,0,0,0,0,16,30,32,0,0,12,0,0,
++64,6,0,0,0,0,0,0,16,134,57,2,0,0,0,35,0,6,0,0,0,0,0,0,16,190,33,0,0,12,0,0,
++252,2,0,0,0,0,0,0,144,30,32,64,0,12,0,0,0,4,0,0,0,0,0,0,0,1,32,0,0,0,0,0,0,17,
++0,0,0,0,0,0,192,193,61,96,0,12,0,0,0,2,0,0,0,0,0,0,144,64,48,0,0,12,0,0,0,3,0,
++0,0,0,0,0,24,30,32,0,0,12,0,0,0,0,0,0,0,0,0,0,0,0,4,92,0,0,0,0,0,0,0,0,0,0,0,
++242,7,128,127,0,0,0,0,0,0,0,0,0,0,0,0,242,31,0,63,0,0,0,0,0,0,0,0,0,3,0,0,160,
++2,0,0,0,0,0,0,254,127,223,224,255,254,255,255,255,31,64,0,0,0,0,0,0,0,0,0,0,0,
++0,224,253,102,0,0,0,195,1,0,30,0,100,32,0,32,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,255,255,255,255,255,255,255,255,255,255,255,
++255,255,255,255,255,255,255,0,0,0,0,0,0,0,0,0,0,0,224,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,28,0,0,0,28,0,0,0,12,0,0,0,12,0,0,0,0,0,0,0,176,63,64,254,
++15,32,0,0,0,0,0,120,0,0,0,0,0,0,0,0,0,0,0,0,0,0,96,0,0,0,0,2,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,135,1,4,14,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
++128,9,0,0,0,0,0,0,64,127,229,31,248,159,0,0,0,0,0,0,255,127,0,0,0,0,0,0,0,0,
++15,0,0,0,0,0,208,23,4,0,0,0,0,248,15,0,3,0,0,0,60,59,0,0,0,0,0,0,64,163,3,0,0,
++0,0,0,0,240,207,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,247,255,253,33,16,
++3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,255,255,255,255,255,
++251,0,248,0,0,0,124,0,0,0,0,0,0,223,255,0,0,0,0,0,0,0,0,0,0,0,0,255,255,255,
++255,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,128,3,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,128,0,0,0,0,0,0,0,0,0,0,0,0,255,255,255,255,0,0,0,0,
++0,60,0,0,0,0,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,128,247,63,0,0,0,192,0,0,0,0,0,0,0,0,0,0,3,0,68,8,0,0,96,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,48,0,0,0,255,255,3,128,0,0,0,0,192,63,0,0,128,255,3,0,
++0,0,0,0,7,0,0,0,0,0,200,51,0,0,0,0,32,0,0,
++0,0,0,0,0,0,126,102,0,8,16,0,0,0,0,0,16,0,0,0,0,0,0,157,193,2,0,0,0,0,48,64,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,32,33,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,255,255,255,255,255,255,255,255,0,0,0,
++64,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,0,0,255,
++255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,128,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,32,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,1,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,192,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,110,240,0,
++0,0,0,0,135,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,96,0,0,0,0,0,0,0,240,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,192,255,1,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,255,127,0,0,0,0,0,0,128,
++3,0,0,0,0,0,120,38,0,32,0,0,0,0,0,0,7,0,0,0,128,239,31,0,0,0,0,0,0,0,8,0,3,0,
++0,0,0,0,192,127,0,30,0,0,0,0,0,0,0,0,0,0,0,128,211,64,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,128,248,7,0,0,3,0,0,0,0,0,0,24,1,0,0,0,192,31,31,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,255,92,0,0,64,0,0,0,0,0,0,0,0,0,0,248,133,13,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,60,176,1,0,0,48,0,0,0,0,0,0,0,0,0,0,
++248,167,1,0,0,0,0,0,0,0,0,0,0,0,0,40,191,0,0,0,0,0,0,0,0,0,0,0,0,224,188,15,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,128,255,6,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,240,12,1,0,0,0,254,7,0,0,0,0,248,121,128,0,126,14,0,0,0,0,0,252,
++127,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,127,191,0,0,0,0,0,0,0,0,0,0,252,255,
++255,252,109,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,126,180,191,0,0,0,0,0,0,0,0,0,163,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24,0,0,0,0,0,0,0,255,
++1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,31,0,0,0,0,0,0,0,127,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,128,0,0,0,0,0,0,0,128,7,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,96,15,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,128,3,248,255,231,15,0,0,0,60,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,28,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,
++255,255,255,255,127,248,255,255,255,255,255,31,32,0,16,0,0,248,254,255,0,0,0,
++0,0,0,0,0,0,0,127,255,255,249,219,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,127,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,240,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,127,0,0,0,0,0,0,0,0,0,0,0,0,0,240,7,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+diff --git a/bionic/libc/bionic/pthread_create.cpp b/bionic/libc/bionic/pthread_create.cpp
+index a63ecf7..230baa8 100644
+--- a/bionic/libc/bionic/pthread_create.cpp
++++ b/bionic/libc/bionic/pthread_create.cpp
+@@ -376,7 +376,7 @@ void __set_stack_and_tls_vma_name(bool is_main_thread) {
+ 
+ extern "C" int __rt_sigprocmask(int, const sigset64_t*, sigset64_t*, size_t);
+ 
+-__attribute__((no_sanitize("hwaddress", "memtag")))
++
+ #if defined(__aarch64__)
+ // This function doesn't return, but it does appear in stack traces. Avoid using return PAC in this
+ // function because we may end up resetting IA, which may confuse unwinders due to mismatching keys.
+diff --git a/bionic/libc/bionic/pthread_exit.cpp b/bionic/libc/bionic/pthread_exit.cpp
+index 25d828a..1d4f5a5 100644
+--- a/bionic/libc/bionic/pthread_exit.cpp
++++ b/bionic/libc/bionic/pthread_exit.cpp
+@@ -68,7 +68,7 @@ void __pthread_cleanup_pop(__pthread_cleanup_t* c, int execute) {
+ }
+ 
+ __BIONIC_WEAK_FOR_NATIVE_BRIDGE
+-__attribute__((no_sanitize("memtag"))) void pthread_exit(void* return_value) {
++ void pthread_exit(void* return_value) {
+   // Call dtors for thread_local objects first.
+   __cxa_thread_finalize();
+ 
+diff --git a/bionic/libc/bionic/pthread_internal.h b/bionic/libc/bionic/pthread_internal.h
+index b3133a9..bf9168c 100644
+--- a/bionic/libc/bionic/pthread_internal.h
++++ b/bionic/libc/bionic/pthread_internal.h
+@@ -222,20 +222,20 @@ __LIBC_HIDDEN__ void __find_main_stack_limits(uintptr_t* low, uintptr_t* high);
+ __LIBC_HIDDEN__ void* __allocate_stack_mte_ringbuffer(size_t n, pthread_internal_t* thread);
+ #endif
+ 
+-static inline __always_inline bionic_tcb* __get_bionic_tcb() {
++static inline __attribute__((__always_inline__)) bionic_tcb* __get_bionic_tcb() {
+   return reinterpret_cast<bionic_tcb*>(&__get_tls()[MIN_TLS_SLOT]);
+ }
+ 
+ // Make __get_thread() inlined for performance reason. See http://b/19825434.
+-static inline __always_inline pthread_internal_t* __get_thread() {
++static inline __attribute__((__always_inline__)) pthread_internal_t* __get_thread() {
+   return static_cast<pthread_internal_t*>(__get_tls()[TLS_SLOT_THREAD_ID]);
+ }
+ 
+-static inline __always_inline bionic_tls& __get_bionic_tls() {
++static inline __attribute__((__always_inline__)) bionic_tls& __get_bionic_tls() {
+   return *static_cast<bionic_tls*>(__get_tls()[TLS_SLOT_BIONIC_TLS]);
+ }
+ 
+-static inline __always_inline TlsDtv* __get_tcb_dtv(bionic_tcb* tcb) {
++static inline __attribute__((__always_inline__)) TlsDtv* __get_tcb_dtv(bionic_tcb* tcb) {
+   uintptr_t dtv_slot = reinterpret_cast<uintptr_t>(tcb->tls_slot(TLS_SLOT_DTV));
+   return reinterpret_cast<TlsDtv*>(dtv_slot - offsetof(TlsDtv, generation));
+ }
+diff --git a/bionic/libc/bionic/pthread_mutex.cpp b/bionic/libc/bionic/pthread_mutex.cpp
+index 4a0deca..3994d49 100644
+--- a/bionic/libc/bionic/pthread_mutex.cpp
++++ b/bionic/libc/bionic/pthread_mutex.cpp
+@@ -145,7 +145,7 @@ struct PIMutex {
+   atomic_int owner_tid;
+ };
+ 
+-static inline __always_inline int PIMutexTryLock(PIMutex& mutex) {
++static inline __attribute__((__always_inline__)) int PIMutexTryLock(PIMutex& mutex) {
+     pid_t tid = __get_thread()->tid;
+     // Handle common case first.
+     int old_owner = 0;
+@@ -275,11 +275,11 @@ static NodeArrayP* nodes;
+ static int next_to_alloc_id;
+ static int first_free_id = -1;  // If not -1, refer to the first node in the free PIMutex list.
+ 
+-static inline __always_inline Node& IdToNode(int id) {
++static inline __attribute__((__always_inline__)) Node& IdToNode(int id) {
+     return (*nodes[id >> 8])[id & 0xff];
+ }
+ 
+-static inline __always_inline PIMutex& IdToPIMutex(int id) {
++static inline __attribute__((__always_inline__)) PIMutex& IdToPIMutex(int id) {
+     return IdToNode(id).mutex;
+ }
+ 
+@@ -557,7 +557,7 @@ int pthread_mutex_init(pthread_mutex_t* mutex_interface, const pthread_mutexattr
+ // namespace for Non-PI mutex routines.
+ namespace NonPI {
+ 
+-static inline __always_inline int NormalMutexTryLock(pthread_mutex_internal_t* mutex,
++static inline __attribute__((__always_inline__)) int NormalMutexTryLock(pthread_mutex_internal_t* mutex,
+                                                      uint16_t shared) {
+     const uint16_t unlocked           = shared | MUTEX_STATE_BITS_UNLOCKED;
+     const uint16_t locked_uncontended = shared | MUTEX_STATE_BITS_LOCKED_UNCONTENDED;
+@@ -582,7 +582,7 @@ static inline __always_inline int NormalMutexTryLock(pthread_mutex_internal_t* m
+  * "type" value is zero, so the only bits that will be set are the ones in
+  * the lock state field.
+  */
+-static inline __always_inline int NormalMutexLock(pthread_mutex_internal_t* mutex,
++static inline __attribute__((__always_inline__)) int NormalMutexLock(pthread_mutex_internal_t* mutex,
+                                                   uint16_t shared,
+                                                   bool use_realtime_clock,
+                                                   const timespec* abs_timeout_or_null) {
+@@ -621,7 +621,7 @@ static inline __always_inline int NormalMutexLock(pthread_mutex_internal_t* mute
+  * Release a normal Non-PI mutex.  The caller is responsible for determining
+  * that we are in fact the owner of this lock.
+  */
+-static inline __always_inline void NormalMutexUnlock(pthread_mutex_internal_t* mutex,
++static inline __attribute__((__always_inline__)) void NormalMutexUnlock(pthread_mutex_internal_t* mutex,
+                                                      uint16_t shared) {
+     const uint16_t unlocked         = shared | MUTEX_STATE_BITS_UNLOCKED;
+     const uint16_t locked_contended = shared | MUTEX_STATE_BITS_LOCKED_CONTENDED;
+@@ -670,7 +670,7 @@ static inline __always_inline void NormalMutexUnlock(pthread_mutex_internal_t* m
+  * Otherwise, it atomically increments the counter and returns 0.
+  *
+  */
+-static inline __always_inline int RecursiveIncrement(pthread_mutex_internal_t* mutex,
++static inline __attribute__((__always_inline__)) int RecursiveIncrement(pthread_mutex_internal_t* mutex,
+                                                      uint16_t old_state) {
+     // Detect recursive lock overflow and return EAGAIN.
+     // This is safe because only the owner thread can modify the
+@@ -687,7 +687,7 @@ static inline __always_inline int RecursiveIncrement(pthread_mutex_internal_t* m
+ }
+ 
+ // Wait on a recursive or errorcheck Non-PI mutex.
+-static inline __always_inline int RecursiveOrErrorcheckMutexWait(pthread_mutex_internal_t* mutex,
++static inline __attribute__((__always_inline__)) int RecursiveOrErrorcheckMutexWait(pthread_mutex_internal_t* mutex,
+                                                                  uint16_t shared,
+                                                                  uint16_t old_state,
+                                                                  bool use_realtime_clock,
+@@ -796,7 +796,7 @@ static int MutexLockWithTimeout(pthread_mutex_internal_t* mutex, bool use_realti
+ 
+ }  // namespace NonPI
+ 
+-static inline __always_inline bool IsMutexDestroyed(uint16_t mutex_state) {
++static inline __attribute__((__always_inline__)) bool IsMutexDestroyed(uint16_t mutex_state) {
+     return mutex_state == 0xffff;
+ }
+ 
+diff --git a/bionic/libc/bionic/pthread_rwlock.cpp b/bionic/libc/bionic/pthread_rwlock.cpp
+index 4cd9d89..7277b64 100644
+--- a/bionic/libc/bionic/pthread_rwlock.cpp
++++ b/bionic/libc/bionic/pthread_rwlock.cpp
+@@ -68,20 +68,20 @@
+ #define RWLOCKATTR_KIND_MASK     2
+ #define RWLOCKATTR_RESERVED_MASK (~3)
+ 
+-static inline __always_inline bool __rwlockattr_getpshared(const pthread_rwlockattr_t* attr) {
++static inline __attribute__((__always_inline__)) bool __rwlockattr_getpshared(const pthread_rwlockattr_t* attr) {
+   return (*attr & RWLOCKATTR_PSHARED_MASK) >> RWLOCKATTR_PSHARED_SHIFT;
+ }
+ 
+-static inline __always_inline void __rwlockattr_setpshared(pthread_rwlockattr_t* attr,
++static inline __attribute__((__always_inline__)) void __rwlockattr_setpshared(pthread_rwlockattr_t* attr,
+                                                            int pshared) {
+   *attr = (*attr & ~RWLOCKATTR_PSHARED_MASK) | (pshared << RWLOCKATTR_PSHARED_SHIFT);
+ }
+ 
+-static inline __always_inline int __rwlockattr_getkind(const pthread_rwlockattr_t* attr) {
++static inline __attribute__((__always_inline__)) int __rwlockattr_getkind(const pthread_rwlockattr_t* attr) {
+   return (*attr & RWLOCKATTR_KIND_MASK) >> RWLOCKATTR_KIND_SHIFT;
+ }
+ 
+-static inline __always_inline void __rwlockattr_setkind(pthread_rwlockattr_t* attr, int kind) {
++static inline __attribute__((__always_inline__)) void __rwlockattr_setkind(pthread_rwlockattr_t* attr, int kind) {
+   *attr = (*attr & ~RWLOCKATTR_KIND_MASK) | (kind << RWLOCKATTR_KIND_SHIFT);
+ }
+ 
+@@ -181,37 +181,37 @@ struct pthread_rwlock_internal_t {
+ #endif
+ };
+ 
+-static inline __always_inline bool __state_owned_by_writer(int state) {
++static inline __attribute__((__always_inline__)) bool __state_owned_by_writer(int state) {
+   return state < 0;
+ }
+ 
+-static inline __always_inline bool __state_owned_by_readers(int state) {
++static inline __attribute__((__always_inline__)) bool __state_owned_by_readers(int state) {
+   // If state >= 0, the owned_by_writer_flag is not set.
+   // And if state >= STATE_READER_COUNT_CHANGE_STEP, the reader_count field is not empty.
+   return state >= STATE_READER_COUNT_CHANGE_STEP;
+ }
+ 
+-static inline __always_inline bool __state_owned_by_readers_or_writer(int state) {
++static inline __attribute__((__always_inline__)) bool __state_owned_by_readers_or_writer(int state) {
+   return state < 0 || state >= STATE_READER_COUNT_CHANGE_STEP;
+ }
+ 
+-static inline __always_inline int __state_add_writer_flag(int state) {
++static inline __attribute__((__always_inline__)) int __state_add_writer_flag(int state) {
+   return state | STATE_OWNED_BY_WRITER_FLAG;
+ }
+ 
+-static inline __always_inline bool __state_is_last_reader(int state) {
++static inline __attribute__((__always_inline__)) bool __state_is_last_reader(int state) {
+   return (state >> STATE_READER_COUNT_SHIFT) == 1;
+ }
+ 
+-static inline __always_inline bool __state_have_pending_writers(int state) {
++static inline __attribute__((__always_inline__)) bool __state_have_pending_writers(int state) {
+   return state & STATE_HAVE_PENDING_WRITERS_FLAG;
+ }
+ 
+-static inline __always_inline bool __state_have_pending_readers(int state) {
++static inline __attribute__((__always_inline__)) bool __state_have_pending_readers(int state) {
+   return state & STATE_HAVE_PENDING_READERS_FLAG;
+ }
+ 
+-static inline __always_inline bool __state_have_pending_readers_or_writers(int state) {
++static inline __attribute__((__always_inline__)) bool __state_have_pending_readers_or_writers(int state) {
+   return state & STATE_HAVE_PENDING_READERS_OR_WRITERS_FLAG;
+ }
+ 
+@@ -223,7 +223,7 @@ static_assert(sizeof(pthread_rwlock_t) == sizeof(pthread_rwlock_internal_t),
+ static_assert(alignof(pthread_rwlock_t) == 4,
+              "pthread_rwlock_t should fulfill the alignment requirement of pthread_rwlock_internal_t.");
+ 
+-static inline __always_inline pthread_rwlock_internal_t* __get_internal_rwlock(pthread_rwlock_t* rwlock_interface) {
++static inline __attribute__((__always_inline__)) pthread_rwlock_internal_t* __get_internal_rwlock(pthread_rwlock_t* rwlock_interface) {
+   return reinterpret_cast<pthread_rwlock_internal_t*>(rwlock_interface);
+ }
+ 
+@@ -264,7 +264,7 @@ int pthread_rwlock_destroy(pthread_rwlock_t* rwlock_interface) {
+   return 0;
+ }
+ 
+-static inline __always_inline bool __can_acquire_read_lock(int old_state,
++static inline __attribute__((__always_inline__)) bool __can_acquire_read_lock(int old_state,
+                                                              bool writer_nonrecursive_preferred) {
+   // If writer is preferred with nonrecursive reader, we prevent further readers from acquiring
+   // the lock when there are writers waiting for the lock.
+@@ -273,7 +273,7 @@ static inline __always_inline bool __can_acquire_read_lock(int old_state,
+   return !cannot_apply;
+ }
+ 
+-static inline __always_inline int __pthread_rwlock_tryrdlock(pthread_rwlock_internal_t* rwlock) {
++static inline __attribute__((__always_inline__)) int __pthread_rwlock_tryrdlock(pthread_rwlock_internal_t* rwlock) {
+   int old_state = atomic_load_explicit(&rwlock->state, memory_order_relaxed);
+ 
+   while (__predict_true(__can_acquire_read_lock(old_state, rwlock->writer_nonrecursive_preferred))) {
+@@ -344,11 +344,11 @@ static int __pthread_rwlock_timedrdlock(pthread_rwlock_internal_t* rwlock, bool
+   }
+ }
+ 
+-static inline __always_inline bool __can_acquire_write_lock(int old_state) {
++static inline __attribute__((__always_inline__)) bool __can_acquire_write_lock(int old_state) {
+   return !__state_owned_by_readers_or_writer(old_state);
+ }
+ 
+-static inline __always_inline int __pthread_rwlock_trywrlock(pthread_rwlock_internal_t* rwlock) {
++static inline __attribute__((__always_inline__)) int __pthread_rwlock_trywrlock(pthread_rwlock_internal_t* rwlock) {
+   int old_state = atomic_load_explicit(&rwlock->state, memory_order_relaxed);
+ 
+   while (__predict_true(__can_acquire_write_lock(old_state))) {
+diff --git a/bionic/libc/bionic/signal.cpp b/bionic/libc/bionic/signal.cpp
+index 4cd3903..5863377 100644
+--- a/bionic/libc/bionic/signal.cpp
++++ b/bionic/libc/bionic/signal.cpp
+@@ -194,7 +194,9 @@ int sigismember64(const sigset64_t* set, int sig) {
+ }
+ 
+ __LIBC_HIDDEN__ sighandler_t _signal(int sig, sighandler_t handler, int flags) {
+-  struct sigaction64 sa = { .sa_handler = handler, .sa_flags = flags };
++  struct sigaction64 sa = {};
++  sa.sa_flags = flags;
++  sa.sa_handler = handler;
+   return (sigaction64(sig, &sa, &sa) == -1) ? SIG_ERR : sa.sa_handler;
+ }
+ 
+diff --git a/bionic/libc/bionic/sigprocmask.cpp b/bionic/libc/bionic/sigprocmask.cpp
+index 10e2fa3..cdd4734 100644
+--- a/bionic/libc/bionic/sigprocmask.cpp
++++ b/bionic/libc/bionic/sigprocmask.cpp
+@@ -41,9 +41,9 @@ extern "C" int __rt_sigprocmask(int, const sigset64_t*, sigset64_t*, size_t);
+ // can't allow clang to decide to inline sigprocmask.
+ //
+ 
+-int sigprocmask64(int how,
++__attribute__((__noinline__)) int sigprocmask64(int how,
+                   const sigset64_t* new_set,
+-                  sigset64_t* old_set) __attribute__((__noinline__)) {
++                  sigset64_t* old_set) {
+   // how is only checked for validity if new_set is provided.
+   if (new_set && how != SIG_BLOCK && how != SIG_UNBLOCK && how != SIG_SETMASK) {
+     errno = EINVAL;
+@@ -64,9 +64,9 @@ int sigprocmask64(int how,
+ __strong_alias(sigprocmask, sigprocmask64);
+ #else
+ // ILP32 needs a shim.
+-int sigprocmask(int how,
++__attribute__((__noinline__)) int sigprocmask(int how,
+                 const sigset_t* bionic_new_set,
+-                sigset_t* bionic_old_set) __attribute__((__noinline__)) {
++                sigset_t* bionic_old_set) {
+   SigSetConverter new_set{bionic_new_set};
+   SigSetConverter old_set{bionic_old_set};
+   int rc = sigprocmask64(how, new_set.ptr, old_set.ptr);
+diff --git a/bionic/libc/bionic/strerror.cpp b/bionic/libc/bionic/strerror.cpp
+index c41b547..b161824 100644
+--- a/bionic/libc/bionic/strerror.cpp
++++ b/bionic/libc/bionic/strerror.cpp
+@@ -43,28 +43,28 @@
+ 
+ #include "bionic/pthread_internal.h"
+ 
+-static const char* __sys_error_descriptions[] = {
+-#define __BIONIC_ERRDEF(error_number, error_description) [error_number] = error_description,
++static const char* __sys_error_description(int error_number) {
++  switch (error_number) {
++#define __BIONIC_ERRDEF(error_number, error_description) case error_number: return error_description;
+ #include "private/bionic_errdefs.h"
+-};
++    default: return nullptr;
++  }
++}
+ 
+-static const char* __sys_error_names[] = {
+-#define __BIONIC_ERRDEF(error_number, error_description) [error_number] = #error_number,
++static const char* __sys_error_name(int error_number) {
++  switch (error_number) {
++#define __BIONIC_ERRDEF(error_number, error_description) case error_number: return #error_number;
+ #include "private/bionic_errdefs.h"
+-};
++    default: return nullptr;
++  }
++}
+ 
+ extern "C" const char* strerrorname_np(int error_number) {
+-  if (error_number < 0 || error_number >= static_cast<int>(arraysize(__sys_error_names))) {
+-    return nullptr;
+-  }
+-  return __sys_error_names[error_number];
++  return error_number < 0 ? nullptr : __sys_error_name(error_number);
+ }
+ 
+ static inline const char* __strerror_lookup(int error_number) {
+-  if (error_number < 0 || error_number >= static_cast<int>(arraysize(__sys_error_descriptions))) {
+-    return nullptr;
+-  }
+-  return __sys_error_descriptions[error_number];
++  return error_number < 0 ? nullptr : __sys_error_description(error_number);
+ }
+ 
+ int strerror_r(int error_number, char* buf, size_t buf_len) {
+diff --git a/bionic/libc/bionic/strsignal.cpp b/bionic/libc/bionic/strsignal.cpp
+index 29c22e2..5cf549a 100644
+--- a/bionic/libc/bionic/strsignal.cpp
++++ b/bionic/libc/bionic/strsignal.cpp
+@@ -35,15 +35,13 @@
+ // Maps regular signals like SIGSEGV to strings like "Segmentation fault".
+ // Signal 0 and all the real-time signals are just nullptr, but that's the ABI.
+ const char* const sys_siglist[NSIG] = {
+-#define __BIONIC_SIGDEF(signal_number, signal_description) [signal_number] = signal_description,
+-#include "private/bionic_sigdefs.h"
++  nullptr, "Hangup", "Interrupt", "Quit", "Illegal instruction", "Trap", "Aborted", "Bus error", "Floating point exception", "Killed", "User signal 1", "Segmentation fault", "User signal 2", "Broken pipe", "Alarm clock", "Terminated", "Stack fault", "Child exited", "Continue", "Stopped (signal)", "Stopped", "Stopped (tty input)", "Stopped (tty output)", "Urgent I/O condition", "CPU time limit exceeded", "File size limit exceeded", "Virtual timer expired", "Profiling timer expired", "Window size changed", "I/O possible", "Power failure", "Bad system call"
+ };
+ 
+ // Maps regular signals like SIGSEGV to strings like "SEGV".
+ // Signal 0 and all the real-time signals are just nullptr, but that's the ABI.
+ const char* const sys_signame[NSIG] = {
+-#define __BIONIC_SIGDEF(signal_number, unused) [signal_number] = &(#signal_number)[3],
+-#include "private/bionic_sigdefs.h"
++  nullptr, "HUP", "INT", "QUIT", "ILL", "TRAP", "ABRT", "BUS", "FPE", "KILL", "USR1", "SEGV", "USR2", "PIPE", "ALRM", "TERM", "STKFLT", "CHLD", "CONT", "STOP", "TSTP", "TTIN", "TTOU", "URG", "XCPU", "XFSZ", "VTALRM", "PROF", "WINCH", "IO", "PWR", "SYS"
+ };
+ 
+ extern "C" __LIBC_HIDDEN__ const char* __strsignal(int signal_number, char* buf, size_t buf_len) {
+diff --git a/bionic/libc/bionic/swab.cpp b/bionic/libc/bionic/swab.cpp
+index 59e1c0f..87483f7 100644
+--- a/bionic/libc/bionic/swab.cpp
++++ b/bionic/libc/bionic/swab.cpp
+@@ -28,5 +28,7 @@
+ 
+ #include <unistd.h>
+ 
++#undef __static_inline__
++#define __static_inline__
+ #define __BIONIC_SWAB_INLINE /* Out of line. */
+ #include <bits/swab.h>
+diff --git a/bionic/libc/bionic/sys_thread_properties.cpp b/bionic/libc/bionic/sys_thread_properties.cpp
+index 064bca1..7b765f0 100644
+--- a/bionic/libc/bionic/sys_thread_properties.cpp
++++ b/bionic/libc/bionic/sys_thread_properties.cpp
+@@ -71,7 +71,7 @@ void __libc_register_thread_exit_callback(thread_exit_cb_t cb) {
+   modules.thread_exit_callback_tail_node = new_node;
+ }
+ 
+-static inline __always_inline bionic_tcb* __get_bionic_tcb_for_thread(pid_t tid) {
++static inline __attribute__((__always_inline__)) bionic_tcb* __get_bionic_tcb_for_thread(pid_t tid) {
+   // If tid is same as self, then we don't need ptrace.
+   if (gettid() == tid) return __get_bionic_tcb();
+ 
+diff --git a/bionic/libc/bionic/termios.cpp b/bionic/libc/bionic/termios.cpp
+index 57b34b7..d5b39ad 100644
+--- a/bionic/libc/bionic/termios.cpp
++++ b/bionic/libc/bionic/termios.cpp
+@@ -31,6 +31,8 @@
+ 
+ // Most of termios was missing in the platform until L, but available as inlines in the NDK.
+ // We share definitions with the NDK to avoid bugs (https://github.com/android-ndk/ndk/issues/441).
++#undef __static_inline__
++#define __static_inline__
+ #define __BIONIC_TERMIOS_INLINE /* Out of line. */
+ #include <bits/termios_inlines.h>
+ 
+diff --git a/bionic/libc/bionic/wctype.cpp b/bionic/libc/bionic/wctype.cpp
+index 8d0733d..cbb607f 100644
+--- a/bionic/libc/bionic/wctype.cpp
++++ b/bionic/libc/bionic/wctype.cpp
+@@ -1,41 +1,10 @@
+-/*
+- * Copyright (C) 2008 The Android Open Source Project
+- * All rights reserved.
+- *
+- * Redistribution and use in source and binary forms, with or without
+- * modification, are permitted provided that the following conditions
+- * are met:
+- *  * Redistributions of source code must retain the above copyright
+- *    notice, this list of conditions and the following disclaimer.
+- *  * Redistributions in binary form must reproduce the above copyright
+- *    notice, this list of conditions and the following disclaimer in
+- *    the documentation and/or other materials provided with the
+- *    distribution.
+- *
+- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+- * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+- * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+- * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+- * COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+- * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+- * BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS
+- * OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
+- * AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+- * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+- * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+- * SUCH DAMAGE.
+- */
+-
+-#include <wctype.h>
+-
+ #include <ctype.h>
+ #include <errno.h>
+-#include <stdlib.h>
+ #include <string.h>
+ #include <wchar.h>
++#include <wctype.h>
+ 
+ #include "bionic/macros.h"
+-#include "private/icu4x.h"
+ 
+ enum {
+   WC_TYPE_INVALID = 0,
+@@ -54,66 +23,32 @@ enum {
+   WC_TYPE_MAX
+ };
+ 
+-#define DO_ISW(prop_name, narrow_fn) \
+-  if (__predict_true(wc < 0x80)) {   \
+-    return narrow_fn(wc);            \
+-  }                                  \
+-  return __icu4x_bionic_is_##prop_name(wc);
+-
+-int iswalnum(wint_t wc) {
+-  DO_ISW(alnum, isalnum);
+-}
++int iswalnum(wint_t wc) { return isalnum(wc); }
+ __strong_alias(iswalnum_l, iswalnum);
+-int iswalpha(wint_t wc) {
+-  DO_ISW(alphabetic, isalpha);
+-}
++int iswalpha(wint_t wc) { return isalpha(wc); }
+ __strong_alias(iswalpha_l, iswalpha);
+-int iswblank(wint_t wc) {
+-  DO_ISW(blank, isblank);
+-}
++int iswblank(wint_t wc) { return isblank(wc); }
+ __strong_alias(iswblank_l, iswblank);
+-int iswgraph(wint_t wc) {
+-  DO_ISW(graph, isgraph);
+-}
++int iswgraph(wint_t wc) { return isgraph(wc); }
+ __strong_alias(iswgraph_l, iswgraph);
+-int iswlower(wint_t wc) {
+-  DO_ISW(lowercase, islower);
+-}
++int iswlower(wint_t wc) { return islower(wc); }
+ __strong_alias(iswlower_l, iswlower);
+-int iswprint(wint_t wc) {
+-  DO_ISW(print, isprint);
+-}
++int iswprint(wint_t wc) { return isprint(wc); }
+ __strong_alias(iswprint_l, iswprint);
+-int iswspace(wint_t wc) {
+-  DO_ISW(white_space, isspace);
+-}
++int iswspace(wint_t wc) { return isspace(wc); }
+ __strong_alias(iswspace_l, iswspace);
+-int iswupper(wint_t wc) {
+-  DO_ISW(uppercase, isupper);
+-}
++int iswupper(wint_t wc) { return isupper(wc); }
+ __strong_alias(iswupper_l, iswupper);
+-int iswxdigit(wint_t wc) {
+-  DO_ISW(xdigit, isxdigit);
+-}
++int iswxdigit(wint_t wc) { return isxdigit(wc); }
+ __strong_alias(iswxdigit_l, iswxdigit);
+ 
+-int iswcntrl(wint_t wc) {
+-  if (wc < 0x80) return iscntrl(wc);
+-  return __icu4x_bionic_general_category(wc) == U_CONTROL_CHAR;
+-}
++int iswcntrl(wint_t wc) { return iscntrl(wc); }
+ __strong_alias(iswcntrl_l, iswcntrl);
+ 
+-int iswdigit(wint_t wc) {
+-  if (wc < 0x80) return isdigit(wc);
+-  return __icu4x_bionic_general_category(wc) == U_DECIMAL_NUMBER;
+-}
++int iswdigit(wint_t wc) { return isdigit(wc); }
+ __strong_alias(iswdigit_l, iswdigit);
+ 
+-int iswpunct(wint_t wc) {
+-  if (wc < 0x80) return ispunct(wc);
+-  int8_t chartype = __icu4x_bionic_general_category(wc);
+-  return chartype >= U_DASH_PUNCTUATION && chartype <= U_OTHER_PUNCTUATION;
+-}
++int iswpunct(wint_t wc) { return ispunct(wc); }
+ __strong_alias(iswpunct_l, iswpunct);
+ 
+ int iswctype(wint_t wc, wctype_t char_class) {
+@@ -126,26 +61,18 @@ int iswctype(wint_t wc, wctype_t char_class) {
+ }
+ __strong_alias(iswctype_l, iswctype);
+ 
+-wint_t towlower(wint_t wc) {
+-  if (wc < 0x80) return tolower(wc);
+-
+-  return __icu4x_bionic_to_lower(wc);
+-}
++wint_t towlower(wint_t wc) { return tolower(wc); }
+ __strong_alias(towlower_l, towlower);
+ 
+-wint_t towupper(wint_t wc) {
+-  if (wc < 0x80) return toupper(wc);
+-
+-  return __icu4x_bionic_to_upper(wc);
+-}
++wint_t towupper(wint_t wc) { return toupper(wc); }
+ __strong_alias(towupper_l, towupper);
+ 
+ wctype_t wctype(const char* property) {
+-  static const char* const  properties[WC_TYPE_MAX - 1] = {
++  static const char* const properties[WC_TYPE_MAX - 1] = {
+     "alnum", "alpha", "blank", "cntrl", "digit", "graph",
+     "lower", "print", "punct", "space", "upper", "xdigit"
+   };
+-  for (size_t i = 0; i < arraysize(properties); ++i) {
++  for (size_t i = 0; i < sizeof(properties) / sizeof(properties[0]); ++i) {
+     if (!strcmp(properties[i], property)) {
+       return static_cast<wctype_t>(WC_TYPE_ALNUM + i);
+     }
+@@ -158,8 +85,8 @@ static wctrans_t wctrans_tolower = wctrans_t(1);
+ static wctrans_t wctrans_toupper = wctrans_t(2);
+ 
+ wctrans_t wctrans(const char* name) {
+-  if (strcmp(name, "tolower") == 0) return wctrans_tolower;
+-  if (strcmp(name, "toupper") == 0) return wctrans_toupper;
++  if (!strcmp(name, "tolower")) return wctrans_tolower;
++  if (!strcmp(name, "toupper")) return wctrans_toupper;
+   errno = EINVAL;
+   return nullptr;
+ }
+diff --git a/bionic/libc/bionic/wcwidth.cpp b/bionic/libc/bionic/wcwidth.cpp
+index 38e76fb..6d4e1e6 100644
+--- a/bionic/libc/bionic/wcwidth.cpp
++++ b/bionic/libc/bionic/wcwidth.cpp
+@@ -1,107 +1,41 @@
+-/*
+- * Copyright (C) 2017 The Android Open Source Project
+- * All rights reserved.
+- *
+- * Redistribution and use in source and binary forms, with or without
+- * modification, are permitted provided that the following conditions
+- * are met:
+- *  * Redistributions of source code must retain the above copyright
+- *    notice, this list of conditions and the following disclaimer.
+- *  * Redistributions in binary form must reproduce the above copyright
+- *    notice, this list of conditions and the following disclaimer in
+- *    the documentation and/or other materials provided with the
+- *    distribution.
+- *
+- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+- * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+- * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+- * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+- * COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+- * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+- * BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS
+- * OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
+- * AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+- * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+- * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+- * SUCH DAMAGE.
+- */
+-
+ #include <wchar.h>
+ 
+-#include "private/icu4x.h"
+-
+-int wcwidth(wchar_t wc) {
+-  // Fast-path ASCII.
+-  if (wc >= 0x20 && wc < 0x7f) return 1;
+-
+-  // ASCII NUL is a special case.
+-  if (wc == 0) return 0;
+-
+-  // C0.
+-  if (wc < ' ' || (wc >= 0x7f && wc <= 0xa0)) return -1;
+-
+-  // Now for the i18n part. This isn't defined or standardized, so a lot of the choices are
+-  // pretty arbitrary. See https://www.cl.cam.ac.uk/~mgk25/ucs/wcwidth.c for more details.
+-
+-  // Fancy unicode control characters?
+-  switch (__icu4x_bionic_general_category(wc)) {
+-    case U_CONTROL_CHAR:
+-      return -1;
+-    case U_NON_SPACING_MARK:
+-    case U_ENCLOSING_MARK:
+-      return 0;
+-    case U_FORMAT_CHAR:
+-      // A special case for soft hyphen (U+00AD) to match historical practice.
+-      // See the tests for more commentary.
+-      return (wc == 0x00ad) ? 1 : 0;
+-  }
+-
+-  // Medial and final jamo render as zero width when used correctly,
+-  // so we handle them specially rather than relying on East Asian Width.
+-  switch (__icu4x_bionic_hangul_syllable_type(wc)) {
+-    case U_HST_VOWEL_JAMO:
+-    case U_HST_TRAILING_JAMO:
+-      return 0;
+-    case U_HST_LEADING_JAMO:
+-    case U_HST_LV_SYLLABLE:
+-    case U_HST_LVT_SYLLABLE:
+-      return 2;
+-  }
+-
+-  // Hangeul choseong filler U+115F is default ignorable, so we check default
+-  // ignorability only after we've already handled Hangeul jamo above.
+-  if (__icu4x_bionic_is_default_ignorable_code_point(wc)) return 0;
+-
+-  // A few weird special cases where EastAsianWidth is not helpful for us.
+-  if (wc >= 0x3248 && wc <= 0x4dff) {
+-    // Circled two-digit CJK "speed sign" numbers. EastAsianWidth is ambiguous,
+-    // but wide makes more sense.
+-    if (wc <= 0x324f) return 2;
+-    // Hexagrams. EastAsianWidth is neutral, but wide seems better.
+-    if (wc >= 0x4dc0) return 2;
+-  }
+-
+-  // The EastAsianWidth property is at least defined by the Unicode standard!
+-  // https://www.unicode.org/reports/tr11/
+-  switch (__icu4x_bionic_east_asian_width(wc)) {
+-    case U_EA_AMBIGUOUS:
+-    case U_EA_HALFWIDTH:
+-    case U_EA_NARROW:
+-    case U_EA_NEUTRAL:
+-      return 1;
+-    case U_EA_FULLWIDTH:
+-    case U_EA_WIDE:
+-      return 2;
+-  }
+-
+-  return 0;
++static const unsigned char table[] = {
++#include "nonspacing.h"
++};
++
++static const unsigned char wtable[] = {
++#include "wide.h"
++};
++
++int wcwidth(wchar_t wc)
++{
++	if (wc < 0xffU)
++		return (wc+1 & 0x7f) >= 0x21 ? 1 : wc ? -1 : 0;
++	if ((wc & 0xfffeffffU) < 0xfffe) {
++		if ((table[table[wc>>8]*32+((wc&255)>>3)]>>(wc&7))&1)
++			return 0;
++		if ((wtable[wtable[wc>>8]*32+((wc&255)>>3)]>>(wc&7))&1)
++			return 2;
++		return 1;
++	}
++	if ((wc & 0xfffe) == 0xfffe)
++		return -1;
++	if (wc-0x20000U < 0x20000)
++		return 2;
++	if (wc == 0xe0001 || wc-0xe0020U <= 0x5f || wc-0xe0100U <= 0xef)
++		return 0;
++	return 1;
+ }
+ 
+-int wcswidth(const wchar_t* wcs, size_t n) {
+-  int result = 0, width;
+-  for (size_t i = 0; i < n && wcs[i] != L'\0'; ++i) {
+-    if ((width = wcwidth(wcs[i])) == -1) return -1;
+-    result += width;
+-  }
+-  return result;
++int wcswidth(const wchar_t* wcs, size_t n)
++{
++	int result = 0;
++	for (size_t i = 0; i < n && wcs[i]; ++i) {
++		int width = wcwidth(wcs[i]);
++		if (width < 0)
++			return -1;
++		result += width;
++	}
++	return result;
+ }
+diff --git a/bionic/libc/bionic/wide.h b/bionic/libc/bionic/wide.h
+new file mode 100644
+index 0000000..e403c9a
+--- /dev/null
++++ b/bionic/libc/bionic/wide.h
+@@ -0,0 +1,65 @@
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,18,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,16,19,16,20,21,22,16,16,16,23,16,16,24,25,26,27,28,17,
++17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,29,
++17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,
++17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,
++17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,
++17,17,17,17,17,17,17,17,30,16,16,16,16,31,16,16,17,17,17,17,17,17,17,17,17,17,
++17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,
++17,17,17,17,17,17,17,32,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,17,17,16,16,16,33,
++34,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,35,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,
++17,17,17,17,17,17,36,17,17,37,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,17,38,39,16,16,
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,16,
++16,16,16,16,16,16,16,40,41,42,43,44,45,46,47,16,48,49,16,16,16,16,
++16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,
++255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,
++255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,
++255,255,255,255,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12,0,6,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,30,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,96,0,0,48,0,0,0,0,0,0,255,15,0,0,0,0,128,0,0,8,
++0,2,12,0,96,48,64,16,0,0,4,44,36,32,12,0,0,0,1,0,0,0,80,184,0,0,0,0,0,0,0,224,
++0,0,0,1,128,0,0,0,0,0,0,0,0,0,0,0,24,0,0,0,0,0,0,33,0,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,255,251,255,255,255,255,255,255,255,
++255,255,255,15,0,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,
++255,255,255,255,255,255,255,255,255,255,255,63,0,0,0,255,15,255,255,255,255,
++255,255,255,127,254,255,255,255,255,255,255,255,255,255,127,254,255,255,255,
++255,255,255,255,255,255,255,255,255,224,255,255,255,255,255,254,255,255,255,
++255,255,255,255,255,255,255,127,255,255,255,255,255,7,255,255,255,255,15,0,
++255,255,255,255,255,127,255,255,255,255,255,0,255,255,255,255,255,255,255,255,
++255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,
++255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,0,
++0,0,0,0,0,0,0,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,
++255,31,255,255,255,255,255,255,127,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,
++255,255,31,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
++0,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,
++255,15,0,0,0,0,0,0,0,0,0,0,0,0,0,255,3,0,0,255,255,255,255,247,255,127,15,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,254,255,255,255,255,255,255,255,255,255,255,
++255,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,127,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,15,0,0,0,255,255,255,255,255,255,255,255,255,255,255,
++255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,
++255,0,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,
++255,255,255,255,255,255,255,255,255,255,255,255,7,0,255,255,255,127,0,0,0,0,0,
++0,7,0,240,0,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,
++255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,
++255,255,255,255,255,255,255,255,255,255,255,255,255,255,
++15,16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,128,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,0,64,254,7,0,0,0,0,0,0,0,0,0,0,0,0,7,0,255,255,255,
++255,255,15,255,1,3,0,63,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,255,255,255,255,
++1,224,191,255,255,255,255,255,255,255,255,223,255,255,15,0,255,255,255,255,
++255,135,15,0,255,255,17,255,255,255,255,255,255,255,255,127,253,255,255,255,
++255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,
++159,255,255,255,255,255,255,255,63,0,120,255,255,255,0,0,4,0,0,96,0,16,0,0,0,
++0,0,0,0,0,0,0,248,255,255,255,255,255,255,255,255,255,255,0,0,0,0,0,0,255,255,
++255,255,255,255,255,255,63,16,39,0,0,24,240,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
++0,0,0,0,0,0,0,0,0,0,0,0,255,15,0,
++0,0,224,255,255,255,255,255,255,255,255,255,255,255,255,123,252,255,255,255,
++255,231,199,255,255,255,231,255,255,255,255,255,255,0,0,0,0,0,0,0,0,0,0,0,0,0,
++0,15,7,7,0,63,0,0,0,0,0,0,0,0,0,0,0,0,0,
+diff --git a/bionic/libc/include/bits/stdatomic.h b/bionic/libc/include/bits/stdatomic.h
+deleted file mode 100644
+index 0d39a61..0000000
+--- a/bionic/libc/include/bits/stdatomic.h
++++ /dev/null
+@@ -1,245 +0,0 @@
+-/*-
+- * Copyright (c) 2011 Ed Schouten <ed@FreeBSD.org>
+- *                    David Chisnall <theraven@FreeBSD.org>
+- * All rights reserved.
+- *
+- * Redistribution and use in source and binary forms, with or without
+- * modification, are permitted provided that the following conditions
+- * are met:
+- * 1. Redistributions of source code must retain the above copyright
+- *    notice, this list of conditions and the following disclaimer.
+- * 2. Redistributions in binary form must reproduce the above copyright
+- *    notice, this list of conditions and the following disclaimer in the
+- *    documentation and/or other materials provided with the distribution.
+- *
+- * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+- * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+- * ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+- * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+- * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+- * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+- * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+- * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+- * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+- * SUCH DAMAGE.
+- *
+- * $FreeBSD$
+- */
+-
+-#pragma once
+-
+-#include <sys/cdefs.h>
+-#include <sys/types.h>
+-#include <stdbool.h>
+-
+-/*
+- * C: Do it ourselves.
+- * Note that the runtime representation defined here should be compatible
+- * with the C++ one, i.e. an _Atomic(T) needs to contain the same
+- * bits as a T.
+- */
+-
+-#include <stddef.h>  /* For ptrdiff_t. */
+-#include <stdint.h>
+-// Include uchar.h only when available.  Bionic's stdatomic.h is also used for
+-// the host (via a copy in prebuilts/clang) and uchar.h is not available in the
+-// glibc used for the host.
+-#if defined(__BIONIC__)
+-# include <uchar.h>  /* For char16_t and char32_t.              */
+-#endif
+-
+-/*
+- * 7.17.1 Atomic lock-free macros.
+- */
+-
+-#define	ATOMIC_BOOL_LOCK_FREE			__CLANG_ATOMIC_BOOL_LOCK_FREE
+-#define	ATOMIC_CHAR_LOCK_FREE			__CLANG_ATOMIC_CHAR_LOCK_FREE
+-#define	ATOMIC_CHAR16_T_LOCK_FREE	__CLANG_ATOMIC_CHAR16_T_LOCK_FREE
+-#define	ATOMIC_CHAR32_T_LOCK_FREE	__CLANG_ATOMIC_CHAR32_T_LOCK_FREE
+-#define	ATOMIC_WCHAR_T_LOCK_FREE	__CLANG_ATOMIC_WCHAR_T_LOCK_FREE
+-#define	ATOMIC_SHORT_LOCK_FREE		__CLANG_ATOMIC_SHORT_LOCK_FREE
+-#define	ATOMIC_INT_LOCK_FREE			__CLANG_ATOMIC_INT_LOCK_FREE
+-#define	ATOMIC_LONG_LOCK_FREE			__CLANG_ATOMIC_LONG_LOCK_FREE
+-#define	ATOMIC_LLONG_LOCK_FREE		__CLANG_ATOMIC_LLONG_LOCK_FREE
+-#define	ATOMIC_POINTER_LOCK_FREE	__CLANG_ATOMIC_POINTER_LOCK_FREE
+-
+-/*
+- * 7.17.2 Initialization.
+- */
+-
+-#define	ATOMIC_VAR_INIT(value)		(value)
+-#define	atomic_init(obj, value)		__c11_atomic_init(obj, value)
+-
+-/*
+- * 7.17.3 Order and consistency.
+- *
+- * The memory_order_* constants that denote the barrier behaviour of the
+- * atomic operations.
+- * The enum values must be identical to those used by the
+- * C++ <atomic> header.
+- */
+-
+-typedef enum {
+-	memory_order_relaxed = __ATOMIC_RELAXED,
+-	memory_order_consume = __ATOMIC_CONSUME,
+-	memory_order_acquire = __ATOMIC_ACQUIRE,
+-	memory_order_release = __ATOMIC_RELEASE,
+-	memory_order_acq_rel = __ATOMIC_ACQ_REL,
+-	memory_order_seq_cst = __ATOMIC_SEQ_CST
+-} memory_order;
+-
+-#define kill_dependency(y) (y)
+-
+-/*
+- * 7.17.4 Fences.
+- */
+-
+-static __inline void atomic_thread_fence(memory_order __order) {
+-	__c11_atomic_thread_fence(__order);
+-}
+-
+-static __inline void atomic_signal_fence(memory_order __order) {
+-	__c11_atomic_signal_fence(__order);
+-}
+-
+-/*
+- * 7.17.5 Lock-free property.
+- */
+-
+-#define	atomic_is_lock_free(obj) __c11_atomic_is_lock_free(sizeof(*(obj)))
+-
+-/*
+- * 7.17.6 Atomic integer types.
+- */
+-
+-typedef _Atomic(bool)			atomic_bool;
+-typedef _Atomic(char)			atomic_char;
+-typedef _Atomic(signed char)		atomic_schar;
+-typedef _Atomic(unsigned char)		atomic_uchar;
+-typedef _Atomic(short)			atomic_short;
+-typedef _Atomic(unsigned short)		atomic_ushort;
+-typedef _Atomic(int)			atomic_int;
+-typedef _Atomic(unsigned int)		atomic_uint;
+-typedef _Atomic(long)			atomic_long;
+-typedef _Atomic(unsigned long)		atomic_ulong;
+-typedef _Atomic(long long)		atomic_llong;
+-typedef _Atomic(unsigned long long)	atomic_ullong;
+-#if defined(__BIONIC__) || (defined(__cplusplus) && __cplusplus >= 201103L)
+-  typedef _Atomic(char16_t)		atomic_char16_t;
+-  typedef _Atomic(char32_t)		atomic_char32_t;
+-#endif
+-typedef _Atomic(wchar_t)		atomic_wchar_t;
+-typedef _Atomic(int_least8_t)		atomic_int_least8_t;
+-typedef _Atomic(uint_least8_t)	atomic_uint_least8_t;
+-typedef _Atomic(int_least16_t)	atomic_int_least16_t;
+-typedef _Atomic(uint_least16_t)	atomic_uint_least16_t;
+-typedef _Atomic(int_least32_t)	atomic_int_least32_t;
+-typedef _Atomic(uint_least32_t)	atomic_uint_least32_t;
+-typedef _Atomic(int_least64_t)	atomic_int_least64_t;
+-typedef _Atomic(uint_least64_t)	atomic_uint_least64_t;
+-typedef _Atomic(int_fast8_t)		atomic_int_fast8_t;
+-typedef _Atomic(uint_fast8_t)		atomic_uint_fast8_t;
+-typedef _Atomic(int_fast16_t)		atomic_int_fast16_t;
+-typedef _Atomic(uint_fast16_t)	atomic_uint_fast16_t;
+-typedef _Atomic(int_fast32_t)		atomic_int_fast32_t;
+-typedef _Atomic(uint_fast32_t)	atomic_uint_fast32_t;
+-typedef _Atomic(int_fast64_t)		atomic_int_fast64_t;
+-typedef _Atomic(uint_fast64_t)	atomic_uint_fast64_t;
+-typedef _Atomic(intptr_t)		atomic_intptr_t;
+-typedef _Atomic(uintptr_t)		atomic_uintptr_t;
+-typedef _Atomic(size_t)		atomic_size_t;
+-typedef _Atomic(ptrdiff_t)		atomic_ptrdiff_t;
+-typedef _Atomic(intmax_t)		atomic_intmax_t;
+-typedef _Atomic(uintmax_t)		atomic_uintmax_t;
+-
+-/*
+- * 7.17.7 Operations on atomic types.
+- */
+-
+-/*
+- * Compiler-specific operations.
+- */
+-
+-#define	atomic_compare_exchange_strong_explicit(object, expected,	\
+-    desired, success, failure)						\
+-	__c11_atomic_compare_exchange_strong(object, expected, desired,	\
+-	    success, failure)
+-#define	atomic_compare_exchange_weak_explicit(object, expected,		\
+-    desired, success, failure)						\
+-	__c11_atomic_compare_exchange_weak(object, expected, desired,	\
+-	    success, failure)
+-#define	atomic_exchange_explicit(object, desired, order)		\
+-	__c11_atomic_exchange(object, desired, order)
+-#define	atomic_fetch_add_explicit(object, operand, order)		\
+-	__c11_atomic_fetch_add(object, operand, order)
+-#define	atomic_fetch_and_explicit(object, operand, order)		\
+-	__c11_atomic_fetch_and(object, operand, order)
+-#define	atomic_fetch_or_explicit(object, operand, order)		\
+-	__c11_atomic_fetch_or(object, operand, order)
+-#define	atomic_fetch_sub_explicit(object, operand, order)		\
+-	__c11_atomic_fetch_sub(object, operand, order)
+-#define	atomic_fetch_xor_explicit(object, operand, order)		\
+-	__c11_atomic_fetch_xor(object, operand, order)
+-#define	atomic_load_explicit(object, order)				\
+-	__c11_atomic_load(object, order)
+-#define	atomic_store_explicit(object, desired, order)			\
+-	__c11_atomic_store(object, desired, order)
+-
+-/*
+- * Convenience functions.
+- */
+-
+-#define	atomic_compare_exchange_strong(object, expected, desired)	\
+-	atomic_compare_exchange_strong_explicit(object, expected,	\
+-	    desired, memory_order_seq_cst, memory_order_seq_cst)
+-#define	atomic_compare_exchange_weak(object, expected, desired)		\
+-	atomic_compare_exchange_weak_explicit(object, expected,		\
+-	    desired, memory_order_seq_cst, memory_order_seq_cst)
+-#define	atomic_exchange(object, desired)				\
+-	atomic_exchange_explicit(object, desired, memory_order_seq_cst)
+-#define	atomic_fetch_add(object, operand)				\
+-	atomic_fetch_add_explicit(object, operand, memory_order_seq_cst)
+-#define	atomic_fetch_and(object, operand)				\
+-	atomic_fetch_and_explicit(object, operand, memory_order_seq_cst)
+-#define	atomic_fetch_or(object, operand)				\
+-	atomic_fetch_or_explicit(object, operand, memory_order_seq_cst)
+-#define	atomic_fetch_sub(object, operand)				\
+-	atomic_fetch_sub_explicit(object, operand, memory_order_seq_cst)
+-#define	atomic_fetch_xor(object, operand)				\
+-	atomic_fetch_xor_explicit(object, operand, memory_order_seq_cst)
+-#define	atomic_load(object)						\
+-	atomic_load_explicit(object, memory_order_seq_cst)
+-#define	atomic_store(object, desired)					\
+-	atomic_store_explicit(object, desired, memory_order_seq_cst)
+-
+-/*
+- * 7.17.8 Atomic flag type and operations.
+- *
+- * atomic_bool can be used to provide a lock-free atomic flag type on every
+- * Android architecture, so this shouldn't be needed in new Android code,
+- * but is in ISO C, and available for portability to PA-RISC and
+- * microcontrollers.
+- */
+-
+-typedef struct {
+-	atomic_bool	__flag;
+-} atomic_flag;
+-
+-#define	ATOMIC_FLAG_INIT {false}
+-
+-static __inline bool atomic_flag_test_and_set_explicit(volatile atomic_flag * _Nonnull __object, memory_order __order) {
+-	return (atomic_exchange_explicit(&__object->__flag, 1, __order));
+-}
+-
+-static __inline void atomic_flag_clear_explicit(volatile atomic_flag * _Nonnull __object, memory_order __order) {
+-	atomic_store_explicit(&__object->__flag, 0, __order);
+-}
+-
+-static __inline bool atomic_flag_test_and_set(volatile atomic_flag * _Nonnull __object) {
+-	return (atomic_flag_test_and_set_explicit(__object, memory_order_seq_cst));
+-}
+-
+-static __inline void atomic_flag_clear(volatile atomic_flag * _Nonnull __object) {
+-	atomic_flag_clear_explicit(__object, memory_order_seq_cst);
+-}
+diff --git a/bionic/libc/include/stdatomic.h b/bionic/libc/include/stdatomic.h
+deleted file mode 100644
+index b7dac4a..0000000
+--- a/bionic/libc/include/stdatomic.h
++++ /dev/null
+@@ -1,135 +0,0 @@
+-/*-
+- * Copyright (c) 2011 Ed Schouten <ed@FreeBSD.org>
+- *                    David Chisnall <theraven@FreeBSD.org>
+- * All rights reserved.
+- *
+- * Redistribution and use in source and binary forms, with or without
+- * modification, are permitted provided that the following conditions
+- * are met:
+- * 1. Redistributions of source code must retain the above copyright
+- *    notice, this list of conditions and the following disclaimer.
+- * 2. Redistributions in binary form must reproduce the above copyright
+- *    notice, this list of conditions and the following disclaimer in the
+- *    documentation and/or other materials provided with the distribution.
+- *
+- * THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS ``AS IS'' AND
+- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+- * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+- * ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+- * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+- * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+- * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+- * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+- * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+- * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+- * SUCH DAMAGE.
+- *
+- * $FreeBSD$
+- */
+-
+-#ifndef _STDATOMIC_H_
+-#define	_STDATOMIC_H_
+-
+-#include <sys/cdefs.h>
+-
+-#if defined(__cplusplus) && __cplusplus >= 201103L && __has_include(<atomic>)
+-# if __has_feature(cxx_atomic)
+-#  define _STDATOMIC_HAVE_ATOMIC
+-# endif
+-#endif
+-
+-#ifdef _STDATOMIC_HAVE_ATOMIC
+-
+-/* We have a usable C++ <atomic>; use it instead.  */
+-
+-#include <atomic>
+-
+-#undef _Atomic
+-        /* Also defined by <atomic> for gcc.  But not used in macros. */
+-        /* Also a clang intrinsic.                                    */
+-        /* Should not be used by client code before this file is      */
+-        /* included.  The definitions in <atomic> themselves see      */
+-        /* the old definition, as they should.                        */
+-        /* Client code sees the following definition.                 */
+-
+-#define _Atomic(t) std::atomic<t>
+-
+-using std::atomic_is_lock_free;
+-using std::atomic_init;
+-using std::atomic_store;
+-using std::atomic_store_explicit;
+-using std::atomic_load;
+-using std::atomic_load_explicit;
+-using std::atomic_exchange;
+-using std::atomic_exchange_explicit;
+-using std::atomic_compare_exchange_strong;
+-using std::atomic_compare_exchange_strong_explicit;
+-using std::atomic_compare_exchange_weak;
+-using std::atomic_compare_exchange_weak_explicit;
+-using std::atomic_fetch_add;
+-using std::atomic_fetch_add_explicit;
+-using std::atomic_fetch_sub;
+-using std::atomic_fetch_sub_explicit;
+-using std::atomic_fetch_or;
+-using std::atomic_fetch_or_explicit;
+-using std::atomic_fetch_xor;
+-using std::atomic_fetch_xor_explicit;
+-using std::atomic_fetch_and;
+-using std::atomic_fetch_and_explicit;
+-using std::atomic_thread_fence;
+-using std::atomic_signal_fence;
+-
+-using std::memory_order;
+-using std::memory_order_relaxed;
+-using std::memory_order_consume;
+-using std::memory_order_acquire;
+-using std::memory_order_release;
+-using std::memory_order_acq_rel;
+-using std::memory_order_seq_cst;
+-
+-using std::atomic_bool;
+-using std::atomic_char;
+-using std::atomic_schar;
+-using std::atomic_uchar;
+-using std::atomic_short;
+-using std::atomic_ushort;
+-using std::atomic_int;
+-using std::atomic_uint;
+-using std::atomic_long;
+-using std::atomic_ulong;
+-using std::atomic_llong;
+-using std::atomic_ullong;
+-using std::atomic_char16_t;
+-using std::atomic_char32_t;
+-using std::atomic_wchar_t;
+-using std::atomic_int_least8_t;
+-using std::atomic_uint_least8_t;
+-using std::atomic_int_least16_t;
+-using std::atomic_uint_least16_t;
+-using std::atomic_int_least32_t;
+-using std::atomic_uint_least32_t;
+-using std::atomic_int_least64_t;
+-using std::atomic_uint_least64_t;
+-using std::atomic_int_fast8_t;
+-using std::atomic_uint_fast8_t;
+-using std::atomic_int_fast16_t;
+-using std::atomic_uint_fast16_t;
+-using std::atomic_int_fast32_t;
+-using std::atomic_uint_fast32_t;
+-using std::atomic_int_fast64_t;
+-using std::atomic_uint_fast64_t;
+-using std::atomic_intptr_t;
+-using std::atomic_uintptr_t;
+-using std::atomic_size_t;
+-using std::atomic_ptrdiff_t;
+-using std::atomic_intmax_t;
+-using std::atomic_uintmax_t;
+-
+-#else /* <atomic> unavailable, possibly because this is C, not C++ */
+-
+-/* Actual implementation is in bits/stdatomic.h since our test code is C++. */
+-#include <bits/stdatomic.h>
+-
+-#endif /* <atomic> unavailable */
+-
+-#endif /* !_STDATOMIC_H_ */
+diff --git a/bionic/libc/include/string.h b/bionic/libc/include/string.h
+index 3570938..b414f98 100644
+--- a/bionic/libc/include/string.h
++++ b/bionic/libc/include/string.h
+@@ -285,60 +285,60 @@ char* _Nonnull basename(const char* _Nonnull __path) __RENAME(__gnu_basename);
+ /* Used to make these preferable over regular <string.h> signatures for overload resolution. */
+ #define __prefer_this_overload __enable_if(true, "")
+ extern "C++" {
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ void* _Nullable __bionic_memchr(const void* _Nonnull const s __pass_object_size, int c, size_t n)
+         __streaming_compatible {
+     return memchr(s, c, n);
+ }
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ const void* _Nullable memchr(const void* _Nonnull const s __pass_object_size, int c, size_t n)
+         __streaming_compatible
+         __prefer_this_overload {
+     return __bionic_memchr(s, c, n);
+ }
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ void* _Nullable memchr(void* _Nonnull const s __pass_object_size, int c, size_t n)
+         __streaming_compatible
+         __prefer_this_overload {
+     return __bionic_memchr(s, c, n);
+ }
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ char* _Nullable __bionic_strchr(const char* _Nonnull const s __pass_object_size, int c)
+         __streaming_compatible {
+     return strchr(s, c);
+ }
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ const char* _Nullable strchr(const char* _Nonnull const s __pass_object_size, int c)
+         __streaming_compatible
+         __prefer_this_overload {
+     return __bionic_strchr(s, c);
+ }
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ char* _Nullable strchr(char* _Nonnull const s __pass_object_size, int c)
+         __streaming_compatible
+         __prefer_this_overload {
+     return __bionic_strchr(s, c);
+ }
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ char* _Nullable __bionic_strrchr(const char* _Nonnull const s __pass_object_size, int c)
+         __streaming_compatible {
+     return strrchr(s, c);
+ }
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ const char* _Nullable strrchr(const char* _Nonnull const s __pass_object_size, int c)
+         __streaming_compatible
+         __prefer_this_overload {
+     return __bionic_strrchr(s, c);
+ }
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ char* _Nullable strrchr(char* _Nonnull const s __pass_object_size, int c)
+         __streaming_compatible
+         __prefer_this_overload {
+@@ -347,60 +347,60 @@ char* _Nullable strrchr(char* _Nonnull const s __pass_object_size, int c)
+ 
+ /* Functions with no FORTIFY counterpart. */
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ char* _Nullable __bionic_strcasestr(const char* _Nonnull h, const char* _Nonnull n)
+       __streaming_compatible {
+     return strcasestr(h, n);
+ }
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ const char* _Nullable strcasestr(const char* _Nonnull h, const char* _Nonnull n)
+         __streaming_compatible
+         __prefer_this_overload {
+     return __bionic_strcasestr(h, n);
+ }
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ char* _Nullable strcasestr(char* _Nonnull h, const char* _Nonnull n)
+         __streaming_compatible
+         __prefer_this_overload {
+     return __bionic_strcasestr(h, n);
+ }
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ char* _Nullable __bionic_strstr(const char* _Nonnull h, const char* _Nonnull n)
+         __streaming_compatible {
+     return strstr(h, n);
+ }
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ const char* _Nullable strstr(const char* _Nonnull h, const char* _Nonnull n)
+         __streaming_compatible
+         __prefer_this_overload {
+     return __bionic_strstr(h, n);
+ }
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ char* _Nullable strstr(char* _Nonnull h, const char* _Nonnull n)
+         __streaming_compatible
+         __prefer_this_overload {
+     return __bionic_strstr(h, n);
+ }
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ char* _Nullable __bionic_strpbrk(const char* _Nonnull h, const char* _Nonnull n)
+         __streaming_compatible {
+     return strpbrk(h, n);
+ }
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ char* _Nullable strpbrk(char* _Nonnull h, const char* _Nonnull n)
+         __streaming_compatible
+         __prefer_this_overload {
+     return __bionic_strpbrk(h, n);
+ }
+ 
+-inline __always_inline
++inline __attribute__((__always_inline__))
+ const char* _Nullable strpbrk(const char* _Nonnull h, const char* _Nonnull n)
+         __streaming_compatible
+         __prefer_this_overload {
+diff --git a/bionic/libc/memory/malloc_debug/Nanotime.h b/bionic/libc/memory/malloc_debug/Nanotime.h
+index d7c3f60..cefd22c 100644
+--- a/bionic/libc/memory/malloc_debug/Nanotime.h
++++ b/bionic/libc/memory/malloc_debug/Nanotime.h
+@@ -31,7 +31,7 @@
+ #include <stdint.h>
+ #include <time.h>
+ 
+-static inline __always_inline uint64_t Nanotime() {
++static inline __attribute__((__always_inline__)) uint64_t Nanotime() {
+   struct timespec t = {};
+   clock_gettime(CLOCK_MONOTONIC, &t);
+   return static_cast<uint64_t>(t.tv_sec) * 1000000000LL + t.tv_nsec;
+diff --git a/bionic/libc/memory/malloc_debug/PointerData.cpp b/bionic/libc/memory/malloc_debug/PointerData.cpp
+index 94a20fb..f5ac24e 100644
+--- a/bionic/libc/memory/malloc_debug/PointerData.cpp
++++ b/bionic/libc/memory/malloc_debug/PointerData.cpp
+@@ -641,7 +641,7 @@ void PointerData::PostForkParent() NO_THREAD_SAFETY_ANALYSIS {
+   free_pointer_mutex_.unlock();
+ }
+ 
+-void PointerData::PostForkChild() __attribute__((no_thread_safety_analysis)) {
++__attribute__((no_thread_safety_analysis)) void PointerData::PostForkChild() {
+   // Make sure that any potential mutexes have been released and are back
+   // to an initial state.
+   frame_mutex_.try_lock();
+diff --git a/bionic/libc/platform/bionic/macros.h b/bionic/libc/platform/bionic/macros.h
+index 217b985..b0e9c2f 100644
+--- a/bionic/libc/platform/bionic/macros.h
++++ b/bionic/libc/platform/bionic/macros.h
+@@ -84,7 +84,7 @@ static inline T* _Nonnull untag_address(T* _Nonnull p) {
+ // compiled with `-ffreestanding` (but there are global variables there that
+ // don't need this attribute).
+ #if __has_feature(memtag_globals)
+-#define BIONIC_USED_BEFORE_LINKER_RELOCATES __attribute__((no_sanitize("memtag")))
++#define BIONIC_USED_BEFORE_LINKER_RELOCATES 
+ #else  // __has_feature(memtag_globals)
+ #define BIONIC_USED_BEFORE_LINKER_RELOCATES
+ #endif  // __has_feature(memtag_globals)
+diff --git a/bionic/libc/platform/bionic/mte.h b/bionic/libc/platform/bionic/mte.h
+index 1d521bf..bd780a3 100644
+--- a/bionic/libc/platform/bionic/mte.h
++++ b/bionic/libc/platform/bionic/mte.h
+@@ -63,7 +63,7 @@ static inline bool mte_enabled() {
+ inline void* get_tagged_address(const void* ptr) {
+ #if defined(__aarch64__)
+   if (mte_supported()) {
+-    __asm__ __volatile__(".arch_extension mte; ldg %0, [%0]" : "+r"(ptr));
++    __asm__ __volatile__(".arch_extension memtag; ldg %0, [%0]" : "+r"(ptr));
+   }
+ #endif  // aarch64
+   return const_cast<void*>(ptr);
+@@ -75,7 +75,7 @@ inline void* get_tagged_address(const void* ptr) {
+ inline void* insert_random_tag(const void* ptr, __attribute__((unused)) uint64_t mask = 0) {
+ #if defined(__aarch64__)
+   if (mte_supported() && ptr) {
+-    __asm__ __volatile__(".arch_extension mte; irg %0, %0, %1" : "+r"(ptr) : "r"(mask));
++    __asm__ __volatile__(".arch_extension memtag; irg %0, %0, %1" : "+r"(ptr) : "r"(mask));
+   }
+ #endif  // aarch64
+   return const_cast<void*>(ptr);
+@@ -85,7 +85,7 @@ inline void* insert_random_tag(const void* ptr, __attribute__((unused)) uint64_t
+ inline void set_memory_tag(__attribute__((unused)) void* ptr) {
+ #if defined(__aarch64__)
+   if (mte_supported()) {
+-    __asm__ __volatile__(".arch_extension mte; stg %0, [%0]" : "+r"(ptr));
++    __asm__ __volatile__(".arch_extension memtag; stg %0, [%0]" : "+r"(ptr));
+   }
+ #endif  // aarch64
+ }
+@@ -97,13 +97,13 @@ class ScopedDisableMTE {
+  public:
+   ScopedDisableMTE() {
+     if (mte_supported()) {
+-      __asm__ __volatile__(".arch_extension mte; mrs %0, tco; msr tco, #1" : "=r"(prev_tco_));
++      __asm__ __volatile__(".arch_extension memtag; mrs %0, tco; msr tco, #1" : "=r"(prev_tco_));
+     }
+   }
+ 
+   ~ScopedDisableMTE() {
+     if (mte_supported()) {
+-      __asm__ __volatile__(".arch_extension mte; msr tco, %0" : : "r"(prev_tco_));
++      __asm__ __volatile__(".arch_extension memtag; msr tco, %0" : : "r"(prev_tco_));
+     }
+   }
+ };
+diff --git a/bionic/libc/platform/bionic/pac.h b/bionic/libc/platform/bionic/pac.h
+index 7de3c29..19aa43f 100644
+--- a/bionic/libc/platform/bionic/pac.h
++++ b/bionic/libc/platform/bionic/pac.h
+@@ -33,7 +33,7 @@
+ 
+ inline uintptr_t __bionic_clear_pac_bits(uintptr_t ptr) {
+ #if defined(__aarch64__)
+-  register uintptr_t lr __asm("lr") = ptr;
++  register uintptr_t lr __asm("x30") = ptr;
+   // This is a NOP on pre-Armv8.3-A architectures.
+   asm("xpaclri" : "+r"(lr));
+   return lr;
+diff --git a/bionic/libc/platform/bionic/reserved_signals.h b/bionic/libc/platform/bionic/reserved_signals.h
+index 22d8c36..5b2c2c8 100644
+--- a/bionic/libc/platform/bionic/reserved_signals.h
++++ b/bionic/libc/platform/bionic/reserved_signals.h
+@@ -77,7 +77,7 @@
+ 
+ #define __SIGRT_RESERVED 10
+ 
+-static inline __always_inline sigset64_t filter_reserved_signals(sigset64_t sigset, int how) {
++static inline __attribute__((__always_inline__)) sigset64_t filter_reserved_signals(sigset64_t sigset, int how) {
+   int (*block)(sigset64_t*, int);
+   int (*unblock)(sigset64_t*, int);
+   switch (how) {
+diff --git a/bionic/libc/private/KernelArgumentBlock.h b/bionic/libc/private/KernelArgumentBlock.h
+index 53bf569..dfadea3 100644
+--- a/bionic/libc/private/KernelArgumentBlock.h
++++ b/bionic/libc/private/KernelArgumentBlock.h
+@@ -31,7 +31,7 @@
+ // constituents for easy access.
+ class KernelArgumentBlock {
+  public:
+-  __attribute__((no_sanitize("hwaddress"))) explicit KernelArgumentBlock(void* raw_args) {
++   explicit KernelArgumentBlock(void* raw_args) {
+     uintptr_t* args = reinterpret_cast<uintptr_t*>(raw_args);
+     argc = static_cast<int>(*args);
+     argv = reinterpret_cast<char**>(args + 1);
+@@ -50,7 +50,7 @@ class KernelArgumentBlock {
+ 
+   // Similar to ::getauxval but doesn't require the libc global variables to be set up,
+   // so it's safe to call this really early on.
+-  __attribute__((no_sanitize("hwaddress"))) unsigned long getauxval(unsigned long type) {
++   unsigned long getauxval(unsigned long type) {
+     for (ElfW(auxv_t)* v = auxv; v->a_type != AT_NULL; ++v) {
+       if (v->a_type == type) {
+         return v->a_un.a_val;
+diff --git a/bionic/libc/private/ScopedSignalHandler.h b/bionic/libc/private/ScopedSignalHandler.h
+index edb5c4c..5d197d2 100644
+--- a/bionic/libc/private/ScopedSignalHandler.h
++++ b/bionic/libc/private/ScopedSignalHandler.h
+@@ -24,14 +24,18 @@ class ScopedSignalHandler {
+  public:
+   ScopedSignalHandler(int signal_number, void (*handler)(int), int sa_flags = 0)
+       : signal_number_(signal_number) {
+-    action_ = { .sa_flags = sa_flags, .sa_handler = handler };
++    action_ = {};
++    action_.sa_flags = sa_flags;
++    action_.sa_handler = handler;
+     sigaction64(signal_number_, &action_, &old_action_);
+   }
+ 
+   ScopedSignalHandler(int signal_number, void (*action)(int, siginfo_t*, void*),
+                       int sa_flags = SA_SIGINFO)
+       : signal_number_(signal_number) {
+-    action_ = { .sa_flags = sa_flags, .sa_sigaction = action };
++    action_ = {};
++    action_.sa_flags = sa_flags;
++    action_.sa_sigaction = action;
+     sigaction64(signal_number_, &action_, &old_action_);
+   }
+ 
+diff --git a/bionic/libc/private/bionic_asm_arm.h b/bionic/libc/private/bionic_asm_arm.h
+index 92e3951..4797ab1 100644
+--- a/bionic/libc/private/bionic_asm_arm.h
++++ b/bionic/libc/private/bionic_asm_arm.h
+@@ -42,7 +42,7 @@
+ #undef __bionic_asm_custom_entry
+ #undef __bionic_asm_custom_end
+ #define __bionic_asm_custom_entry(f) .fnstart
+-#define __bionic_asm_custom_end(f) .fnend
++#define __bionic_asm_custom_end(f) .fnend; .ltorg
+ 
+ #undef __bionic_asm_function_type
+ #define __bionic_asm_function_type #function
+diff --git a/bionic/libc/private/bionic_futex.h b/bionic/libc/private/bionic_futex.h
+index 9af2035..04f8629 100644
+--- a/bionic/libc/private/bionic_futex.h
++++ b/bionic/libc/private/bionic_futex.h
+@@ -39,7 +39,7 @@
+ 
+ struct timespec;
+ 
+-static inline __always_inline int __futex(volatile void* ftx, int op, int value,
++static inline __attribute__((__always_inline__)) int __futex(volatile void* ftx, int op, int value,
+                                           const timespec* timeout, int bitset) {
+   // Our generated syscall assembler sets errno, but our callers (pthread functions) don't want to.
+   int saved_errno = errno;
+diff --git a/bionic/libc/private/bionic_ifuncs.h b/bionic/libc/private/bionic_ifuncs.h
+index 40799ad..5a1b9df 100644
+--- a/bionic/libc/private/bionic_ifuncs.h
++++ b/bionic/libc/private/bionic_ifuncs.h
+@@ -60,7 +60,7 @@
+ #define DEFINE_IFUNC_FOR(name)                                  \
+   name##_func_t name __attribute__((ifunc(#name "_resolver"))); \
+   __attribute__((visibility("hidden")))                         \
+-  __attribute__((no_sanitize("hwaddress"))) name##_func_t* name##_resolver IFUNC_ARGS
++   name##_func_t* name##_resolver IFUNC_ARGS
+ 
+ #define DEFINE_STATIC_SHIM(x)
+ 
+@@ -69,7 +69,7 @@
+ #define DEFINE_IFUNC_FOR(name)               \
+   name##_func_t* name##_resolver IFUNC_ARGS; \
+   __attribute__((visibility("hidden")))      \
+-  __attribute__((no_sanitize("hwaddress"))) name##_func_t* name##_resolver IFUNC_ARGS
++   name##_func_t* name##_resolver IFUNC_ARGS
+ 
+ #define DEFINE_STATIC_SHIM(x) x
+ 
+diff --git a/bionic/libc/private/bionic_inline_raise.h b/bionic/libc/private/bionic_inline_raise.h
+index 253831c..b018fed 100644
+--- a/bionic/libc/private/bionic_inline_raise.h
++++ b/bionic/libc/private/bionic_inline_raise.h
+@@ -36,7 +36,7 @@
+ 
+ // An inline version of pthread_sigqueue(pthread_self(), ...), to reduce the number of
+ // uninteresting stack frames at the top of a crash.
+-static inline __always_inline int inline_raise(int sig, void* value = nullptr) {
++static inline __attribute__((__always_inline__)) int inline_raise(int sig, void* value = nullptr) {
+   // Protect ourselves against stale cached PID/TID values by fetching them via syscall.
+   // http://b/37769298
+   pid_t pid = syscall(__NR_getpid);
+diff --git a/bionic/linker/arch/arm_neon/linker_gnu_hash_neon.cpp b/bionic/linker/arch/arm_neon/linker_gnu_hash_neon.cpp
+index 159c66e..4bef7a6 100644
+--- a/bionic/linker/arch/arm_neon/linker_gnu_hash_neon.cpp
++++ b/bionic/linker/arch/arm_neon/linker_gnu_hash_neon.cpp
+@@ -82,7 +82,7 @@ constexpr uint32_t kStepN7 = kStepN6 * 0x3e0f83e1;
+ //    }
+ //
+ // This does an within-alignment out-of-bounds read for performance reasons.
+-__attribute__((no_sanitize("hwaddress")))
++
+ std::pair<uint32_t, uint32_t> calculate_gnu_hash_neon(const char* name) {
+ 
+   // The input string may be misaligned by 0-7 bytes (K). This function loads the first aligned
+diff --git a/bionic/tests/ifunc_test.cpp b/bionic/tests/ifunc_test.cpp
+index 6410529..9d5c2e3 100644
+--- a/bionic/tests/ifunc_test.cpp
++++ b/bionic/tests/ifunc_test.cpp
+@@ -45,7 +45,7 @@ static uint64_t g_hwcap;
+ static __ifunc_arg_t g_arg;
+ 
+ extern "C" fn_ptr_t hwcap_resolver(uint64_t hwcap, __ifunc_arg_t* arg)
+-    __attribute__((no_sanitize("hwaddress"))) {
++     {
+   g_hwcap = hwcap;
+   g_arg = *arg;
+   return ret42;
+diff --git a/bionic/tests/libs/cfi_test_helper.cpp b/bionic/tests/libs/cfi_test_helper.cpp
+index 71cdc89..7d59cf3 100644
+--- a/bionic/tests/libs/cfi_test_helper.cpp
++++ b/bionic/tests/libs/cfi_test_helper.cpp
+@@ -26,13 +26,13 @@ extern "C" __attribute__((weak)) void __cfi_slowpath(uint64_t, void*);
+ static int g_count;
+ 
+ // Mock a CFI-enabled library without relying on the compiler.
+-extern "C" __attribute__((no_sanitize("hwaddress")))  __attribute__((aligned(4096)))
++extern "C"   __attribute__((aligned(4096)))
+ void __cfi_check(uint64_t /*CallSiteTypeId*/, void* /*TargetAddr*/, void* /*Diag*/) {
+   ++g_count;
+ }
+ 
+ // This code runs before hwasan is initialized.
+-__attribute__((no_sanitize("hwaddress")))
++
+ void preinit_ctor() {
+   CHECK(g_count == 0);
+   __cfi_slowpath(42, reinterpret_cast<void*>(&preinit_ctor));
+diff --git a/bionic/tests/libs/memtag_globals_binary.cpp b/bionic/tests/libs/memtag_globals_binary.cpp
+index 3c114fd..77ea13e 100644
+--- a/bionic/tests/libs/memtag_globals_binary.cpp
++++ b/bionic/tests/libs/memtag_globals_binary.cpp
+@@ -41,7 +41,7 @@
+ 
+ /// Global variables defined here, of various semantics.
+ char global[30] = {};
+-__attribute__((no_sanitize("memtag"))) int global_untagged = 0;
++ int global_untagged = 0;
+ const int const_global = 0;
+ static const int hidden_const_global = 0;
+ static char hidden_global[12] = {};
+@@ -55,7 +55,7 @@ __thread static int hidden_tls_global;
+ /// Tagged, from the other file.
+ extern int global_extern;
+ /// Untagged, from the other file.
+-extern __attribute__((no_sanitize("memtag"))) int global_extern_untagged;
++extern  int global_extern_untagged;
+ /// Tagged here, but untagged in the definition found in the sister objfile
+ /// (explicitly).
+ extern int global_extern_untagged_definition_but_tagged_import;
+diff --git a/bionic/tests/libs/memtag_globals_dso.cpp b/bionic/tests/libs/memtag_globals_dso.cpp
+index 9ed264e..5210a44 100644
+--- a/bionic/tests/libs/memtag_globals_dso.cpp
++++ b/bionic/tests/libs/memtag_globals_dso.cpp
+@@ -37,8 +37,8 @@
+ 
+ int global_extern;
+ static int global_extern_hidden;
+-__attribute__((no_sanitize("memtag"))) int global_extern_untagged;
+-__attribute__((no_sanitize("memtag"))) int global_extern_untagged_definition_but_tagged_import;
++ int global_extern_untagged;
++ int global_extern_untagged_definition_but_tagged_import;
+ 
+ void assertion_failure() {
+   exit(1);
+diff --git a/bionic/tests/mte_test.cpp b/bionic/tests/mte_test.cpp
+index 6cb0bf2..8ea98f7 100644
+--- a/bionic/tests/mte_test.cpp
++++ b/bionic/tests/mte_test.cpp
+@@ -25,7 +25,7 @@
+ #include <bionic/mte.h>
+ #include "utils.h"
+ 
+-__attribute__((no_sanitize("hwaddress")))
++
+ static void test_tag_mismatch() {
+   std::unique_ptr<int[]> p = std::make_unique<int[]>(4);
+   p[0] = 1;
+diff --git a/bionic/tests/unistd_test.cpp b/bionic/tests/unistd_test.cpp
+index a28a1dd..ec65b49 100644
+--- a/bionic/tests/unistd_test.cpp
++++ b/bionic/tests/unistd_test.cpp
+@@ -719,7 +719,7 @@ TEST(UNISTD_TEST, gettid_works_after_clone_process_settid) {
+   TestGetTidWorksAfterFork(CloneAndSetTid, exit);
+ }
+ 
+-__attribute__((no_sanitize("hwaddress", "memtag")))
++
+ static int CloneStartRoutine(int (*start_routine)(void*)) {
+   void* child_stack[1024];
+   return clone(start_routine, &child_stack[1024], SIGCHLD, nullptr);
+diff --git a/external/zlib/crc32_simd.c b/external/zlib/crc32_simd.c
+index 1ca6642..0f98c6f 100644
+--- a/external/zlib/crc32_simd.c
++++ b/external/zlib/crc32_simd.c
+@@ -399,6 +399,7 @@ uint32_t ZLIB_INTERNAL crc32_sse42_simd_(  /* SSE4.2+PCLMUL */
+ /* For GCC, we are setting CRC extensions at module level, so ThinLTO is not
+  * allowed. We can just include arm_acle.h.
+  */
++#define __ARM_FEATURE_CRC32 1
+ #include <arm_acle.h>
+ #include <arm_neon.h>
+ #define TARGET_ARMV8_WITH_CRC __attribute__((target("arch=armv8-a+crc+crypto")))
+diff --git a/external/zlib/crc_folding.c b/external/zlib/crc_folding.c
+index e33bc6b..a36b2df 100644
+--- a/external/zlib/crc_folding.c
++++ b/external/zlib/crc_folding.c
+@@ -56,7 +56,7 @@ ZLIB_INTERNAL void crc_fold_init(deflate_state *const s)
+ }
+ 
+ #if defined(__GNUC__)
+-__attribute__((__target__("pclmul")))
++__attribute__((__target__("sse4.2,pclmul")))
+ #endif
+ local void fold_1(deflate_state *const s,
+         __m128i *xmm_crc0, __m128i *xmm_crc1,
+@@ -85,7 +85,7 @@ local void fold_1(deflate_state *const s,
+ }
+ 
+ #if defined(__GNUC__)
+-__attribute__((__target__("pclmul")))
++__attribute__((__target__("sse4.2,pclmul")))
+ #endif
+ local void fold_2(deflate_state *const s,
+         __m128i *xmm_crc0, __m128i *xmm_crc1,
+@@ -122,7 +122,7 @@ local void fold_2(deflate_state *const s,
+ }
+ 
+ #if defined(__GNUC__)
+-__attribute__((__target__("pclmul")))
++__attribute__((__target__("sse4.2,pclmul")))
+ #endif
+ local void fold_3(deflate_state *const s,
+         __m128i *xmm_crc0, __m128i *xmm_crc1,
+@@ -165,7 +165,7 @@ local void fold_3(deflate_state *const s,
+ }
+ 
+ #if defined(__GNUC__)
+-__attribute__((__target__("pclmul")))
++__attribute__((__target__("sse4.2,pclmul")))
+ #endif
+ local void fold_4(deflate_state *const s,
+         __m128i *xmm_crc0, __m128i *xmm_crc1,
+@@ -443,7 +443,7 @@ local const unsigned zalign(16) crc_mask2[4] = {
+ };
+ 
+ #if defined(__GNUC__)
+-__attribute__((__target__("pclmul")))
++__attribute__((__target__("sse4.2,pclmul")))
+ #endif
+ unsigned ZLIB_INTERNAL crc_fold_512to32(deflate_state *const s)
+ {
+diff --git a/include/generated_android_ids.h b/include/generated_android_ids.h
+new file mode 100644
+index 0000000..5a688a9
+--- /dev/null
++++ b/include/generated_android_ids.h
+@@ -0,0 +1,144 @@
++/*
++ * THIS IS AN AUTOGENERATED FILE! DO NOT MODIFY!
++ */
++
++#include <private/android_filesystem_config.h>
++
++
++struct android_id_info {
++    const char name[22];
++    unsigned aid;
++};
++
++static const struct android_id_info android_ids[] = {
++    { "root", AID_ROOT },
++    { "daemon", AID_DAEMON },
++    { "bin", AID_BIN },
++    { "sys", AID_SYS },
++    { "system", AID_SYSTEM },
++    { "radio", AID_RADIO },
++    { "bluetooth", AID_BLUETOOTH },
++    { "graphics", AID_GRAPHICS },
++    { "input", AID_INPUT },
++    { "audio", AID_AUDIO },
++    { "camera", AID_CAMERA },
++    { "log", AID_LOG },
++    { "compass", AID_COMPASS },
++    { "mount", AID_MOUNT },
++    { "wifi", AID_WIFI },
++    { "adb", AID_ADB },
++    { "install", AID_INSTALL },
++    { "media", AID_MEDIA },
++    { "dhcp", AID_DHCP },
++    { "sdcard_rw", AID_SDCARD_RW },
++    { "vpn", AID_VPN },
++    { "keystore", AID_KEYSTORE },
++    { "usb", AID_USB },
++    { "drm", AID_DRM },
++    { "mdnsr", AID_MDNSR },
++    { "gps", AID_GPS },
++    { "media_rw", AID_MEDIA_RW },
++    { "mtp", AID_MTP },
++    { "drmrpc", AID_DRMRPC },
++    { "nfc", AID_NFC },
++    { "sdcard_r", AID_SDCARD_R },
++    { "clat", AID_CLAT },
++    { "loop_radio", AID_LOOP_RADIO },
++    { "mediadrm", AID_MEDIA_DRM },
++    { "package_info", AID_PACKAGE_INFO },
++    { "sdcard_pics", AID_SDCARD_PICS },
++    { "sdcard_av", AID_SDCARD_AV },
++    { "sdcard_all", AID_SDCARD_ALL },
++    { "logd", AID_LOGD },
++    { "shared_relro", AID_SHARED_RELRO },
++    { "dbus", AID_DBUS },
++    { "tlsdate", AID_TLSDATE },
++    { "mediaex", AID_MEDIA_EX },
++    { "audioserver", AID_AUDIOSERVER },
++    { "metrics_coll", AID_METRICS_COLL },
++    { "metricsd", AID_METRICSD },
++    { "webserv", AID_WEBSERV },
++    { "debuggerd", AID_DEBUGGERD },
++    { "mediacodec", AID_MEDIA_CODEC },
++    { "cameraserver", AID_CAMERASERVER },
++    { "firewall", AID_FIREWALL },
++    { "trunks", AID_TRUNKS },
++    { "nvram", AID_NVRAM },
++    { "dns", AID_DNS },
++    { "dns_tether", AID_DNS_TETHER },
++    { "webview_zygote", AID_WEBVIEW_ZYGOTE },
++    { "vehicle_network", AID_VEHICLE_NETWORK },
++    { "media_audio", AID_MEDIA_AUDIO },
++    { "media_video", AID_MEDIA_VIDEO },
++    { "media_image", AID_MEDIA_IMAGE },
++    { "tombstoned", AID_TOMBSTONED },
++    { "media_obb", AID_MEDIA_OBB },
++    { "ese", AID_ESE },
++    { "ota_update", AID_OTA_UPDATE },
++    { "automotive_evs", AID_AUTOMOTIVE_EVS },
++    { "lowpan", AID_LOWPAN },
++    { "hsm", AID_HSM },
++    { "reserved_disk", AID_RESERVED_DISK },
++    { "statsd", AID_STATSD },
++    { "incidentd", AID_INCIDENTD },
++    { "secure_element", AID_SECURE_ELEMENT },
++    { "lmkd", AID_LMKD },
++    { "llkd", AID_LLKD },
++    { "iorapd", AID_IORAPD },
++    { "gpu_service", AID_GPU_SERVICE },
++    { "network_stack", AID_NETWORK_STACK },
++    { "gsid", AID_GSID },
++    { "fsverity_cert", AID_FSVERITY_CERT },
++    { "credstore", AID_CREDSTORE },
++    { "external_storage", AID_EXTERNAL_STORAGE },
++    { "ext_data_rw", AID_EXT_DATA_RW },
++    { "ext_obb_rw", AID_EXT_OBB_RW },
++    { "context_hub", AID_CONTEXT_HUB },
++    { "virtualizationservice", AID_VIRTUALIZATIONSERVICE },
++    { "artd", AID_ARTD },
++    { "uwb", AID_UWB },
++    { "thread_network", AID_THREAD_NETWORK },
++    { "diced", AID_DICED },
++    { "dmesgd", AID_DMESGD },
++    { "jc_weaver", AID_JC_WEAVER },
++    { "jc_strongbox", AID_JC_STRONGBOX },
++    { "jc_identitycred", AID_JC_IDENTITYCRED },
++    { "sdk_sandbox", AID_SDK_SANDBOX },
++    { "security_log_writer", AID_SECURITY_LOG_WRITER },
++    { "prng_seeder", AID_PRNG_SEEDER },
++    { "uprobestats", AID_UPROBESTATS },
++    { "cros_ec", AID_CROS_EC },
++    { "mmd", AID_MMD },
++    { "update_engine_log", AID_UPDATE_ENGINE_LOG },
++    { "ap_firmware", AID_AP_FIRMWARE },
++    { "pmgd", AID_PMGD },
++    { "sdv_sd_agent", AID_SDV_SD_AGENT },
++    { "sdv_dt_agent", AID_SDV_DT_AGENT },
++    { "sdv_rpc_agent", AID_SDV_RPC_AGENT },
++    { "sdv_init_open_dice", AID_SDV_INIT_OPEN_DICE },
++    { "aoad", AID_AOAD },
++    { "profcollectd", AID_PROFCOLLECTD },
++    { "shell", AID_SHELL },
++    { "cache", AID_CACHE },
++    { "diag", AID_DIAG },
++    { "net_bt_admin", AID_NET_BT_ADMIN },
++    { "net_bt", AID_NET_BT },
++    { "inet", AID_INET },
++    { "net_raw", AID_NET_RAW },
++    { "net_admin", AID_NET_ADMIN },
++    { "net_bw_stats", AID_NET_BW_STATS },
++    { "net_bw_acct", AID_NET_BW_ACCT },
++    { "readproc", AID_READPROC },
++    { "wakelock", AID_WAKELOCK },
++    { "uhid", AID_UHID },
++    { "readtracefs", AID_READTRACEFS },
++    { "virtualmachine", AID_VIRTUALMACHINE },
++    { "everybody", AID_EVERYBODY },
++    { "misc", AID_MISC },
++    { "nobody", AID_NOBODY },
++    { "overflowuid", AID_OVERFLOWUID },
++};
++
++#define android_id_count \
++    (sizeof(android_ids) / sizeof(android_ids[0]))
++
+-- 
+2.56.1
+

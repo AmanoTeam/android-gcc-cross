@@ -45,72 +45,31 @@ declare -r versions=(
 	'37'
 )
 
-declare -r ANDROID_NDK_VERSION='r31-beta1'
+declare -rA minimum_versions=(
+	['aarch64-unknown-linux-android']='21'
+	['riscv64-unknown-linux-android']='36'
+	['armv7-unknown-linux-androideabi']='14'
+	['armv5-unknown-linux-androideabi']='14'
+	['x86_64-unknown-linux-android']='21'
+	['i686-unknown-linux-android']='14'
+	['mipsel-unknown-linux-android']='14'
+	['mips64el-unknown-linux-android']='21'
+)
 
-declare -r ndk_archive='/tmp/ndk.zip'
-declare -r ndk_directory="/tmp/android-ndk-${ANDROID_NDK_VERSION}"
-declare -r bionic_directory='/tmp/bionic'
-declare -r unsupported_ndk_directory='/tmp/android-ndk-r16b'
+declare -r headers_directory='/tmp/ndk-headers'
 
-declare -r include_dir="${ndk_directory}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include"
+declare -r bionic_static_directory='/tmp/bionic-static'
+declare -r bionic_static_sources='/tmp/bionic-static-src'
+declare -r bionic_directory="${bionic_static_sources}/bionic"
+
+declare -r include_dir="${headers_directory}/include"
 
 declare -r workdir="${PWD}"
 
-function get_arch() {
-	
-	if [ "${1}" = 'aarch64-unknown-linux-android' ]; then
-		echo 'arm64'
-	fi
-	
-	if [ "${1}" = 'riscv64-unknown-linux-android' ]; then
-		echo 'riscv64'
-	fi
-	
-	if [ "${1}" = 'arm-unknown-linux-androideabi' ]; then
-		echo 'arm'
-	fi
-	
-	if [ "${1}" = 'armv5-unknown-linux-androideabi' ]; then
-		echo 'arm'
-	fi
-	
-	if [ "${1}" = 'armv7-unknown-linux-androideabi' ]; then
-		echo 'arm'
-	fi
-	
-	if [ "${1}" = 'x86_64-unknown-linux-android' ]; then
-		echo 'x86_64'
-	fi
-	
-	if [ "${1}" = 'i686-unknown-linux-android' ]; then
-		echo 'x86'
-	fi
-	
-	if [ "${1}" = 'mipsel-unknown-linux-android' ]; then
-		echo 'mips'
-	fi
-	
-	if [ "${1}" = 'mips64el-unknown-linux-android' ]; then
-		echo 'mips64'
-	fi
+declare -r aosp_sources="${workdir}/submodules/aosp"
 
-}
-
-if ! [ -f "${ndk_archive}" ]; then
-	curl \
-		--url "https://dl.google.com/android/repository/android-ndk-${ANDROID_NDK_VERSION}-linux-x86_64.zip" \
-		--retry '30' \
-		--retry-all-errors \
-		--retry-delay '0' \
-		--retry-max-time '0' \
-		--location \
-		--silent \
-		--output "${ndk_archive}"
-	
-	unzip \
-		-d "$(dirname "${ndk_directory}")" \
-		-q \
-		"${ndk_archive}"
+if ! [ -f "${headers_directory}/.stamp" ] || ! [ -f "${include_dir}/android/ndk-version.h" ]; then
+	make -C "${workdir}/tools/ndk-headers" OUT="${include_dir}"
 	
 	patch \
 		--directory="${include_dir}" \
@@ -182,34 +141,7 @@ if ! [ -f "${ndk_archive}" ]; then
 	
 	mv './cdefs.h' "${include_dir}/sys/cdefs.h"
 	
-	curl \
-		--url 'https://dl.google.com/android/repository/android-ndk-r16b-linux-x86_64.zip' \
-		--retry '30' \
-		--retry-all-errors \
-		--retry-delay '0' \
-		--retry-max-time '0' \
-		--location \
-		--silent \
-		--output "${ndk_archive}"
-	
-	unzip \
-		-d "$(dirname "${ndk_directory}")" \
-		-q \
-		"${ndk_archive}"
-	
-	ln \
-		--symbolic \
-		"${unsupported_ndk_directory}/platforms/android-24" \
-		"${unsupported_ndk_directory}/platforms/android-25"
-	
-	ln \
-		--symbolic \
-		"${unsupported_ndk_directory}/platforms/android-19" \
-		"${unsupported_ndk_directory}/platforms/android-20"
-fi
-
-if ! [ -d "${bionic_directory}" ]; then
-	git clone --depth '1' 'https://android.googlesource.com/platform/bionic' "${bionic_directory}"
+	touch "${headers_directory}/.stamp"
 fi
 
 if ! [ -f "${debian_sysroot_tarball}" ]; then
@@ -305,65 +237,48 @@ tar \
 
 sha256sum "${tarball_filename}" | sed 's|/tmp/||' > "${tarball_filename}.sha256"
 
-declare -r include_directory_old="${unsupported_ndk_directory}/sysroot/usr/include"
-declare -r include_directory_new="${ndk_directory}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include"
+mkdir --parents "${bionic_static_directory}" "${bionic_static_sources}"
+
+python3 "${workdir}/tools/bionic-static/generate.py" \
+	--out "${bionic_static_directory}" \
+	--src "${bionic_static_sources}" \
+	--headers "${include_dir}" \
+	--targets 'aarch64,arm,x86_64,x86' \
+	--api '38'
 
 mkdir '/tmp/bionic-libraries'
 
 for target in "${targets[@]}"; do
-	declare arch="$(get_arch ${target})"
-	
-	declare triplet="${target/-unknown/}"
-	declare triplet="${triplet/armv7/arm}"
-	declare triplet="${triplet/armv5/arm}"
-	
-	declare unsupported_ndk='0'
-	
+	declare triplet="${target}"
+
+	if [ "${target}" = 'armv5-unknown-linux-androideabi' ]; then
+		triplet='armv7-unknown-linux-androideabi'
+	fi
+
+	declare library_directory="${bionic_static_directory}/${triplet}/lib"
+
+	if ! [ -d "${library_directory}" ]; then
+		echo "missing static libraries for ${triplet}" >&2
+		exit '1'
+	fi
+
+	declare minimum_version="${minimum_versions[${target}]}"
+
 	for version in "${versions[@]}"; do
-		if [ "${target}" != 'armv5-unknown-linux-androideabi' ] && [ -d "${ndk_directory}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/${triplet}/${version}" ]; then
-			unsupported_ndk='0'
-		elif [ -d "${unsupported_ndk_directory}/platforms/android-${version}/arch-${arch}" ]; then
-			unsupported_ndk='1'
-		else
+		if (( version < minimum_version )); then
 			continue
 		fi
-		
-		echo "${target}${version} (${unsupported_ndk})"
-		
+
+		echo "${target}${version}"
+
 		declare sysroot_directory="/tmp/bionic-libraries/${target}${version}"
-		
+
 		rm --recursive --force "${sysroot_directory}"
-		
+
 		mkdir --parent "${sysroot_directory}/lib"
-		
-		declare library_directory=''
-		declare library_directory2=''
-		
-		if (( unsupported_ndk )); then
-			library_directory="${unsupported_ndk_directory}/platforms/android-${version}/arch-${arch}/usr/lib"
-			library_directory2="${unsupported_ndk_directory}/platforms/android-${version}/arch-${arch}/usr/lib64"
-		else
-			library_directory="${ndk_directory}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/${triplet}/${version}"
-			library_directory2="${ndk_directory}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/${triplet}"
-		fi
-		
-		if (( unsupported_ndk )); then
-			cp \
-				"${library_directory}/"*.so \
-				"${library_directory2}/"*.so \
-				"${sysroot_directory}/lib" 2>/dev/null || true
-			
-			cp "${ndk_directory}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/${triplet}/"lib{c,dl,m,z}.a "${sysroot_directory}/lib" || true
-		else
-			cp \
-				"${library_directory}/"*.a \
-				"${library_directory}/"*.so \
-				"${library_directory2}/"*.{a,so} \
-				"${sysroot_directory}/lib" 2>/dev/null || true
-		fi
-		
-		rm "${sysroot_directory}/lib/lib"{compiler,stdc++,c++}* 2>/dev/null || true
-		# rm "${sysroot_directory}/lib/lib"*'.a'
+
+		cp "${library_directory}/"lib{c,dl,m,z}.a "${sysroot_directory}/lib"
+		cp "${library_directory}/libm_for_native_bridge.a" "${sysroot_directory}/lib"
 	done
 done
 
@@ -374,63 +289,33 @@ cp --recursive "${include_dir}" "${PINO_HOME}"
 # clang-built ones, for every sysroot directory staged above.
 make -C "${workdir}/tools/crt" BIONIC_DIR="${bionic_directory}" OUT='/tmp/bionic-libraries'
 
-# Download the stub libraries' symbol files (the bionic ones come from the
-# checkout; the rest live in their upstream repositories).
-declare -r ndk_stub_maps="${workdir}/tools/ndk-stubs/maps"
-
-declare -rA ndk_stub_symbol_files=(
-	['libEGL']='platform/frameworks/native/+/refs/heads/main/opengl/libs/libEGL.map.txt'
-	['libGLESv1_CM']='platform/frameworks/native/+/refs/heads/main/opengl/libs/libGLESv1_CM.map.txt'
-	['libGLESv2']='platform/frameworks/native/+/refs/heads/main/opengl/libs/libGLESv2.map.txt'
-	['libGLESv3']='platform/frameworks/native/+/refs/heads/main/opengl/libs/libGLESv3.map.txt'
-	['libandroid']='platform/frameworks/base/+/refs/heads/main/native/android/libandroid.map.txt'
-	['libz']='platform/external/zlib/+/refs/heads/main/libz.map.txt'
-	['liblog']='platform/system/logging/+/refs/heads/main/liblog/liblog.map.txt'
-	['libjnigraphics']='platform/frameworks/base/+/refs/heads/main/native/graphics/jni/libjnigraphics.map.txt'
-	['libmediandk']='platform/frameworks/av/+/refs/heads/main/media/ndk/libmediandk.map.txt'
-	['libOpenSLES']='platform/frameworks/wilhelm/+/refs/heads/main/src/libOpenSLES.map.txt'
-	['libOpenMAXAL']='platform/frameworks/wilhelm/+/refs/heads/main/src/libOpenMAXAL.map.txt'
-	['libcamera2ndk']='platform/frameworks/av/+/refs/heads/main/camera/ndk/libcamera2ndk.map.txt'
-	['libvulkan']='platform/frameworks/native/+/refs/heads/main/vulkan/libvulkan/libvulkan.map.txt'
-	['libaaudio']='platform/frameworks/av/+/refs/heads/main/media/libaaudio/src/libaaudio.map.txt'
-	['libnativewindow']='platform/frameworks/native/+/refs/heads/main/libs/nativewindow/libnativewindow.map.txt'
-	['libsync']='platform/system/core/+/refs/heads/main/libsync/libsync.map.txt'
-	['libamidi']='platform/frameworks/base/+/refs/heads/main/media/native/midi/libamidi.map.txt'
-	['libbinder_ndk']='platform/frameworks/native/+/refs/heads/main/libs/binder/ndk/libbinder_ndk.map.txt'
-	['libneuralnetworks']='platform/packages/modules/NeuralNetworks/+/refs/heads/main/runtime/libneuralnetworks.map.txt'
-	['libicu']='platform/external/icu/+/refs/heads/main/libicu/libicu.map.txt'
-	['libnativehelper']='platform/libnativehelper/+/refs/heads/main/libnativehelper.map.txt'
-)
-
-mkdir --parents "${ndk_stub_maps}"
-
-for library in "${!ndk_stub_symbol_files[@]}"; do
-	if ! [ -s "${ndk_stub_maps}/${library}.map.txt" ]; then
-		echo "https://android.googlesource.com/${ndk_stub_symbol_files[${library}]}?format=TEXT"
-		curl \
-			--url "https://android.googlesource.com/${ndk_stub_symbol_files[${library}]}?format=TEXT" \
-			--retry '30' \
-			--retry-all-errors \
-			--retry-delay '0' \
-			--retry-max-time '0' \
-			--location \
-			--silent \
-			--show-error \
-			--fail \
-			--user-agent 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0' \
-			--output "${ndk_stub_maps}/${library}.map.txt.b64"
-
-		base64 \
-			--decode \
-			"${ndk_stub_maps}/${library}.map.txt.b64" > "${ndk_stub_maps}/${library}.map.txt"
-
-		unlink "${ndk_stub_maps}/${library}.map.txt.b64"
-	fi
-done
-
 # Build the stub shared libraries the same way AOSP generates them for the NDK
 # (ndkstubgen + the libraries' map files), overwriting the NDK-copied ones.
-make -C "${workdir}/tools/ndk-stubs" BIONIC_DIR="${bionic_directory}" OUT='/tmp/bionic-libraries'
+declare -r ndk_stubs_directory="${workdir}/tools/ndk-stubs"
+declare -r api_levels_file="${aosp_sources}/build/soong/android/api_levels.go"
+
+if ! [ -f "${api_levels_file}" ]; then
+	echo "missing AOSP submodules; run: git submodule update --init --depth 1" >&2
+	exit '1'
+fi
+
+python3 - "${api_levels_file}" "${ndk_stubs_directory}/api-map.json" <<'PY'
+import json
+import re
+import sys
+
+source = open(sys.argv[1]).read()
+section = source.split('func getApiLevelsMapReleasedVersions', 1)[1].split('func ', 1)[0]
+pairs = re.findall(r'"([^"]+)":\s*(\d+)', section)
+
+with open(sys.argv[2], 'w') as output:
+    json.dump(dict(pairs), output, indent=2)
+    output.write('\n')
+PY
+
+make -C "${workdir}/tools/ndk-stubs" \
+	BIONIC_DIR="${bionic_directory}" \
+	OUT='/tmp/bionic-libraries'
 
 declare tarball_filename='/tmp/lib.tar.xz'
 

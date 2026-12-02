@@ -1,4 +1,5 @@
 OUT       ?= /tmp/bionic-libraries
+AOSP_DIR  := $(abspath $(CURDIR)/../../submodules/aosp)
 BIONIC_DIR ?= /tmp/bionic
 GEN       ?= /tmp/ndk-stubs-gen
 PY        ?= python3
@@ -14,27 +15,27 @@ ABIS ?= aarch64-unknown-linux-android armv7-unknown-linux-androideabi \
 map_libc         := $(BIONIC_DIR)/libc/libc.map.txt
 map_libm         := $(BIONIC_DIR)/libm/libm.map.txt
 map_libdl        := $(BIONIC_DIR)/libdl/libdl.map.txt
-map_libEGL       := $(CURDIR)/maps/libEGL.map.txt         # frameworks/native opengl/libs
-map_libGLESv1_CM := $(CURDIR)/maps/libGLESv1_CM.map.txt   # frameworks/native opengl/libs
-map_libGLESv2    := $(CURDIR)/maps/libGLESv2.map.txt      # frameworks/native opengl/libs
-map_libGLESv3    := $(CURDIR)/maps/libGLESv3.map.txt      # frameworks/native opengl/libs
-map_libandroid   := $(CURDIR)/maps/libandroid.map.txt     # frameworks/base native/android
-map_libz         := $(CURDIR)/maps/libz.map.txt           # external/zlib
-map_liblog       := $(CURDIR)/maps/liblog.map.txt         # system/logging liblog
-map_libjnigraphics := $(CURDIR)/maps/libjnigraphics.map.txt # frameworks/base native/graphics/jni
-map_libmediandk  := $(CURDIR)/maps/libmediandk.map.txt    # frameworks/av media/ndk
-map_libOpenSLES  := $(CURDIR)/maps/libOpenSLES.map.txt    # frameworks/wilhelm src
-map_libOpenMAXAL := $(CURDIR)/maps/libOpenMAXAL.map.txt   # frameworks/wilhelm src
-map_libcamera2ndk := $(CURDIR)/maps/libcamera2ndk.map.txt # frameworks/av camera/ndk
-map_libvulkan    := $(CURDIR)/maps/libvulkan.map.txt      # frameworks/native vulkan/libvulkan
-map_libaaudio    := $(CURDIR)/maps/libaaudio.map.txt       # frameworks/av media/libaaudio/src
-map_libnativewindow := $(CURDIR)/maps/libnativewindow.map.txt # frameworks/native libs/nativewindow
-map_libsync      := $(CURDIR)/maps/libsync.map.txt        # system/core libsync
-map_libamidi     := $(CURDIR)/maps/libamidi.map.txt       # frameworks/base media/native/midi
-map_libbinder_ndk := $(CURDIR)/maps/libbinder_ndk.map.txt # frameworks/native libs/binder/ndk
-map_libneuralnetworks := $(CURDIR)/maps/libneuralnetworks.map.txt # packages/modules/NeuralNetworks runtime
-map_libicu       := $(CURDIR)/maps/libicu.map.txt         # external/icu libicu
-map_libnativehelper := $(CURDIR)/maps/libnativehelper.map.txt # libnativehelper (repo root)
+map_libEGL       := $(AOSP_DIR)/frameworks/native/opengl/libs/libEGL.map.txt
+map_libGLESv1_CM := $(AOSP_DIR)/frameworks/native/opengl/libs/libGLESv1_CM.map.txt
+map_libGLESv2    := $(AOSP_DIR)/frameworks/native/opengl/libs/libGLESv2.map.txt
+map_libGLESv3    := $(AOSP_DIR)/frameworks/native/opengl/libs/libGLESv3.map.txt
+map_libandroid   := $(AOSP_DIR)/frameworks/base/native/android/libandroid.map.txt
+map_libz         := $(AOSP_DIR)/external/zlib/libz.map.txt
+map_liblog       := $(AOSP_DIR)/system/logging/liblog/liblog.map.txt
+map_libjnigraphics := $(AOSP_DIR)/frameworks/base/native/graphics/jni/libjnigraphics.map.txt
+map_libmediandk  := $(AOSP_DIR)/frameworks/av/media/ndk/libmediandk.map.txt
+map_libOpenSLES  := $(AOSP_DIR)/frameworks/wilhelm/src/libOpenSLES.map.txt
+map_libOpenMAXAL := $(AOSP_DIR)/frameworks/wilhelm/src/libOpenMAXAL.map.txt
+map_libcamera2ndk := $(AOSP_DIR)/frameworks/av/camera/ndk/libcamera2ndk.map.txt
+map_libvulkan    := $(AOSP_DIR)/frameworks/native/vulkan/libvulkan/libvulkan.map.txt
+map_libaaudio    := $(AOSP_DIR)/frameworks/av/media/libaaudio/src/libaaudio.map.txt
+map_libnativewindow := $(AOSP_DIR)/frameworks/native/libs/nativewindow/libnativewindow.map.txt
+map_libsync      := $(AOSP_DIR)/system/core/libsync/libsync.map.txt
+map_libamidi     := $(AOSP_DIR)/frameworks/base/media/native/midi/libamidi.map.txt
+map_libbinder_ndk := $(AOSP_DIR)/frameworks/native/libs/binder/ndk/libbinder_ndk.map.txt
+map_libneuralnetworks := $(AOSP_DIR)/packages/modules/NeuralNetworks/runtime/libneuralnetworks.map.txt
+map_libicu       := $(AOSP_DIR)/external/icu/libicu/libicu.map.txt
+map_libnativehelper := $(AOSP_DIR)/libnativehelper/libnativehelper.map.txt
 
 first_version_libc         = 9
 first_version_libm         = 9
@@ -66,26 +67,30 @@ arch_armv7-unknown-linux-androideabi = arm
 arch_i686-unknown-linux-android      = x86
 arch_x86_64-unknown-linux-android    = x86_64
 
-STUBGEN     := $(CURDIR)/ndkstubgen.py
-SYMBOLFILE  := $(CURDIR)/symbolfile.py
+STUBGEN     := $(AOSP_DIR)/build/soong/cc/ndkstubgen/__init__.py
+SYMBOLFILE  := $(AOSP_DIR)/build/soong/cc/symbolfile/__init__.py
 API_MAP     := $(CURDIR)/api-map.json
 
 sysroot_apis = $(shell ls -d $(OUT)/$(1)*[0-9] 2>/dev/null | sed 's|.*$(1)||' | sort -n)
 apis_of = $(if $(APIS),$(APIS),$(call sysroot_apis,$(1)))
+
+driver_api = $(shell for api in $(call apis_of,$(1)); do \
+  if command -v $(1)$$api-gcc >/dev/null 2>&1; then echo $$api; break; fi; \
+done)
 
 CFLAGS := -O2 -fPIC -fno-builtin -fno-stack-protector -fno-unwind-tables
 
 define STUB_GEN_RULE
 $$(GEN)/$(1)$(2)/$(3).c: $(map_$(3)) $$(STUBGEN) $$(SYMBOLFILE)
 	@mkdir -p $$(dir $$@)
-	$$(PY) $$(STUBGEN) --api $(2) --arch $(arch_$(1)) --api-map $$(API_MAP) \
+	PYTHONPATH="$(AOSP_DIR)/build/soong/cc" $$(PY) $$(STUBGEN) --api $(2) --arch $(arch_$(1)) --api-map $$(API_MAP) \
 	  $(map_$(3)) $$@ $$(GEN)/$(1)$(2)/$(3).script $$(GEN)/$(1)$(2)/$(3).list
 endef
 
 define STUB_SO_RULE
 $$(OUT)/$(1)$(2)/lib/$(3).so: $$(GEN)/$(1)$(2)/$(3).c
 	@mkdir -p $$(dir $$@)
-	$(1)$(2)-gcc -shared -nostdlib -Wl,-soname,$(3).so \
+	$(1)$(call driver_api,$(1))-gcc -shared -nostdlib -Wl,-soname,$(3).so \
 	  -Wl,--version-script=$$(GEN)/$(1)$(2)/$(3).script $$(CFLAGS) -o $$@ $$<
 endef
 

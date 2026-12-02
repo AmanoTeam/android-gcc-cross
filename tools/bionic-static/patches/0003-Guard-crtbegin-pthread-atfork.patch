@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kartatz <105828205+Kartatz@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Guard crtbegin pthread_atfork for pre-API-23
+
+bionic's crtbegin.c and crtbegin_so.c define a hidden pthread_atfork()
+that calls __register_atfork(). That symbol is only part of the public
+libc ABI from API 23, so the API 14-22 stubs do not export it and every
+dynamic link fails with an undefined reference.
+
+The NDK's own CRT objects omit this function entirely. Keep it for static
+links, where libc.a still provides __register_atfork, and for API 23+,
+but omit it from the dynamic and shared CRT objects on older APIs.
+---
+ bionic/libc/arch-common/bionic/crtbegin.c    | 2 ++
+ bionic/libc/arch-common/bionic/crtbegin_so.c | 2 ++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/bionic/libc/arch-common/bionic/crtbegin.c b/bionic/libc/arch-common/bionic/crtbegin.c
+index f5c843c..7a02d17 100644
+--- a/bionic/libc/arch-common/bionic/crtbegin.c
++++ b/bionic/libc/arch-common/bionic/crtbegin.c
+@@ -128,4 +128,6 @@ asm("  .section .tdata,\"awT\",@progbits\n"
+ 
+ #include "__dso_handle.h"
+ #include "atexit.h"
++#if defined(CRTBEGIN_STATIC) || __ANDROID_API__ >= 23
+ #include "pthread_atfork.h"
++#endif
+diff --git a/bionic/libc/arch-common/bionic/crtbegin_so.c b/bionic/libc/arch-common/bionic/crtbegin_so.c
+index 2f3b118..e8e383e 100644
+--- a/bionic/libc/arch-common/bionic/crtbegin_so.c
++++ b/bionic/libc/arch-common/bionic/crtbegin_so.c
+@@ -72,4 +72,6 @@ static void __on_dlclose_late(void) {
+ # include "__dso_handle_so.h"
+ # include "atexit.h"
+ #endif
++#if defined(CRT_LEGACY_WORKAROUND) || __ANDROID_API__ >= 23
+ #include "pthread_atfork.h"
++#endif

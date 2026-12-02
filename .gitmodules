@@ -7,3 +7,69 @@
 [submodule "submodules/musl"]
 	path = submodules/musl
 	url = https://git.musl-libc.org/git/musl
+[submodule "submodules/aosp/bionic"]
+	path = submodules/aosp/bionic
+	url = https://android.googlesource.com/platform/bionic
+[submodule "submodules/aosp/system/core"]
+	path = submodules/aosp/system/core
+	url = https://android.googlesource.com/platform/system/core
+[submodule "submodules/aosp/system/logging"]
+	path = submodules/aosp/system/logging
+	url = https://android.googlesource.com/platform/system/logging
+[submodule "submodules/aosp/external/scudo"]
+	path = submodules/aosp/external/scudo
+	url = https://android.googlesource.com/platform/external/scudo
+[submodule "submodules/aosp/external/gwp_asan"]
+	path = submodules/aosp/external/gwp_asan
+	url = https://android.googlesource.com/platform/external/gwp_asan
+[submodule "submodules/aosp/external/arm-optimized-routines"]
+	path = submodules/aosp/external/arm-optimized-routines
+	url = https://android.googlesource.com/platform/external/arm-optimized-routines
+[submodule "submodules/aosp/external/llvm-libc"]
+	path = submodules/aosp/external/llvm-libc
+	url = https://android.googlesource.com/platform/external/llvm-libc
+[submodule "submodules/aosp/external/jemalloc_new"]
+	path = submodules/aosp/external/jemalloc_new
+	url = https://android.googlesource.com/platform/external/jemalloc_new
+[submodule "submodules/aosp/external/zlib"]
+	path = submodules/aosp/external/zlib
+	url = https://android.googlesource.com/platform/external/zlib
+[submodule "submodules/aosp/external/google-highway"]
+	path = submodules/aosp/external/google-highway
+	url = https://android.googlesource.com/platform/external/google-highway
+[submodule "submodules/aosp/frameworks/native"]
+	path = submodules/aosp/frameworks/native
+	url = https://android.googlesource.com/platform/frameworks/native
+[submodule "submodules/aosp/frameworks/base"]
+	path = submodules/aosp/frameworks/base
+	url = https://android.googlesource.com/platform/frameworks/base
+[submodule "submodules/aosp/frameworks/av"]
+	path = submodules/aosp/frameworks/av
+	url = https://android.googlesource.com/platform/frameworks/av
+[submodule "submodules/aosp/frameworks/wilhelm"]
+	path = submodules/aosp/frameworks/wilhelm
+	url = https://android.googlesource.com/platform/frameworks/wilhelm
+[submodule "submodules/aosp/external/vulkan-headers"]
+	path = submodules/aosp/external/vulkan-headers
+	url = https://android.googlesource.com/platform/external/vulkan-headers
+[submodule "submodules/aosp/external/openxr-sdk"]
+	path = submodules/aosp/external/openxr-sdk
+	url = https://android.googlesource.com/platform/external/openxr-sdk
+[submodule "submodules/aosp/external/icu"]
+	path = submodules/aosp/external/icu
+	url = https://android.googlesource.com/platform/external/icu
+[submodule "submodules/aosp/libnativehelper"]
+	path = submodules/aosp/libnativehelper
+	url = https://android.googlesource.com/platform/libnativehelper
+[submodule "submodules/aosp/packages/modules/NeuralNetworks"]
+	path = submodules/aosp/packages/modules/NeuralNetworks
+	url = https://android.googlesource.com/platform/packages/modules/NeuralNetworks
+[submodule "submodules/aosp/packages/modules/NpuManager"]
+	path = submodules/aosp/packages/modules/NpuManager
+	url = https://android.googlesource.com/platform/packages/modules/NpuManager
+[submodule "submodules/aosp/build/soong"]
+	path = submodules/aosp/build/soong
+	url = https://android.googlesource.com/platform/build/soong
+[submodule "submodules/aosp/toolchain/llvm-project"]
+	path = submodules/aosp/toolchain/llvm-project
+	url = https://android.googlesource.com/toolchain/llvm-project

@@ -4,3 +4,4 @@
 *.a
 *.o
 *.pyc
+tools/ndk-stubs/api-map.json

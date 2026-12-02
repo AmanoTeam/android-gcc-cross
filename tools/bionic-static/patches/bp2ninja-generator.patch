@@ -1,0 +1,91 @@
+diff --git a/pkg/generator/generator.go b/pkg/generator/generator.go
+index 0939e34..3d3830d 100644
+--- a/pkg/generator/generator.go
++++ b/pkg/generator/generator.go
+@@ -177,6 +177,7 @@ type Generator struct {
+ 	aidlLibraries    map[string]*aidlLibraryInfo
+ 	filegroups       map[string][]string
+ 	emittedPhonies   map[string]bool
++	pendingPhonies   []pendingPhony
+ 	topDirModules    map[string]string
+ 	protoHeaders     map[string][]string
+ 	aconfigHeaders   map[string][]string
+@@ -309,6 +310,11 @@ func (g *Generator) GetTopDirModules() map[string]string {
+ 	return g.topDirModules
+ }
+ 
++type pendingPhony struct {
++	w      *ninja.Writer
++	target string
++}
++
+ func (g *Generator) emitPhonyIfNeeded(target string) {
+ 	if !g.opts.AllowMissingDeps || target == "" {
+ 		return
+@@ -317,10 +323,28 @@ func (g *Generator) emitPhonyIfNeeded(target string) {
+ 		return
+ 	}
+ 	g.emittedPhonies[target] = true
+-	_ = g.nw.Build(ninja.BuildEdge{
+-		Outputs: []string{target},
+-		Rule:    "phony",
+-	})
++	g.pendingPhonies = append(g.pendingPhonies, pendingPhony{w: g.nw, target: target})
++}
++
++func (g *Generator) flushPendingPhonies(w *ninja.Writer) error {
++	var remaining []pendingPhony
++	for _, p := range g.pendingPhonies {
++		if p.w != w {
++			remaining = append(remaining, p)
++			continue
++		}
++		if w.IsTargetDefined(p.target) {
++			continue
++		}
++		if err := w.Build(ninja.BuildEdge{
++			Outputs: []string{p.target},
++			Rule:    "phony",
++		}); err != nil {
++			return err
++		}
++	}
++	g.pendingPhonies = remaining
++	return nil
+ }
+ 
+ func parseTaggedLabel(label string) (string, string) {
+@@ -1089,6 +1113,15 @@ func (g *Generator) Generate(modules []*eval.EvaluatedModule) error {
+ 		g.nw = savedNw
+ 	}
+ 
++	if err := g.flushPendingPhonies(g.nw); err != nil {
++		return fmt.Errorf("failed to emit phony targets: %w", err)
++	}
++	if g.opts.EnableTests && g.testNw != nil {
++		if err := g.flushPendingPhonies(g.testNw); err != nil {
++			return fmt.Errorf("failed to emit test phony targets: %w", err)
++		}
++	}
++
+ 	defaultTargets := rootTargets
+ 	if len(explicitTargets) > 0 {
+ 		defaultTargets = explicitTargets
+@@ -1126,11 +1159,17 @@ func (g *Generator) Generate(modules []*eval.EvaluatedModule) error {
+ 			g.testNw.BlankLine()
+ 			g.testNw.Default(cleanTestTargets...)
+ 		}
++		if err := g.flushPendingPhonies(g.testNw); err != nil {
++			return fmt.Errorf("failed to emit test phony targets: %w", err)
++		}
+ 		if err := g.testNw.Flush(); err != nil {
+ 			return fmt.Errorf("failed to flush test ninja writer: %w", err)
+ 		}
+ 	}
+ 
++	if err := g.flushPendingPhonies(g.nw); err != nil {
++		return fmt.Errorf("failed to emit phony targets: %w", err)
++	}
+ 	return g.nw.Flush()
+ }
+ 

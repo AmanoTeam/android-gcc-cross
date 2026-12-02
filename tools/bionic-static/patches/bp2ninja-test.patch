@@ -1,0 +1,24 @@
+diff --git a/pkg/generator/generator_test.go b/pkg/generator/generator_test.go
+index c082dd2..5ca9732 100644
+--- a/pkg/generator/generator_test.go
++++ b/pkg/generator/generator_test.go
+@@ -867,7 +867,7 @@ func TestNestedFilegroupRecursiveResolution(t *testing.T) {
+ 	}
+ }
+ 
+-func TestCcLibraryPhonyWhenZeroObjsAndAllowMissingDeps(t *testing.T) {
++func TestCcLibraryEmptyArchiveWhenZeroObjsAndAllowMissingDeps(t *testing.T) {
+ 	var buf bytes.Buffer
+ 	nw := ninja.NewWriter(&buf)
+ 	opts := DefaultOptions(".", "out")
+@@ -889,8 +889,8 @@ func TestCcLibraryPhonyWhenZeroObjsAndAllowMissingDeps(t *testing.T) {
+ 	}
+ 
+ 	content := buf.String()
+-	if !strings.Contains(content, "build out/lib64/libempty_only.a: phony") {
+-		t.Errorf("Expected phony rule for out/lib64/libempty_only.a, got:\n%s", content)
++	if !strings.Contains(content, "build out/lib64/libempty_only.a: archive_static\n") {
++		t.Errorf("Expected empty archive rule for out/lib64/libempty_only.a, got:\n%s", content)
+ 	}
+ }
+ 
