@@ -43,6 +43,7 @@ declare -r versions=(
 	'35'
 	'36'
 	'37'
+	'38'
 )
 
 declare -rA minimum_versions=(

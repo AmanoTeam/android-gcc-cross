@@ -150,6 +150,7 @@ declare -ra versions=(
 	'35'
 	'36'
 	'37'
+	'38'
 )
 
 if [[ "${host}" = *'-mingw32' ]]; then
@@ -1477,6 +1478,10 @@ for triplet in "${targets[@]}"; do
 		declare sysroot_directory="${toolchain_directory}/${triplet}${version}"
 		
 		[ -d "${sysroot_directory}" ] || continue
+		
+		if [[ "${triplet}" = *'64'* ]] && (( version < 21 )); then
+			continue
+		fi
 		
 		cp "${toolchain_directory}/bin/${triplet}-pkg-config" "${toolchain_directory}/bin/${triplet}${version}-pkg-config"
 		
