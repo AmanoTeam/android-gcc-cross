@@ -6074,7 +6074,7 @@ index 9b3f0dc..9c97721 100644
  
  /* Used to tag non-static symbols that are private and never exposed by the shared library. */
  #define __LIBC_HIDDEN__ __attribute__((__visibility__("hidden")))
-@@ -383,6 +350,285 @@
+@@ -383,6 +350,289 @@
   */
  #define __RENAME(x) __asm__(#x)
  
@@ -6099,10 +6099,14 @@ index 9b3f0dc..9c97721 100644
 +
 +#if defined(__cplusplus)
 +	#define __REDIRECT_NOEXCEPT(name) __NOEXCEPT __RENAME(#name)
++	#define __REDIRECT_NOEXCEPTNL(name) __NOEXCEPTNL __RENAME(#name)
 +	#define __REDIRECT_LFS_NOEXCEPT(name) __NOEXCEPT __RENAME_IF_FILE_OFFSET64(#name)
++	#define __REDIRECT_LFS_NOEXCEPTNL(name) __NOEXCEPTNL __RENAME_IF_FILE_OFFSET64(#name)
 +#else
 +	#define __REDIRECT_NOEXCEPT(name) __RENAME(#name) __NOEXCEPT
++	#define __REDIRECT_NOEXCEPTNL(name) __RENAME(#name) __NOEXCEPTNL
 +	#define __REDIRECT_LFS_NOEXCEPT(name) __RENAME_IF_FILE_OFFSET64(#name) __NOEXCEPT
++	#define __REDIRECT_LFS_NOEXCEPTNL(name) __RENAME_IF_FILE_OFFSET64(#name) __NOEXCEPTNL
 +#endif
 +
 +#define _Nonnull

@@ -159,6 +159,12 @@ def find_func_declarations(clean_text):
     # Normalize whitespace for parsing but keep original positions
     lines = clean_text.split('\n')
     
+    line_offsets = []
+    offset = 0
+    for line in lines:
+        line_offsets.append(offset)
+        offset += len(line) + 1
+
     brace_depth = 0
     
     i = 0
@@ -210,9 +216,13 @@ def find_func_declarations(clean_text):
         # Flatten for easier pattern matching
         flat = ' '.join(stmt_text.split())
         
-        # Skip typedef, struct, union, enum
+        # Skip typedefs and struct/union/enum definitions, but not functions
+        # returning one of those types.
         first_word = flat.split()[0] if flat.split() else ''
-        if first_word in ('typedef', 'struct', 'union', 'enum'):
+        if first_word == 'typedef':
+            i = j + 1
+            continue
+        if first_word in ('struct', 'union', 'enum') and ('{' in flat or '(' not in flat):
             i = j + 1
             continue
         
@@ -294,15 +304,13 @@ def find_func_declarations(clean_text):
             continue
         
         # Check if already has __NOEXCEPT or __NOEXCEPTNL
-        has_throw = '__NOEXCEPT' in flat or '__NOEXCEPTNL' in flat
+        has_throw = ('__NOEXCEPT' in flat or '__NOEXCEPTNL' in flat or
+                     '__REDIRECT_NOEXCEPT' in flat or '__REDIRECT_LFS_NOEXCEPT' in flat)
         
         # Find position of ';' in clean text
         # We need the character position in clean_text, not just line
         # Calculate position from start of stmt_text
-        stmt_start_clean = clean_text.find(stmt_text)
-        if stmt_start_clean < 0:
-            i = j + 1
-            continue
+        stmt_start_clean = line_offsets[i]
         
         last_semi = stmt_text.rfind(';')
         semi_pos_clean = stmt_start_clean + last_semi
@@ -415,7 +423,8 @@ def process_file(filepath, rel_path, nothrow_leaf, nothrow_only, neither, dry_ru
         name_idx = orig_till_semi.rfind(func_name)
         if name_idx >= 0:
             decl_only = orig_till_semi[name_idx:semi_pos_orig - orig_start]
-            if '__NOEXCEPT' in decl_only or '__NOEXCEPTNL' in decl_only:
+            if ('__NOEXCEPT' in decl_only or '__NOEXCEPTNL' in decl_only or
+                    '__REDIRECT_NOEXCEPT' in decl_only or '__REDIRECT_LFS_NOEXCEPT' in decl_only):
                 continue
         
         modifications.append((ins_pos_orig, annotation))

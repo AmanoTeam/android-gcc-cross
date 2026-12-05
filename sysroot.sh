@@ -129,6 +129,8 @@ if ! [ -f "${headers_directory}/.stamp" ] || ! [ -f "${include_dir}/android/ndk-
 			--expression 's/ _Null_unspecified / /g; s/ _Null_unspecified,/,/g; s/_Null_unspecified)/)/g; s/\[_Null_unspecified /\[/g; s/ _Null_unspecified\*/\*/g; s/ \*_Null_unspecified/\*/g; s/\[_Null_unspecified\]/\[\]/g; s/\*_Null_unspecified /\*/g; s/\* _Null_unspecified/\*/g' \
 			--expression 's/ __BIONIC_COMPLICATED_NULLNESS / /g; s/ __BIONIC_COMPLICATED_NULLNESS,/,/g; s/__BIONIC_COMPLICATED_NULLNESS)/)/g; s/\[__BIONIC_COMPLICATED_NULLNESS /\[/g; s/ __BIONIC_COMPLICATED_NULLNESS\*/\*/g; s/ \*__BIONIC_COMPLICATED_NULLNESS/\*/g; s/\[__BIONIC_COMPLICATED_NULLNESS\]/\[\]/g; s/\*__BIONIC_COMPLICATED_NULLNESS /\*/g; s/\* __BIONIC_COMPLICATED_NULLNESS/\*/g' \
 			--expression 's/ __attribute__((__nomerge__))//g' \
+			--expression 's/(\* /(*/g' \
+			--expression 's/void\* \*/void**/g' \
 			"${file}"
 		
 		sed \
@@ -137,6 +139,9 @@ if ! [ -f "${headers_directory}/.stamp" ] || ! [ -f "${include_dir}/android/ndk-
 			--expression 's/\s*__NOEXCEPT\s*__NOEXCEPT/__NOEXCEPT/g' \
 			--expression 's/\s*__NOEXCEPT\s*__RENAME\(([^)]*)\)/ __REDIRECT_NOEXCEPT(\1)/g' \
 			--expression 's/\s*__NOEXCEPT\s*__RENAME_IF_FILE_OFFSET64\(([^)]*)\)/ __REDIRECT_LFS_NOEXCEPT(\1)/g' \
+			--expression 's/\s*__NOEXCEPTNL\s*__RENAME\(([^)]*)\)/ __REDIRECT_NOEXCEPTNL(\1)/g' \
+			--expression 's/\s*__NOEXCEPTNL\s*__RENAME_IF_FILE_OFFSET64\(([^)]*)\)/ __REDIRECT_LFS_NOEXCEPTNL(\1)/g' \
+			--expression 's/\)__NOEXCEPT\s*;/) __NOEXCEPT;/g' \
 			"${file}"
 	done <<< "$(find "${include_dir}" -type 'f')"
 	
