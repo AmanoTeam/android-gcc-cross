@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Add __attribute__((nonnull(...))) to function declarations based on _Nonnull
-type qualifier annotations on parameters.
+Add __NONNULL(...) to function declarations based on _Nonnull type qualifier
+annotations on parameters.
 
 The Android NDK headers use Clang's _Nonnull/_Nullable type qualifiers, which
 GCC does not recognize (they are #defined to empty in sys/cdefs.h). This script
-adds the equivalent GCC __attribute__((nonnull(indices...))) to each function
-declaration that has _Nonnull-annotated pointer parameters.
+adds the equivalent __NONNULL(indices...) macro to each function declaration
+that has _Nonnull-annotated pointer parameters.
 
 Existing _Nonnull annotations are preserved (they are removed separately). The
 script only ADDS the GCC attributes.
@@ -94,7 +94,7 @@ def skip_ws_and_attrs(text, pos):
                          '__nodiscard', '__wur', '__noreturn', '__dead',
                          '__mallocfunc', '__returns_twice', '__warnattr_strict',
                          '__clang_error_if', '__clang_warning_if', '__enable_if',
-                         '__BIONIC_AVAILABILITY_GUARD',
+                         '__NONNULL', '__BIONIC_AVAILABILITY_GUARD',
                          '__INTRODUCED_IN_32', '__INTRODUCED_IN_64',
                          '__INTRODUCED_IN_ARM', '__INTRODUCED_IN_X86',
                          '__INTRODUCED_IN_MIPS'):
@@ -234,7 +234,7 @@ def scan_function_declarations(text):
                     '__INTRODUCED_IN', '__RENAME', '__INTRODUCED_IN_32',
                     '__INTRODUCED_IN_64', '__INTRODUCED_IN_ARM',
                     '__INTRODUCED_IN_X86', '__INTRODUCED_IN_MIPS',
-                    '__BIONIC_AVAILABILITY_GUARD',
+                    '__NONNULL', '__BIONIC_AVAILABILITY_GUARD',
                     '__attribute__', '__attribute_deprecated__',
                     '__attribute_pure__', '__attribute_const__',
                 })
@@ -416,7 +416,7 @@ def param_has_nonnull(param_text):
     """
     Check if a parameter's outermost pointer is annotated with _Nonnull.
 
-    Returns True if the parameter should be listed in __attribute__((nonnull(...))).
+    Returns True if the parameter should be listed in __NONNULL(...).
 
     Heuristic:
     - Check for _Nonnull at depth 0 before the parameter name
@@ -555,11 +555,11 @@ def process_file(filepath):
             # For function definitions (inline bodies), GCC requires the attribute
             # to be placed before the declarator (function name), not after params.
             # Insert at func_name_start with a trailing space.
-            attr = '__attribute__((nonnull(' + ','.join(str(i) for i in indices) + '))) '
+            attr = '__NONNULL(' + ', '.join(str(i) for i in indices) + ') '
             modified.insert(func_name_start, attr)
         else:
             # For declarations, insert before ';'
-            attr = ' __attribute__((nonnull(' + ','.join(str(i) for i in indices) + ')))'
+            attr = ' __NONNULL(' + ', '.join(str(i) for i in indices) + ')'
             modified.insert(end_pos, attr)
         changes += 1
 
@@ -567,7 +567,7 @@ def process_file(filepath):
         # Normalize: collapse double spaces that might be introduced
         result = ''.join(modified)
         # But be careful not to collapse spaces in string literals
-        # Since we only add __attribute__ which doesn't appear in strings, this is safe
+        # Since we only add __NONNULL which doesn't appear in strings, this is safe
         with open(filepath, 'w', encoding='utf-8') as f:
             f.write(result)
 
@@ -614,7 +614,7 @@ def main():
 
     print()
     print(f'Processed {files_found} files with _Nonnull annotations.')
-    print(f'Added __attribute__((nonnull(...))) to {total_changes} function declarations.')
+    print(f'Added __NONNULL(...) to {total_changes} function declarations.')
     print(f'Target directory: {root}')
 
 

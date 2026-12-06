@@ -1,4 +1,4 @@
-From 6e8a9a0d8fdde1721316ee3235fd724d001dd79a Mon Sep 17 00:00:00 2001
+From e3b731e46bc7927b49b61c34df23ad524f4bdc66 Mon Sep 17 00:00:00 2001
 From: Kartatz <105828205+Kartatz@users.noreply.github.com>
 Date: Thu, 3 Dec 2026 10:21:41 +0000
 Subject: [PATCH] Android NDK headers
@@ -106,7 +106,7 @@ Subject: [PATCH] Android NDK headers
  strings.h                                     |  16 +-
  sys/auxv.h                                    |   8 +-
  sys/cachectl.h                                |   3 +
- sys/cdefs.h                                   | 358 +++++++++++++++---
+ sys/cdefs.h                                   | 364 +++++++++++++++---
  sys/endian.h                                  |  22 +-
  sys/epoll.h                                   |   8 +-
  sys/fsuid.h                                   |   6 +-
@@ -142,7 +142,7 @@ Subject: [PATCH] Android NDK headers
  unistd.h                                      |  58 ++-
  utmp.h                                        |   4 +-
  wchar.h                                       |  83 +++-
- 138 files changed, 2265 insertions(+), 1862 deletions(-)
+ 138 files changed, 2271 insertions(+), 1862 deletions(-)
  create mode 100644 android/legacy_signal_inlines.h
  rename android/{legacy_threads_inlines.h => legacy_sys_stat_inlines.h} (75%)
  rename bits/termios_winsize_inlines.h => android/legacy_sys_wait_inlines.h (71%)
@@ -5945,7 +5945,7 @@ index d06d683..cae83e4 100644
  __BEGIN_DECLS
  
 diff --git a/sys/cdefs.h b/sys/cdefs.h
-index 9b3f0dc..9c97721 100644
+index 9b3f0dc..e43edda 100644
 --- a/sys/cdefs.h
 +++ b/sys/cdefs.h
 @@ -93,7 +93,7 @@
@@ -6074,7 +6074,7 @@ index 9b3f0dc..9c97721 100644
  
  /* Used to tag non-static symbols that are private and never exposed by the shared library. */
  #define __LIBC_HIDDEN__ __attribute__((__visibility__("hidden")))
-@@ -383,6 +350,289 @@
+@@ -383,6 +350,291 @@
   */
  #define __RENAME(x) __asm__(#x)
  
@@ -6108,6 +6108,8 @@ index 9b3f0dc..9c97721 100644
 +	#define __REDIRECT_LFS_NOEXCEPT(name) __RENAME_IF_FILE_OFFSET64(#name) __NOEXCEPT
 +	#define __REDIRECT_LFS_NOEXCEPTNL(name) __RENAME_IF_FILE_OFFSET64(#name) __NOEXCEPTNL
 +#endif
++
++#define __NONNULL(...) __attribute__((nonnull(__VA_ARGS__)))
 +
 +#define _Nonnull
 +#define _Nullable

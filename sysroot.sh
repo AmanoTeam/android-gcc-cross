@@ -131,6 +131,7 @@ if ! [ -f "${headers_directory}/.stamp" ] || ! [ -f "${include_dir}/android/ndk-
 			--expression 's/ __attribute__((__nomerge__))//g' \
 			--expression 's/(\* /(*/g' \
 			--expression 's/void\* \*/void**/g' \
+			--expression 's/char\* \*/char**/g' \
 			"${file}"
 		
 		sed \
