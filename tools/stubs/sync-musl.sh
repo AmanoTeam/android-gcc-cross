@@ -49,6 +49,8 @@ math_sources=(
 	__polevll __math_invalidl __invtrigl sqrt_data
 	# double/float error helpers referenced by log2/log2f
 	__math_invalid __math_invalidf __math_divzero __math_divzerof
+	# classification helpers used by the isinf/isnan stubs
+	__fpclassify __fpclassifyf __fpclassifyl
 )
 
 for name in "${complex_sources[@]}"; do

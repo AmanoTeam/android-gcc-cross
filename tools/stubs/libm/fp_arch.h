@@ -7,6 +7,8 @@
 
 #include <features.h>
 
+int __fpclassify(double);
+
 #ifndef __LITTLE_ENDIAN
 #define __LITTLE_ENDIAN 1234
 #define __BIG_ENDIAN 4321
