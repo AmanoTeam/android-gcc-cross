@@ -59,6 +59,9 @@ declare -r mpc_directory="${build_directory}/mpc-master"
 declare -r isl_tarball="${build_directory}/isl.tar.gz"
 declare -r isl_directory="${build_directory}/isl-master"
 
+declare -r expat_tarball="${build_directory}/expat.tar.gz"
+declare -r expat_directory="${build_directory}/libexpat-master"
+
 declare -r binutils_tarball="${build_directory}/binutils.tar.xz"
 declare -r binutils_directory="${build_directory}/binutils"
 
@@ -414,6 +417,29 @@ if ! [ -f "${isl_tarball}" ]; then
 		's/(allow_undefined)=.*$/\1=no/' \
 		"${isl_directory}/ltmain.sh" \
 		"${isl_directory}/interface/ltmain.sh"
+fi
+
+if ! [ -f "${expat_tarball}" ]; then
+	curl \
+		--url 'https://github.com/libexpat/libexpat/archive/master.tar.gz' \
+		--retry '30' \
+		--retry-all-errors \
+		--retry-delay '0' \
+		--retry-max-time '0' \
+		--show-error \
+		--location \
+		--silent \
+		--output "${expat_tarball}"
+	
+	tar \
+		--directory="$(dirname "${expat_directory}")" \
+		--extract \
+		--file="${expat_tarball}"
+	
+	cd "${expat_directory}/expat"
+	./buildconf.sh
+	
+	patch --directory="${expat_directory}" --strip='1' --input="${workdir}/patches/0001-Fix-libexpath-build-on-older-glibc.patch"
 fi
 
 if ! [ -f "${binutils_tarball}" ]; then
@@ -857,6 +883,23 @@ fi
 make all --jobs
 make install
 
+[ -d "${expat_directory}/build" ] || mkdir "${expat_directory}/build"
+
+cd "${expat_directory}/build"
+
+../expat/configure \
+	--host="${host}" \
+	--prefix="${toolchain_directory}" \
+	--enable-shared \
+	--disable-static \
+	--with-dev-urandom \
+	CFLAGS="${ccflags}" \
+	CXXFLAGS="${ccflags}" \
+	LDFLAGS="${linkflags}"
+
+make all --jobs
+make install
+
 [ -d "${zlib_directory}/build" ] || mkdir "${zlib_directory}/build"
 
 cd "${zlib_directory}/build"
@@ -1202,6 +1245,8 @@ for triplet in "${targets[@]}"; do
 		--without-static-standard-libraries \
 		--with-sysroot="${toolchain_directory}/${triplet}" \
 		--with-zstd="${toolchain_directory}" \
+		--with-libexpat \
+		--with-libexpat-prefix="${toolchain_directory}" \
 		--with-system-zlib \
 		CFLAGS="-I${toolchain_directory}/include ${ccflags}" \
 		CXXFLAGS="-I${toolchain_directory}/include ${ccflags}" \
@@ -1234,6 +1279,8 @@ for triplet in "${targets[@]}"; do
 		--without-static-standard-libraries \
 		--with-sysroot="${toolchain_directory}/${triplet}" \
 		--with-zstd="${toolchain_directory}" \
+		--with-libexpat \
+		--with-libexpat-prefix="${toolchain_directory}" \
 		--with-system-zlib \
 		CFLAGS="-I${toolchain_directory}/include ${ccflags}" \
 		CXXFLAGS="-I${toolchain_directory}/include ${ccflags}" \

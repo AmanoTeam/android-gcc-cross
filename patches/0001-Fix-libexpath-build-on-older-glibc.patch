@@ -1,0 +1,39 @@
+From 9e0683d2d58418ba695dbf109cc629747a0c0779 Mon Sep 17 00:00:00 2001
+From: Kartatz <105828205+Kartatz@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 11:42:19 +0000
+Subject: [PATCH] Fix libexpath build on older glibc
+
+---
+ expat/lib/random_dev_urandom.c | 2 +-
+ expat/xmlwf/xmlwf.c            | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/expat/lib/random_dev_urandom.c b/expat/lib/random_dev_urandom.c
+index 4c96146..a6e12b5 100644
+--- a/expat/lib/random_dev_urandom.c
++++ b/expat/lib/random_dev_urandom.c
+@@ -49,7 +49,7 @@ writeRandomBytes_dev_urandom(void *target, size_t count) {
+   bool success = false; /* full count bytes written? */
+   size_t bytesWrittenTotal = 0;
+ 
+-  const int fd = open("/dev/urandom", O_RDONLY | O_CLOEXEC);
++  const int fd = open("/dev/urandom", O_RDONLY);
+   if (fd < 0) {
+     return false;
+   }
+diff --git a/expat/xmlwf/xmlwf.c b/expat/xmlwf/xmlwf.c
+index 40cac3d..9adfe6e 100644
+--- a/expat/xmlwf/xmlwf.c
++++ b/expat/xmlwf/xmlwf.c
+@@ -1348,7 +1348,7 @@ tmain(int argc, XML_Char **argv) {
+ 
+       errno = 0;
+       userData.fd = topen(
+-          outName, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_BINARY, 0600);
++          outName, O_WRONLY | O_CREAT | O_TRUNC | O_BINARY, 0600);
+       const int openCallErrno = errno;
+       userData.fp = (userData.fd == -1) ? NULL : tfdopen(userData.fd, T("wb"));
+       const int fdopenCallErrno = errno;
+-- 
+2.56.1
+
