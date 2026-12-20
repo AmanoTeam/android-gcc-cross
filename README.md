@@ -79,9 +79,6 @@ Essentially, it overrides the locally installed NDK’s `clang`/`clang++` comman
 
 After patching the NDK, you are almost ready to go and compile the project. Just run `./gradlew clean` before compiling it to make sure compiled objects from previous builds (Clang) don't interfere with the new build.
 
-> [!NOTE]
-> We aim to be a drop-in replacement, but having consistent behavior between the two compilers in all aspects is simply not realistic. Projects that don't rely on Clang-specific features or quirks (sometimes you do this without intending to) will likely compile without requiring any additional changes. In other cases, you might need to make changes to your build system (which is the most common case) or the code itself.
-
 ### CMake
 
 The upstream NDK provides a single, unified CMake toolchain for cross-compilation, typically located at `<ndk-prefix>/build/cmake/android.toolchain.cmake`. In contrast, we provide a separate toolchain for each supported architecture/API level. These toolchains can be found in `<android-gcc-cross>/build/cmake`:
@@ -236,13 +233,9 @@ By default, `PINO_STATIC_RUNTIME` assumes no specific behavior and will use what
 
 The current stable release is based on GCC 16 and supports cross-compiling software for all major Android architectures: `armv7`, `arm64`, `x86`, and `x86_64`. There is also experimental support for the `riscv64` architecture.
 
-<!--
-Additionally, it supports cross-compiling software for architectures whose support has been deprecated in the upstream NDK, including `armv5`, `mips`, and `mips64`.
--->
-
 The toolchain includes support for the C and C++ frontends.
 
-The toolchain supports targeting Android versions from 4.0.1 (API level 14) up to Android 17 (API level 37).
+The toolchain supports targeting Android versions from 4.0.1 (API level 14) up to Android 18 (API level 38).
 
 ## License
 
