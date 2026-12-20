@@ -1,7 +1,7 @@
-OUT       ?= /tmp/bionic-libraries
+OUT       ?= /var/tmp/bionic-libraries
 AOSP_DIR  := $(abspath $(CURDIR)/../../submodules/aosp)
-BIONIC_DIR ?= /tmp/bionic
-GEN       ?= /tmp/ndk-stubs-gen
+BIONIC_DIR ?= /var/tmp/bionic
+GEN       ?= /var/tmp/ndk-stubs-gen
 PY        ?= python3
 
 LIBS ?= libc libm libdl libEGL libGLESv1_CM libGLESv2 libGLESv3 libandroid \

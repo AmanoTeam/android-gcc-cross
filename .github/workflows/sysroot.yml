@@ -15,9 +15,9 @@ jobs:
     - name: Install android-gcc-cross
       run: |
         declare -r PINO_TAG='gcc-16'
-        declare -r PINO_TARBALL='/tmp/toolchain.tar.xz'
+        declare -r PINO_TARBALL='/var/tmp/toolchain.tar.xz'
         declare -r PINO_URL="https://github.com/AmanoTeam/android-gcc-cross/releases/download/${PINO_TAG}/x86_64-unknown-linux-gnu.tar.xz"
-        declare -r PINO_HOME='/tmp/android-gcc-cross'
+        declare -r PINO_HOME='/var/tmp/android-gcc-cross'
             
         curl --connect-timeout '10' --retry '15' --retry-all-errors --fail --silent --location --url "${PINO_URL}" --output "${PINO_TARBALL}"
         tar --directory="$(dirname "${PINO_TARBALL}")" --extract --file="${PINO_TARBALL}"
@@ -31,7 +31,7 @@ jobs:
       with:
         tag_name: sysroot
         name: Android system roots
-        files: /tmp/*.tar.xz*
+        files: /var/tmp/*.tar.xz*
         draft: false
         prerelease: false
         fail_on_unmatched_files: true

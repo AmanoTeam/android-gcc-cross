@@ -274,8 +274,8 @@ def stage_outputs(build_dir, libdir, out_dir, arch):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--out', default='/tmp/bionic-static', help='Output directory')
-    parser.add_argument('--src', default='/tmp/bionic-static-src', help='Source directory')
+    parser.add_argument('--out', default='/var/tmp/bionic-static', help='Output directory')
+    parser.add_argument('--src', default='/var/tmp/bionic-static-src', help='Source directory')
     parser.add_argument('--targets', default='aarch64,arm,x86_64,x86', help='Comma-separated architectures')
     parser.add_argument('--jobs', type=int, default=os.cpu_count(), help='Parallel jobs')
     parser.add_argument('--api', type=int, default=38, help='Android API level for internal build')

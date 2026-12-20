@@ -78,8 +78,8 @@ declare gcc_directory="${build_directory}/gcc-master"
 declare -r libsanitizer_tarball="${build_directory}/libsanitizer.tar.xz"
 declare -r libsanitizer_directory="${build_directory}/libsanitizer"
 
-declare -r zlib_tarball="${build_directory}/zlib.tar.gz"
-declare -r zlib_directory="${build_directory}/zlib-develop"
+declare -r zlib_tarball="${build_directory}/zlib-ng.tar.gz"
+declare -r zlib_directory="${build_directory}/zlib-ng-develop"
 
 declare -r zstd_tarball="${build_directory}/zstd.tar.gz"
 declare -r zstd_directory="${build_directory}/zstd-dev"
@@ -473,7 +473,6 @@ if ! [ -f "${binutils_tarball}" ]; then
 	fi
 	
 	patch --directory="${binutils_directory}" --strip='1' --input="${workdir}/submodules/obggcc/patches/0001-Add-relative-RPATHs-to-binutils-host-tools.patch"
-	patch --directory="${binutils_directory}" --strip='1' --input="${workdir}/submodules/obggcc/patches/0001-Don-t-warn-about-local-symbols-within-the-globals.patch"
 	patch --directory="${binutils_directory}" --strip='1' --input="${workdir}/submodules/obggcc/patches/0001-ARM-Accept-unified-syntax-conditional-suffix-form-in-divided-syntax.patch"
 	patch --directory="${binutils_directory}" --strip='1' --input="${workdir}/submodules/obggcc/patches/0001-ELF-Accept-.rodata-.tdata-and-.tbss-section-directives-like-LLVM.patch"
 	patch --directory="${binutils_directory}" --strip='1' --input="${workdir}/patches/0001-ld-Add-pack-dyn-relocs-and-use-android-relr-tags-support.patch"
@@ -555,7 +554,7 @@ fi
 
 if ! [ -f "${zlib_tarball}" ]; then
 	curl \
-		--url 'https://github.com/madler/zlib/archive/develop.tar.gz' \
+		--url 'https://github.com/zlib-ng/zlib-ng/archive/develop.tar.gz' \
 		--retry '30' \
 		--retry-all-errors \
 		--retry-delay '0' \
@@ -568,11 +567,6 @@ if ! [ -f "${zlib_tarball}" ]; then
 		--directory="$(dirname "${zlib_directory}")" \
 		--extract \
 		--file="${zlib_tarball}"
-	
-	sed \
-		--in-place \
-		's/(UNIX)/(1)/g; s/(NOT APPLE)/(0)/g' \
-		"${zlib_directory}/CMakeLists.txt"
 fi
 
 if ! [ -f "${zstd_tarball}" ]; then
@@ -714,14 +708,14 @@ if ! [ -f "${gcc_tarball}" ]; then
 		sed \
 			--in-place \
 			's/$$ORIGIN/@loader_path/g' \
-			"${workdir}/submodules/obggcc/patches/0007-Add-relative-RPATHs-to-GCC-host-tools.patch"
+			"${workdir}/submodules/obggcc/patches/gcc-16/0007-Add-relative-RPATHs-to-GCC-host-tools.patch"
 	fi
 	
 	if [[ "${host}" = *'bsd'* ]] || [[ "${host}" = *'dragonfly' ]] then
 		sed \
 			--in-place \
 			's/-Xlinker -rpath/-Xlinker -z -Xlinker origin -Xlinker -rpath/g' \
-			"${workdir}/submodules/obggcc/patches/0007-Add-relative-RPATHs-to-GCC-host-tools.patch"
+			"${workdir}/submodules/obggcc/patches/gcc-16/0007-Add-relative-RPATHs-to-GCC-host-tools.patch"
 	fi
 	
 	patch --directory="${gcc_directory}" --strip='1' --input="${workdir}/patches/0001-Add-support-for-the-Android-operating-system.patch"
@@ -738,8 +732,8 @@ if ! [ -f "${gcc_tarball}" ]; then
 	patch --directory="${gcc_directory}" --strip='1' --input="${workdir}/patches/0001-Change-GCC-s-C-standard-library-name-to-libestdc.patch"
 	patch --directory="${gcc_directory}" --strip='1' --input="${workdir}/patches/0001-Rename-GCC-s-libgcc-library-to-libegcc.patch"
 	
-	patch --directory="${gcc_directory}" --strip='1' --input="${workdir}/submodules/obggcc/patches/0002-Fix-libsanitizer-build-on-older-platforms.patch"
-	patch --directory="${gcc_directory}" --strip='1' --input="${workdir}/submodules/obggcc/patches/0007-Add-relative-RPATHs-to-GCC-host-tools.patch"
+	patch --directory="${gcc_directory}" --strip='1' --input="${workdir}/submodules/obggcc/patches/gcc-16/0002-Fix-libsanitizer-build-on-older-platforms.patch"
+	patch --directory="${gcc_directory}" --strip='1' --input="${workdir}/submodules/obggcc/patches/gcc-16/0007-Add-relative-RPATHs-to-GCC-host-tools.patch"
 	patch --directory="${gcc_directory}" --strip='1' --input="${workdir}/submodules/obggcc/patches/0001-AArch64-enable-libquadmath.patch"
 	patch --directory="${gcc_directory}" --strip='1' --input="${workdir}/submodules/obggcc/patches/0001-Prevent-libstdc-from-trying-to-implement-math-stubs.patch"
 	patch --directory="${gcc_directory}" --strip='1' --input="${workdir}/submodules/obggcc/patches/0001-Ignore-pragma-weak-when-the-declaration-is-private-o.patch"
@@ -910,7 +904,9 @@ cmake \
 	-B "${PWD}" \
 	-DCMAKE_INSTALL_PREFIX="${toolchain_directory}" \
 	-DCMAKE_PLATFORM_NO_VERSIONED_SONAME='ON' \
-	-DZLIB_BUILD_TESTING='OFF'
+	-DZLIB_COMPAT='ON' \
+	-DBUILD_SHARED_LIBS='ON' \
+	-DBUILD_TESTING='OFF'
 
 cmake --build "${PWD}" -- --jobs
 cmake --install "${PWD}" --strip

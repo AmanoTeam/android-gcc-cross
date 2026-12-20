@@ -2,7 +2,7 @@
 
 set -eu
 
-declare -r PINO_HOME='/tmp/android-gcc-cross-toolchain'
+declare -r PINO_HOME='/var/tmp/android-gcc-cross-toolchain'
 
 if [ -d "${PINO_HOME}" ]; then
 	PATH+=":${PINO_HOME}/bin"
@@ -12,7 +12,7 @@ if [ -d "${PINO_HOME}" ]; then
 fi
 
 declare -r PINO_CROSS_TAG="$(jq --raw-output '.tag_name' <<< "$(curl --retry 10 --retry-delay 3 --silent --url 'https://api.github.com/repos/AmanoTeam/Pino/releases/latest')")"
-declare -r PINO_CROSS_TARBALL='/tmp/android-gcc-cross.tar.xz'
+declare -r PINO_CROSS_TARBALL='/var/tmp/android-gcc-cross.tar.xz'
 declare -r PINO_CROSS_URL="https://github.com/AmanoTeam/Pino/releases/download/${PINO_CROSS_TAG}/x86_64-unknown-linux-gnu.tar.xz"
 
 curl --retry 10 --retry-delay 3 --silent --location --url "${PINO_CROSS_URL}" --output "${PINO_CROSS_TARBALL}"
@@ -20,7 +20,7 @@ tar --directory="$(dirname "${PINO_CROSS_TARBALL}")" --extract --file="${PINO_CR
 
 rm "${PINO_CROSS_TARBALL}"
 
-mv '/tmp/android-gcc-cross' "${PINO_HOME}"
+mv '/var/tmp/android-gcc-cross' "${PINO_HOME}"
 
 PATH+=":${PINO_HOME}/bin"
 

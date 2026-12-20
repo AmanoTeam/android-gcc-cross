@@ -1,4 +1,4 @@
-OUT ?= /tmp/ndk-headers/include
+OUT ?= /var/tmp/ndk-headers/include
 PY  ?= python3
 
 .DEFAULT_GOAL := all

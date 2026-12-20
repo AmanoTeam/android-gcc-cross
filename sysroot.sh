@@ -2,10 +2,10 @@
 
 set -eu
 
-declare -r debian_sysroot_tarball='/tmp/sysroot.tar.xz'
+declare -r debian_sysroot_tarball='/var/tmp/sysroot.tar.xz'
 
-declare -r mipsel_sysroot='/tmp/mipsel-unknown-linux-gnu2.31'
-declare -r mips64_sysroot='/tmp/mips64el-unknown-linux-gnuabi642.31'
+declare -r mipsel_sysroot='/var/tmp/mipsel-unknown-linux-gnu2.31'
+declare -r mips64_sysroot='/var/tmp/mips64el-unknown-linux-gnuabi642.31'
 
 declare -ra targets=(
 	'aarch64-unknown-linux-android'
@@ -57,10 +57,10 @@ declare -rA minimum_versions=(
 	['mips64el-unknown-linux-android']='21'
 )
 
-declare -r headers_directory='/tmp/ndk-headers'
+declare -r headers_directory='/var/tmp/ndk-headers'
 
-declare -r bionic_static_directory='/tmp/bionic-static'
-declare -r bionic_static_sources='/tmp/bionic-static-src'
+declare -r bionic_static_directory='/var/tmp/bionic-static'
+declare -r bionic_static_sources='/var/tmp/bionic-static-src'
 declare -r bionic_directory="${bionic_static_sources}/bionic"
 
 declare -r include_dir="${headers_directory}/include"
@@ -231,7 +231,7 @@ ln \
 	"${include_dir}/armv7-unknown-linux-androideabi" \
 	"${include_dir}/armv5-unknown-linux-androideabi"
 
-declare tarball_filename='/tmp/include.tar.xz'
+declare tarball_filename='/var/tmp/include.tar.xz'
 
 tar \
 	--directory="$(dirname "${include_dir}")" \
@@ -242,7 +242,7 @@ tar \
 			--compress \
 			-9 > "${tarball_filename}"
 
-sha256sum "${tarball_filename}" | sed 's|/tmp/||' > "${tarball_filename}.sha256"
+sha256sum "${tarball_filename}" | sed 's|/var/tmp/||' > "${tarball_filename}.sha256"
 
 mkdir --parents "${bionic_static_directory}" "${bionic_static_sources}"
 
@@ -253,7 +253,7 @@ python3 "${workdir}/tools/bionic-static/generate.py" \
 	--targets 'aarch64,arm,x86_64,x86' \
 	--api '38'
 
-mkdir '/tmp/bionic-libraries'
+mkdir '/var/tmp/bionic-libraries'
 
 for target in "${targets[@]}"; do
 	declare triplet="${target}"
@@ -278,7 +278,7 @@ for target in "${targets[@]}"; do
 
 		echo "${target}${version}"
 
-		declare sysroot_directory="/tmp/bionic-libraries/${target}${version}"
+		declare sysroot_directory="/var/tmp/bionic-libraries/${target}${version}"
 
 		rm --recursive --force "${sysroot_directory}"
 
@@ -294,7 +294,7 @@ cp --recursive "${include_dir}" "${PINO_HOME}"
 
 # Build the CRT objects with our own GCC drivers instead of reusing the NDK's
 # clang-built ones, for every sysroot directory staged above.
-make -C "${workdir}/tools/crt" BIONIC_DIR="${bionic_directory}" OUT='/tmp/bionic-libraries'
+make -C "${workdir}/tools/crt" BIONIC_DIR="${bionic_directory}" OUT='/var/tmp/bionic-libraries'
 
 # Build the stub shared libraries the same way AOSP generates them for the NDK
 # (ndkstubgen + the libraries' map files), overwriting the NDK-copied ones.
@@ -322,11 +322,11 @@ PY
 
 make -C "${workdir}/tools/ndk-stubs" \
 	BIONIC_DIR="${bionic_directory}" \
-	OUT='/tmp/bionic-libraries'
+	OUT='/var/tmp/bionic-libraries'
 
-declare tarball_filename='/tmp/lib.tar.xz'
+declare tarball_filename='/var/tmp/lib.tar.xz'
 
-cd '/tmp/bionic-libraries'
+cd '/var/tmp/bionic-libraries'
 
 cp \
 	--recursive \
@@ -383,7 +383,7 @@ tar \
 			--compress \
 			-9 > "${tarball_filename}"
 
-sha256sum "${tarball_filename}" | sed 's|/tmp/||' > "${tarball_filename}.sha256"
+sha256sum "${tarball_filename}" | sed 's|/var/tmp/||' > "${tarball_filename}.sha256"
 
 unlink "${debian_sysroot_tarball}"
 

@@ -1,5 +1,5 @@
-OUT       ?= /tmp/bionic-libraries
-BIONIC_DIR ?= /tmp/bionic
+OUT       ?= /var/tmp/bionic-libraries
+BIONIC_DIR ?= /var/tmp/bionic
 CRT_SRC   := $(BIONIC_DIR)/libc/arch-common/bionic
 
 ABIS ?= aarch64-unknown-linux-android armv7-unknown-linux-androideabi \
