@@ -1946,7 +1946,7 @@ if ! (( native )) && [[ "${host}" != *'-darwin'* ]]; then
 	
 	if [[ "${host}" = *'-mingw32' ]]; then
 		for target in "${targets[@]}"; do
-			for source in "${toolchain_directory}/"{bin,lib}"/lib"*'.dll'; do
+			for source in "${toolchain_directory}/"{bin,lib}"/lib"*'.dll' "${toolchain_directory}/bin/zlib1.dll"; do
 				cp "${source}" "${toolchain_directory}/libexec/gcc/${target}/${gcc_major}"
 			done
 		done
