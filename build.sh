@@ -2,12 +2,6 @@
 
 declare -r workdir="${PWD}"
 
-git submodule update --init --depth='1'
-git -C "${workdir}/submodules/freebsd" am "${workdir}/patches/0001-Adapt-FreeBSD-gmon-for-Android.patch"
-git -C "${workdir}/submodules/nz" submodule update --init --remote --depth='1'
-
-declare -r build="$("${workdir}/submodules/obggcc/tools/config.guess")"
-
 if [ -z "${CROSS_COMPILE_TRIPLET}" ]; then
 	declare -r host="${build}"
 	declare -r native='1'
@@ -33,6 +27,13 @@ if [ -z "${PINO_RELEASE}" ]; then
 else
 	declare -r gcc_major="${PINO_RELEASE}"
 fi
+
+git submodule update --init --depth='1' --jobs="${max_jobs}"
+git -C "${workdir}/submodules/nz" submodule update --init --remote --depth='1' --jobs="${max_jobs}"
+
+git -C "${workdir}/submodules/freebsd" am "${workdir}/patches/0001-Adapt-FreeBSD-gmon-for-Android.patch"
+
+declare -r build="$("${workdir}/submodules/obggcc/tools/config.guess")"
 
 set -eu
 
