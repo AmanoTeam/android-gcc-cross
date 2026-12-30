@@ -368,6 +368,8 @@ cp \
 	'x86_64-unknown-linux-android21' \
 	'x86_64-unknown-linux-android'
 
+git -C "${workdir}/submodules/freebsd" am "${workdir}/patches/0001-Adapt-FreeBSD-gmon-for-Android.patch"
+
 for target in "${targets[@]}"; do
 	make -C "${workdir}/tools/stubs" clean
 	make -C "${workdir}/tools/stubs" CC="${target}-gcc"

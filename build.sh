@@ -3,6 +3,7 @@
 declare -r workdir="${PWD}"
 
 git submodule update --init --depth='1'
+git -C "${workdir}/submodules/freebsd" am "${workdir}/patches/0001-Adapt-FreeBSD-gmon-for-Android.patch"
 git -C "${workdir}/submodules/nz" submodule update --init --remote --depth='1'
 
 declare -r build="$("${workdir}/submodules/obggcc/tools/config.guess")"
