@@ -117,11 +117,11 @@ declare -ra targets=(
 	# 'mips64el-unknown-linux-android'
 	# 'armv5-unknown-linux-androideabi'
 	
-	'armv7-unknown-linux-androideabi'
-	'aarch64-unknown-linux-android'
 	'x86_64-unknown-linux-android'
-	'i686-unknown-linux-android'
 	
+	# 'armv7-unknown-linux-androideabi'
+	# 'aarch64-unknown-linux-android'
+	# 'i686-unknown-linux-android'
 	# 'riscv64-unknown-linux-android'
 )
 
@@ -1184,6 +1184,7 @@ make install
 
 for triplet in "${targets[@]}"; do
 	declare extra_configure_flags=''
+	declare multilib_flags='--disable-multilib'
 	declare base_version='14'
 	declare abi64='0'
 	declare hash_style='both'
@@ -1241,7 +1242,8 @@ for triplet in "${targets[@]}"; do
 	elif [ "${triplet}" = 'i686-unknown-linux-android' ]; then
 		extra_configure_flags+=' --with-arch=i686 --with-tune=intel --with-fpmath=sse'
 	elif [ "${triplet}" = 'x86_64-unknown-linux-android' ]; then
-		extra_configure_flags+=' --with-arch=x86-64 --with-tune=intel --with-fpmath=sse'
+		extra_configure_flags+=' --with-arch=x86-64 --with-tune=intel --with-fpmath=sse --with-arch-32=i686 --with-tune-32=intel'
+		multilib_flags='--enable-multilib --with-multilib-list=m64,m32'
 	elif [ "${triplet}" = 'riscv64-unknown-linux-android' ]; then
 		extra_configure_flags+=' --with-arch=rv64gc --with-abi=lp64d --with-tls=desc'
 	elif [ "${triplet}" = 'mipsel-unknown-linux-android' ]; then
@@ -1348,7 +1350,7 @@ for triplet in "${targets[@]}"; do
 	if [ "${triplet}" = 'i686-unknown-linux-android' ]; then
 		specs+=' -msse3'
 	elif [ "${triplet}" = 'x86_64-unknown-linux-android' ]; then
-		specs+=' -msse4.2'
+		specs+=' %{!m32:-msse4.2}'
 	fi
 	
 	specs="$(xargs <<< "${specs}")"
@@ -1422,7 +1424,7 @@ for triplet in "${targets[@]}"; do
 		--enable-tls \
 		--disable-libsanitizer \
 		--disable-libssp \
-		--disable-multilib \
+		${multilib_flags} \
 		--disable-canonical-system-headers \
 		--disable-win32-utf8-manifest \
 		--disable-fixincludes \
