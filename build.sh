@@ -1151,6 +1151,36 @@ tar \
 	--extract \
 	--file="${tarball}"
 
+[ -d "${binutils_directory}/build" ] || mkdir "${binutils_directory}/build"
+
+cd "${binutils_directory}/build"
+rm --force --recursive ./*
+
+../configure \
+	--host="${host}" \
+	--target="${targets[0]}" \
+	--enable-targets="$(IFS=,; echo "${targets[*]}")" \
+	--program-prefix= \
+	--prefix="${toolchain_directory}" \
+	--enable-gold \
+	--enable-ld \
+	--enable-lto \
+	--enable-compressed-debug-sections='all' \
+	--enable-default-compressed-debug-sections-algorithm='zstd' \
+	--disable-gprofng \
+	--without-static-standard-libraries \
+	--with-sysroot="${toolchain_directory}/${targets[0]}" \
+	--with-zstd="${toolchain_directory}" \
+	--with-libexpat \
+	--with-libexpat-prefix="${toolchain_directory}" \
+	--with-system-zlib \
+	CFLAGS="-I${toolchain_directory}/include ${ccflags}" \
+	CXXFLAGS="-I${toolchain_directory}/include ${ccflags}" \
+	LDFLAGS="-L${toolchain_directory}/lib ${linkflags}"
+
+make all --jobs="${max_jobs}"
+make install
+
 for triplet in "${targets[@]}"; do
 	declare extra_configure_flags=''
 	declare base_version='14'
@@ -1223,6 +1253,19 @@ for triplet in "${targets[@]}"; do
 		extra_configure_flags+=' --enable-default-pie'
 	fi
 	
+	for bin in "${symlink_tools[@]}"; do
+		if [[ "${host}" = *'-mingw32' ]] && [[ "${bin}" != 'as' ]]; then
+			cp "${binutils_gnu_wrapper}" "${toolchain_directory}/bin/${triplet}-${bin}${exe}"
+		else
+			ln \
+				--symbolic \
+				--relative \
+				--force \
+				"${toolchain_directory}/bin/${bin}${exe}" \
+				"${toolchain_directory}/bin/${triplet}-${bin}${exe}"
+		fi
+	done
+
 	[ -d "${binutils_directory}/build" ] || mkdir "${binutils_directory}/build"
 	
 	cd "${binutils_directory}/build"
@@ -1232,12 +1275,13 @@ for triplet in "${targets[@]}"; do
 		--host="${host}" \
 		--target="${triplet}" \
 		--prefix="${toolchain_directory}" \
-		--enable-gold \
-		--enable-ld \
-		--enable-lto \
+		--disable-binutils \
+		--disable-gold \
+		--disable-ld \
+		--disable-gprof \
+		--disable-gprofng \
 		--enable-compressed-debug-sections='all' \
 		--enable-default-compressed-debug-sections-algorithm='zstd' \
-		--disable-gprofng \
 		--without-static-standard-libraries \
 		--with-sysroot="${toolchain_directory}/${triplet}" \
 		--with-zstd="${toolchain_directory}" \
@@ -1248,8 +1292,8 @@ for triplet in "${targets[@]}"; do
 		CXXFLAGS="-I${toolchain_directory}/include ${ccflags}" \
 		LDFLAGS="-L${toolchain_directory}/lib ${linkflags}"
 	
-	make all --jobs="${max_jobs}"
-	make install
+	make all-gas --jobs="${max_jobs}"
+	make install-gas
 	
 	[ -d "${gdb_directory}/build" ] || mkdir "${gdb_directory}/build"
 	
@@ -1284,20 +1328,6 @@ for triplet in "${targets[@]}"; do
 	
 	make all --jobs="${max_jobs}"
 	make install
-	
-	ln \
-		--symbolic \
-		--relative \
-		--force \
-		"${toolchain_directory}/bin/ld.gold${exe}" \
-		"${toolchain_directory}/bin/${triplet}-ld.gold${exe}"
-	
-	ln \
-		--symbolic \
-		--relative \
-		--force \
-		"${toolchain_directory}/bin/dwp${exe}" \
-		"${toolchain_directory}/bin/${triplet}-dwp${exe}"
 	
 	touch \
 		"${toolchain_directory}/${triplet}/bin/ld.gold${exe}" \
