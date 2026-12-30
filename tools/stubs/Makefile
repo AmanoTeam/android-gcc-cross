@@ -1,7 +1,7 @@
 # Compiler and tools
 CC      := gcc
 AR      := ar
-CFLAGS  := -O2 -D_GNU_SOURCE -Dhidden=__LIBC_HIDDEN__ -Dcomplex=_Complex -fvisibility=hidden -fno-stack-protector
+CFLAGS  := -O2 -D_GNU_SOURCE -Dhidden=__LIBC_HIDDEN__ -Dcomplex=_Complex -fvisibility=hidden -fno-stack-protector -Wa,--noexecstack
 ARFLAGS := rcs
 
 # Directories
@@ -11,6 +11,8 @@ BUILD_DIR := build
 
 LIBC_BUILD := $(BUILD_DIR)/libc
 LIBM_BUILD := $(BUILD_DIR)/libm
+
+$(LIBC_BUILD)/gmon.o $(LIBC_BUILD)/mcount.o $(LIBC_BUILD)/profil.o: CFLAGS += -I$(LIBC_DIR)
 
 # Source files
 LIBC_SRCS := $(wildcard $(LIBC_DIR)/*.c)

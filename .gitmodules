@@ -73,3 +73,6 @@
 [submodule "submodules/aosp/toolchain/llvm-project"]
 	path = submodules/aosp/toolchain/llvm-project
 	url = https://android.googlesource.com/toolchain/llvm-project
+[submodule "submodules/freebsd"]
+	path = submodules/freebsd
+	url = https://github.com/freebsd/freebsd-src

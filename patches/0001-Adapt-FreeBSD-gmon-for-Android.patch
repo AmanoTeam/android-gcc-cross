@@ -1,0 +1,94 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kartatz <105828205+Kartatz@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Adapt FreeBSD gmon for Android
+
+2 files changed
+
+--- a/lib/libc/gmon/mcount.c
++++ b/lib/libc/gmon/mcount.c
+@@ -270,6 +270,9 @@
+  * which is included by <sys/gmon.h>.
+  */
+ MCOUNT
++#undef _mcount
++#undef mcount
++MCOUNT_GCC;
+ 
+ #ifdef GUPROF
+ void
+
+--- a/lib/libc/gmon/gmon.c
++++ b/lib/libc/gmon/gmon.c
+@@ -50,6 +50,7 @@
+ struct gmonparam _gmonparam = { GMON_PROF_OFF };
+ 
+ static int	s_scale;
++extern uintptr_t _gmon_load_bias(void);
+ /* See profil(2) where this is described (incorrectly). */
+ #define	SCALE_SHIFT	16
+ 
+@@ -84,7 +85,7 @@
+ 	p->tossize = p->tolimit * sizeof(struct tostruct);
+ 
+ 	cp = mmap(NULL, p->kcountsize + p->fromssize + p->tossize,
+-	    PROT_READ | PROT_WRITE, MAP_ANON, -1, 0);
++	    PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
+ 	if (cp == MAP_FAILED) {
+ 		ERR("monstartup: out of memory\n");
+ 		return;
+@@ -117,6 +118,7 @@
+ 	struct rawarc rawarc;
+ 	struct gmonparam *p = &_gmonparam;
+ 	struct gmonhdr gmonhdr, *hdr;
++	uintptr_t bias;
+ 	struct clockinfo clockinfo;
+ 	char outname[128];
+ 	int mib[2];
+@@ -145,6 +147,7 @@
+ 	}
+ 
+ 	moncontrol(0);
++	bias = _gmon_load_bias();
+ 	if (getenv("PROFIL_USE_PID"))
+ 		snprintf(outname, sizeof(outname), "%s.%d.gmon",
+ 		    _getprogname(), getpid());
+@@ -168,8 +171,8 @@
+ #endif
+ 	hdr = (struct gmonhdr *)&gmonhdr;
+ 	bzero(hdr, sizeof(*hdr));
+-	hdr->lpc = p->lowpc;
+-	hdr->hpc = p->highpc;
++	hdr->lpc = p->lowpc - bias;
++	hdr->hpc = p->highpc - bias;
+ 	hdr->ncnt = p->kcountsize + sizeof(gmonhdr);
+ 	hdr->version = GMONVERSION;
+ 	hdr->profrate = clockinfo.profhz;
+@@ -191,8 +194,8 @@
+ 				p->tos[toindex].count);
+ 			_write(log, buf, len);
+ #endif
+-			rawarc.raw_frompc = frompc;
+-			rawarc.raw_selfpc = p->tos[toindex].selfpc;
++			rawarc.raw_frompc = frompc - bias;
++			rawarc.raw_selfpc = p->tos[toindex].selfpc - bias;
+ 			rawarc.raw_count = p->tos[toindex].count;
+ 			_write(fd, &rawarc, sizeof rawarc);
+ 		}
+@@ -240,3 +243,14 @@
+ 		return(0);
+ 	return (1000000 / tim.it_interval.tv_usec);
+ }
++
++extern char __executable_start[];
++extern char _etext[];
++
++__attribute__((constructor(101), used))
++void
++__gmon_startup(void)
++{
++	monstartup((u_long)__executable_start, (u_long)_etext);
++	atexit(_mcleanup);
++}
+-- 
+2.55.0
