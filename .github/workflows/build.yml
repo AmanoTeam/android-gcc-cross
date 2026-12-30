@@ -198,6 +198,7 @@ jobs:
             tar --directory="$(dirname "${OBGGCC_TARBALL}")" --extract --file="${OBGGCC_TARBALL}"
             
             export OBGGCC_ARM_MODE='true'
+            export OBGGCC_LTO='full'
             
             export OBGGCC_HOME='/var/tmp/obggcc'
             export PATH="${OBGGCC_HOME}/bin:${PATH}"
@@ -270,6 +271,8 @@ jobs:
             
             # curl --connect-timeout '10' --retry '15' --retry-all-errors --fail --silent --location --url "${PINO_URL}" --output "${PINO_TARBALL}"
             # tar --directory="$(dirname "${PINO_TARBALL}")" --extract --file="${PINO_TARBALL}"
+            
+            export PINO_LTO='full'
             
             # export PINO_HOME='/var/tmp/android-gcc-cross-toolchain'
             export PATH="${PINO_HOME}/bin:${PATH}"
