@@ -111,11 +111,11 @@ jobs:
           'x86_64-unknown-apple-darwin',
           
           # Linux (glibc)
-          'x86_64-unknown-linux-gnu',
-          'i386-unknown-linux-gnu',
+          'x86_64-unknown-linux-gnu2.35',
+          'i386-unknown-linux-gnu2.35',
           'arm-unknown-linux-gnueabi',
-          'arm-unknown-linux-gnueabihf',
-          'aarch64-unknown-linux-gnu',
+          'arm-unknown-linux-gnueabihf2.35',
+          'aarch64-unknown-linux-gnu2.35',
           
           # Linux (musl)
           'aarch64-unknown-linux-musl',

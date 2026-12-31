@@ -149,6 +149,11 @@ if ! [ -f "${headers_directory}/.stamp" ] || ! [ -f "${include_dir}/android/ndk-
 	mv './cdefs.h' "${include_dir}/sys/cdefs.h"
 	
 	touch "${headers_directory}/.stamp"
+	
+	patch \
+		--directory="${workdir}/submodules/freebsd" \
+		--strip='1' \
+		--input="${workdir}/patches/0001-Adapt-FreeBSD-gmon-for-Android.patch"
 fi
 
 if ! [ -f "${debian_sysroot_tarball}" ]; then
@@ -367,8 +372,6 @@ cp \
 	--recursive \
 	'x86_64-unknown-linux-android21' \
 	'x86_64-unknown-linux-android'
-
-git -C "${workdir}/submodules/freebsd" am "${workdir}/patches/0001-Adapt-FreeBSD-gmon-for-Android.patch"
 
 for target in "${targets[@]}"; do
 	make -C "${workdir}/tools/stubs" clean

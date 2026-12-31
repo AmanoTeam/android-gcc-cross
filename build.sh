@@ -31,7 +31,10 @@ fi
 git submodule update --init --depth='1' --jobs="${max_jobs}"
 git -C "${workdir}/submodules/nz" submodule update --init --remote --depth='1' --jobs="${max_jobs}"
 
-git -C "${workdir}/submodules/freebsd" am "${workdir}/patches/0001-Adapt-FreeBSD-gmon-for-Android.patch"
+patch \
+	--directory="${workdir}/submodules/freebsd" \
+	--strip='1' \
+	--input="${workdir}/patches/0001-Adapt-FreeBSD-gmon-for-Android.patch"
 
 declare -r build="$("${workdir}/submodules/obggcc/tools/config.guess")"
 
@@ -105,8 +108,8 @@ declare -r nz_directory="${workdir}/submodules/nz"
 declare -r nz_prefix="${build_directory}/nz"
 
 declare -r pieflags='-fPIE'
-declare -r ccflags='-w -O2'
-declare -r linkflags='-Xlinker -s'
+declare ccflags='-w -O2'
+declare linkflags='-Xlinker -s'
 
 declare build_nz='1'
 
@@ -263,6 +266,20 @@ export \
 
 if [[ "${host}" = *'-android'* ]]; then
 	export ac_cv_func_ffsll='yes'
+fi
+
+if [[ "${host}" = *'-linux-gnu' || "${host}" = *'-linux-musl' || "${host}" = *'-freebsd' ]]; then
+	ccflags+=' -ffunction-sections -fdata-sections'
+	linkflags+=' -Xlinker --gc-sections -Xlinker -z -Xlinker separate-code -Xlinker --rosegment -Xlinker -z -Xlinker pack-relative-relocs'
+	
+	if [[ "${host}" = 'x86_64-'* ]]; then
+		ccflags+=' -march=x86-64-v3'
+	elif [[ "${host}" = 'i'*'86-'* ]]; then
+		ccflags+=' -march=i686'
+	elif [[ "${host}" = 'aarch64-'* ]]; then
+		ccflags+=' -march=armv8.2-a'
+		linkflags+=' -Xlinker -z -Xlinker max-page-size=0x4000'
+	fi
 fi
 
 source "${workdir}/submodules/obggcc/utils.sh"
@@ -774,6 +791,15 @@ sed \
 	"${libiconv_directory}/configure" \
 	"${libiconv_directory}/libcharset/configure"
 
+# Make GCC build-side modules use CXXFLAGS_FOR_BUILD instead of the host
+# CXXFLAGS, which may contain host-specific -march flags.
+if ! grep -q '^[[:space:]]*CXXFLAGS="\$(CXXFLAGS_FOR_BUILD)" \\$' "${gcc_directory}/Makefile.in"; then
+	sed -i \
+		's|^\([[:space:]]*CFLAGS="\$(CFLAGS_FOR_BUILD)" \\\)$|\1\n\tCXXFLAGS="$(CXXFLAGS_FOR_BUILD)" \\|' \
+		"${gcc_directory}/Makefile.in" \
+		"${gcc_directory}/Makefile.tpl"
+fi
+
 # Force GCC and binutils to prefix host tools with the target triplet even in native builds
 sed \
 	--in-place \
@@ -936,13 +962,9 @@ make install
 
 cd "${coreutils_directory}/build"
 
-CC= CXX= AR= RANLIB= ../configure \
-	--prefix="${build_directory}" \
-	CFLAGS="${ccflags}" \
-	CXXFLAGS="${ccflags}" \
-	LDFLAGS="${linkflags}"
+CC= CXX= AR= RANLIB= ../configure --prefix="${build_directory}"
 
-make all --jobs='1'
+make all --jobs
 make install
 
 [ -d "${zstd_directory}/.build" ] || mkdir "${zstd_directory}/.build"
@@ -1172,13 +1194,14 @@ rm --force --recursive ./*
 	--enable-lto \
 	--enable-compressed-debug-sections='all' \
 	--enable-default-compressed-debug-sections-algorithm='zstd' \
-	--disable-gprofng \
+	--enable-64-bit-bfd \
 	--without-static-standard-libraries \
 	--with-sysroot="${toolchain_directory}/${targets[0]}" \
 	--with-zstd="${toolchain_directory}" \
 	--with-libexpat \
 	--with-libexpat-prefix="${toolchain_directory}" \
 	--with-system-zlib \
+	--disable-werror \
 	CFLAGS="-I${toolchain_directory}/include ${ccflags}" \
 	CXXFLAGS="-I${toolchain_directory}/include ${ccflags}" \
 	LDFLAGS="-L${toolchain_directory}/lib ${linkflags}"
@@ -1443,6 +1466,8 @@ for triplet in "${targets[@]}"; do
 		--disable-default-ssp \
 		--without-static-standard-libraries \
 		${extra_configure_flags} \
+		CFLAGS="${ccflags}" \
+		CXXFLAGS="${ccflags}" \
 		LDFLAGS="-L${toolchain_directory}/lib ${linkflags}"
 	
 	declare args=''
@@ -1787,8 +1812,7 @@ for triplet in "${targets[@]}"; do
 		--disable-shared \
 		--enable-static \
 		--disable-nls \
-		CC="${triplet}${base_version}-gcc" \
-		CFLAGS="${ccflags}"
+		CC="${triplet}${base_version}-gcc"
 	
 	env ${args} make all --jobs="${max_jobs}"
 	env ${args} make install
@@ -1817,9 +1841,9 @@ for triplet in "${targets[@]}"; do
 		CXX="${triplet}${base_version}-g++" \
 		AR="${triplet}-ar" \
 		RANLIB="${triplet}-ranlib" \
-		CFLAGS="${ccflags} -I${iconv_prefix}/include" \
-		CXXFLAGS="${ccflags} -I${iconv_prefix}/include" \
-		LDFLAGS="-static-libstdc++ -L${iconv_prefix}/lib ${linkflags}"
+		CFLAGS="-I${iconv_prefix}/include" \
+		CXXFLAGS="-I${iconv_prefix}/include" \
+		LDFLAGS="-Xlinker -s -static-libstdc++ -L${iconv_prefix}/lib"
 	
 	env ${args} make all-gdbserver --jobs="${max_jobs}"
 	env ${args} make install-gdbserver
@@ -1847,9 +1871,9 @@ for triplet in "${targets[@]}"; do
 			CXX="${triplet}${base_version}-g++" \
 			AR="${triplet}-ar" \
 			RANLIB="${triplet}-ranlib" \
-			CFLAGS="${ccflags} -I${iconv_prefix}/include" \
-			CXXFLAGS="${ccflags} -I${iconv_prefix}/include" \
-			LDFLAGS="-static-libstdc++ -L${iconv_prefix}/lib ${linkflags}"
+			CFLAGS="-I${iconv_prefix}/include" \
+			CXXFLAGS="-I${iconv_prefix}/include" \
+			LDFLAGS="-Xlinker -s -static-libstdc++ -L${iconv_prefix}/lib"
 		
 		env ${args} make all-gdbserver --jobs="${max_jobs}"
 		env ${args} make install-gdbserver
