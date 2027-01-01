@@ -104,7 +104,6 @@ jobs:
         target: [
           # Windows
           'x86_64-w64-mingw32',
-          'i686-w64-mingw32',
           
           # macOS
           'aarch64-unknown-apple-darwin',
@@ -112,25 +111,17 @@ jobs:
           
           # Linux (glibc)
           'x86_64-unknown-linux-gnu2.35',
-          'i386-unknown-linux-gnu2.35',
-          'arm-unknown-linux-gnueabi',
-          'arm-unknown-linux-gnueabihf2.35',
           'aarch64-unknown-linux-gnu2.35',
           
           # Linux (musl)
           'aarch64-unknown-linux-musl',
           'x86_64-unknown-linux-musl',
-          'armv6-unknown-linux-musleabihf',
-          'armv7-unknown-linux-musleabihf',
-          'i386-unknown-linux-musl',
           
           # FreeBSD
           'x86_64-unknown-freebsd',
           'aarch64-unknown-freebsd',
-          'i386-unknown-freebsd',
          
           # NetBSD
-          'i386-unknown-netbsdelf',
           'x86_64-unknown-netbsd',
           
           # DragonFly BSD
@@ -138,9 +129,7 @@ jobs:
           
           # Android
           'x86_64-unknown-linux-android30',
-          'i686-unknown-linux-android30',
           'aarch64-unknown-linux-android30',
-          'armv7-unknown-linux-androideabi30'
         ]
     steps:
     - uses: actions/checkout@main
