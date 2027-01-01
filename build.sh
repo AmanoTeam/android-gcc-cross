@@ -108,8 +108,8 @@ declare -r nz_directory="${workdir}/submodules/nz"
 declare -r nz_prefix="${build_directory}/nz"
 
 declare -r pieflags='-fPIE'
-declare ccflags='-w -O2'
-declare linkflags='-Xlinker -s'
+declare ccflags='-w -O2 -ffunction-sections -fdata-sections'
+declare linkflags='-Xlinker -s -Xlinker --gc-sections'
 
 declare build_nz='1'
 
@@ -269,17 +269,16 @@ if [[ "${host}" = *'-android'* ]]; then
 fi
 
 if [[ "${host}" = *'-linux-gnu' || "${host}" = *'-linux-musl' || "${host}" = *'-freebsd' ]]; then
-	ccflags+=' -ffunction-sections -fdata-sections'
-	linkflags+=' -Xlinker --gc-sections -Xlinker -z -Xlinker separate-code -Xlinker --rosegment -Xlinker -z -Xlinker pack-relative-relocs'
-	
-	if [[ "${host}" = 'x86_64-'* ]]; then
-		ccflags+=' -march=x86-64-v3'
-	elif [[ "${host}" = 'i'*'86-'* ]]; then
-		ccflags+=' -march=i686'
-	elif [[ "${host}" = 'aarch64-'* ]]; then
-		ccflags+=' -march=armv8.2-a'
-		linkflags+=' -Xlinker -z -Xlinker max-page-size=0x4000'
-	fi
+	linkflags+=' -Xlinker -z -Xlinker separate-code -Xlinker --rosegment -Xlinker -z -Xlinker pack-relative-relocs'
+fi
+
+if [[ "${host}" = 'x86_64-'* ]]; then
+	ccflags+=' -march=x86-64-v3'
+elif [[ "${host}" = 'i'*'86-'* ]]; then
+	ccflags+=' -march=i686'
+elif [[ "${host}" = 'aarch64-'* ]]; then
+	ccflags+=' -march=armv8.2-a'
+	linkflags+=' -Xlinker -z -Xlinker max-page-size=0x4000'
 fi
 
 source "${workdir}/submodules/obggcc/utils.sh"

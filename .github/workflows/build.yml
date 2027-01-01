@@ -137,10 +137,10 @@ jobs:
           'x86_64-unknown-dragonfly',
           
           # Android
-          'x86_64-unknown-linux-android',
-          'i686-unknown-linux-android21',
-          'aarch64-unknown-linux-android',
-          'armv7-unknown-linux-androideabi21'
+          'x86_64-unknown-linux-android30',
+          'i686-unknown-linux-android30',
+          'aarch64-unknown-linux-android30',
+          'armv7-unknown-linux-androideabi30'
         ]
     steps:
     - uses: actions/checkout@main
